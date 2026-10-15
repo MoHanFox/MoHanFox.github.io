@@ -60,6 +60,12 @@
           "time": "2023 - 至今",
           "desc": "在高中时期写的视觉小说，开始于中考暑假\n丨开源见: https://gitee.com/MoHanBi/shina",
           "tags": ["C#", "Unity"]
+        },
+        {
+          "title": "DrawVerse",
+          "time": "2026 - 至今",
+          "desc": "一款强大的开源绘画软件，支持ABR笔刷导入以及各种强大的绘图功能。内核为Rust，UI层使用Cpp Qt\n丨开源见: https://github.com/MoHanFox/DrawVerse",
+          "tags": ["Rust", "Cpp", "Qt"]
         }
       ]
     },
