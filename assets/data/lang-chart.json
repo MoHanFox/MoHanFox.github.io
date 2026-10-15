@@ -1,70 +1,82 @@
 {
-  "generatedAt": "2026-10-01T13:59:25.484Z",
+  "generatedAt": "2026-10-15T15:22:48.329Z",
   "owner": "MoHanFox",
   "giteeOwner": "MoHanBi",
-  "repoCount": 3,
+  "repoCount": 5,
   "sources": {
     "github": {
-      "languages": 5,
-      "bytes": 399738
+      "languages": 14,
+      "bytes": 4635570
     },
     "gitee": {
       "languages": 11,
-      "bytes": 708002
+      "bytes": 484513
     }
   },
   "languages": [
     {
-      "name": "JavaScript",
-      "bytes": 422340
+      "name": "Rust",
+      "bytes": 2377806
+    },
+    {
+      "name": "C++",
+      "bytes": 1128528
     },
     {
       "name": "C#",
-      "bytes": 206972
+      "bytes": 413944
+    },
+    {
+      "name": "QML",
+      "bytes": 306373
+    },
+    {
+      "name": "JavaScript",
+      "bytes": 281221
+    },
+    {
+      "name": "ShaderLab",
+      "bytes": 148077
+    },
+    {
+      "name": "C",
+      "bytes": 120649
     },
     {
       "name": "CSS",
-      "bytes": 132785
+      "bytes": 91246
     },
     {
       "name": "HTML",
-      "bytes": 131304
-    },
-    {
-      "name": "GLSL",
-      "bytes": 66364
+      "bytes": 90473
     },
     {
       "name": "Java",
       "bytes": 48474
     },
     {
-      "name": "C++",
-      "bytes": 38457
+      "name": "HLSL",
+      "bytes": 27904
     },
     {
       "name": "Go",
       "bytes": 24622
     },
     {
-      "name": "ShaderLab",
-      "bytes": 18715
-    },
-    {
-      "name": "HLSL",
-      "bytes": 13952
+      "name": "GLSL",
+      "bytes": 22081
     },
     {
       "name": "Python",
-      "bytes": 2121
+      "bytes": 18881
     },
     {
       "name": "CMake",
-      "bytes": 1288
+      "bytes": 18648
     },
     {
-      "name": "C",
-      "bytes": 346
+      "name": "PowerShell",
+      "bytes": 1156
     }
   ]
 }
