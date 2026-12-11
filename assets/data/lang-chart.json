@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-10-15T15:22:48.329Z",
+  "generatedAt": "2026-12-11T13:30:20.744Z",
   "owner": "MoHanFox",
   "giteeOwner": "MoHanBi",
-  "repoCount": 5,
+  "repoCount": 7,
   "sources": {
     "github": {
-      "languages": 14,
-      "bytes": 4635570
+      "languages": 17,
+      "bytes": 18110298
     },
     "gitee": {
       "languages": 11,
@@ -15,68 +15,76 @@
   },
   "languages": [
     {
-      "name": "Rust",
-      "bytes": 2377806
+      "name": "C++",
+      "bytes": 11666160
     },
     {
-      "name": "C++",
-      "bytes": 1128528
+      "name": "Rust",
+      "bytes": 4386802
+    },
+    {
+      "name": "C",
+      "bytes": 484441
+    },
+    {
+      "name": "QML",
+      "bytes": 443103
     },
     {
       "name": "C#",
       "bytes": 413944
     },
     {
-      "name": "QML",
-      "bytes": 306373
-    },
-    {
       "name": "JavaScript",
       "bytes": 281221
     },
     {
-      "name": "ShaderLab",
-      "bytes": 148077
+      "name": "HTML",
+      "bytes": 187179
     },
     {
-      "name": "C",
-      "bytes": 120649
+      "name": "Go",
+      "bytes": 186864
+    },
+    {
+      "name": "Python",
+      "bytes": 136722
+    },
+    {
+      "name": "ShaderLab",
+      "bytes": 103794
     },
     {
       "name": "CSS",
       "bytes": 91246
     },
     {
-      "name": "HTML",
-      "bytes": 90473
+      "name": "GLSL",
+      "bytes": 86908
     },
     {
       "name": "Java",
       "bytes": 48474
     },
     {
+      "name": "CMake",
+      "bytes": 40250
+    },
+    {
       "name": "HLSL",
       "bytes": 27904
     },
     {
-      "name": "Go",
-      "bytes": 24622
-    },
-    {
-      "name": "GLSL",
-      "bytes": 22081
-    },
-    {
-      "name": "Python",
-      "bytes": 18881
-    },
-    {
-      "name": "CMake",
-      "bytes": 18648
+      "name": "WGSL",
+      "bytes": 4949
     },
     {
       "name": "PowerShell",
-      "bytes": 1156
+      "bytes": 4289
+    },
+    {
+      "name": "Batchfile",
+      "bytes": 561
     }
   ]
 }
