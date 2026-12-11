@@ -5,8 +5,7 @@
     "title": "一位还在学校的学生, 热爱开发和艺术, 同时会不断接触新东西, QQ: 379749089",
     "links": [
       { "label": "GitHub", "url": "https://github.com/MoHanFox" },
-      { "label": "Gitee", "url": "https://gitee.com/mohanbi" },
-      { "label": "BiliBili", "url": "https://space.bilibili.com/438116463" }
+      { "label": "Gitee", "url": "https://gitee.com/mohanbi" }
     ]
   },
   "timeline": [
@@ -25,8 +24,12 @@
           "time": "2026 - 至今",
           "children": [
             {
-              "title": "暂无",
-              "time": "?"
+              "title": "第 十七 届极客大挑战 - 三等奖",
+              "time": "2026.10-2026.11"
+            },
+            {
+              "title": "成信大第二节CTF个人赛",
+              "time": "2026.11"
             }
           ]
         }
@@ -36,10 +39,10 @@
       "title": "工作 / 实习经历",
       "time": "2027 — 至今",
       "desc": "还没工作呢……",
-      "tags": ["争取大一下实习.."],
+      "tags": ["能找到实习吗.."],
       "children": [
         {
-          "title": "加入 DeepFurry 组织",
+          "title": "加入 三叶草 安全技术小组-新芽组",
           "time": "2026 - 至今",
           "desc": "待发力。"
         }
@@ -57,7 +60,7 @@
         },
         {
           "title": "Shina",
-          "time": "2023 - 至今",
+          "time": "2023",
           "desc": "在高中时期写的视觉小说，开始于中考暑假\n丨开源见: https://gitee.com/MoHanBi/shina",
           "tags": ["C#", "Unity"]
         },
@@ -66,6 +69,12 @@
           "time": "2026 - 至今",
           "desc": "一款强大的开源绘画软件，支持ABR笔刷导入以及各种强大的绘图功能。内核为Rust，UI层使用Cpp Qt\n丨开源见: https://github.com/MoHanFox/DrawVerse",
           "tags": ["Rust", "Cpp", "Qt"]
+        },
+        {
+          "title": "AutoMBA",
+          "time": "2026.11",
+          "desc": "用于二进制分析的 MBA 化简工具",
+          "tags": ["Go", "WebView"]
         }
       ]
     },
