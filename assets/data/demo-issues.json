@@ -12,6 +12,7 @@
     "  · 标题：超长标题（看卡片换行与目录省略号）、全中文、中英混排",
     "  · 正文：多级标题（章节导航）、代码块、表格、引用、任务列表、长段落",
     "  · Mermaid：flowchart（subgraph + <br/> 多行 label）、sequenceDiagram、故意写坏的图（兜底）",
+    "  · 表格：6 列宽表（窄屏应横向滚动，不应挤成竖条）",
     "  · 摘要：空摘要（卡片不渲染摘要行）、超长摘要",
     "  · 边界：标题缺失编号的文章、只有一级标题的文章（目录应隐藏）",
     "",
@@ -20,7 +21,7 @@
   ],
   "generatedAt": "2026-09-29T00:00:00Z",
   "repo": "MoHanFox/MoHanFox.github.io",
-  "count": 9,
+  "count": 10,
   "issues": [
     {
       "number": 1,
@@ -129,6 +130,18 @@
       "tags": ["汇编"],
       "excerpt": "```mermaid 围栏的渲染用例：一张 flowchart（含 subgraph 与 <br/> 多行 label）加一张 sequenceDiagram。",
       "body": "# 栈帧示意\n\n正文里写 ```mermaid 围栏，页面在浏览器端把它画成图。下面这张图同时用到 `subgraph`、`direction TB`，以及 label 里的 `<br/>` 换行。\n\n```mermaid\nflowchart TD\n    subgraph STACK[\"栈（从高地址向低地址生长）\"]\n        direction TB\n        HIGH[\"高地址 0xFFFFF000\"]\n        BOTTOM[\"栈底（固定不动）\"]\n        FRAME_MAIN[\"main 的栈帧<br/>局部变量 / 保存的 EBP\"]\n        FRAME_SAY[\"某函数的栈帧<br/>push ebp 保存的旧 EBP<br/>局部变量\"]\n        TOP[\"栈顶（ESP 指向这里）\"]\n        LOW[\"低地址 0xFFFFE000\"]\n        HIGH --> BOTTOM --> FRAME_MAIN --> FRAME_SAY --> TOP --> LOW\n    end\n    ESP[\"ESP：始终指向栈顶<br/>push 减小，pop 增大\"] --> TOP\n    EBP[\"EBP：指向当前栈帧的基址<br/>用 [ebp+偏移量] 取参数\"] --> FRAME_SAY\n```\n\n## 调用过程\n\n```mermaid\nsequenceDiagram\n    participant CALLER as 调用方\n    participant CALLEE as 被调函数\n    CALLER->>CALLEE: push 参数\n    CALLEE->>CALLEE: push ebp / mov ebp, esp\n    CALLEE-->>CALLER: ret（弹出返回地址）\n```\n\n## 写错了也不会白屏\n\n下面这张图的语法是坏的：该图块会退化成「提示 + 源码」，页面其余部分照常显示。\n\n```mermaid\nflowchart TD\n    A --> --> B\n```\n\n再放一个普通代码块做对照：\n\n```asm\npush ebp\nmov  ebp, esp\nsub  esp, 0x20\n```\n"
+    },
+    {
+      "number": 10,
+      "title": "x86 标志寄存器速查",
+      "url": "https://github.com/MoHanFox/MoHanFox.github.io/issues/10",
+      "state": "open",
+      "createdAt": "2026-08-12T00:00:00Z",
+      "updatedAt": "2026-08-12T00:00:00Z",
+      "labels": ["blog", "汇编"],
+      "tags": ["汇编"],
+      "excerpt": "EFLAGS 九个常用标志位一张表：含义、置 1 条件、对应条件跳转。同时用来检查 6 列表格在窄屏上的滚动表现。",
+      "body": "# 标志寄存器（EFLAGS）速查\n\n反汇编里绝大多数分支都建立在标志位上。这张表一次列全 —— 顺便也用来检查**列多的表格**在窄屏下的表现：列宽不够时应当横向滚动，而不是把文字挤成竖条。\n\n| 标志位 | 全称 | 含义 | 置 1 条件 | 典型用途 |\n| --- | --- | --- | --- | --- |\n| `CF` | Carry Flag | 进位/借位标志 | 无符号运算最高位产生进位或借位 | `ja`/`jb`/`jc`/`jnc` |\n| `PF` | Parity Flag | 奇偶标志 | 结果最低字节中 1 的个数为偶数 | 早期用于校验，逆向中较少关注 |\n| `AF` | Auxiliary Carry Flag | 辅助进位标志 | 低 4 位向高 4 位产生进位/借位 | BCD 运算，逆向中基本忽略 |\n| `ZF` | Zero Flag | 零标志 | 运算结果为 0 | `je`/`jz`/`jne`/`jnz` |\n| `SF` | Sign Flag | 符号标志 | 结果最高位为 1（按有符号看是负数） | `js`/`jns`，配合 `OF` 判 `jg`/`jl` |\n| `TF` | Trap Flag | 单步标志 | 置 1 时每执行一条指令触发一次调试异常 | 调试器单步执行 |\n| `IF` | Interrupt Flag | 中断允许标志 | 置 1 时允许可屏蔽中断 | `sti`/`cli` 开关中断 |\n| `DF` | Direction Flag | 方向标志 | 置 1 时字符串操作从高地址向低地址 | `std`/`cld`，影响 `movs`/`stos` |\n| `OF` | Overflow Flag | 溢出标志 | 有符号运算结果超出表示范围 | `jo`/`jno`，配合 `SF` 判 `jg`/`jl` |\n\n## 两条最容易记混的\n\n- `CF` 看的是**无符号**，`OF` 看的是**有符号** —— 所以 `ja`/`jb` 读 CF，`jg`/`jl` 读 SF 与 OF。\n- `ZF` 与 `SF` 只反映运算结果的形态，跟有没有符号无关。\n\n## 用条件跳转验证一下\n\n```asm\ncmp eax, ebx        ; 只改标志位，不写结果\nje  same            ; ZF=1        -> 两数相等\nja  greater         ; CF=0 & ZF=0 -> 无符号 eax > ebx\njg  greater_signed  ; ZF=0 & SF=OF -> 有符号 eax > ebx\n```\n\n> 顺带对照：`test eax, eax` 等价于「和 0 做与运算」，所以 `jz` 就是「eax 为 0」。\n"
     }
   ]
 }

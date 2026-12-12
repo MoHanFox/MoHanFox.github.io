@@ -157,7 +157,7 @@ curl 不理会 CORS，所以它测通了不代表浏览器能用。本文会专�
 <strong>4. 代码是渐进的，存在前后推翻，这是正常的流程。</strong>
 <strong>5.想发详细原理，但是github issue写不下。</strong></p>
 <h2 id="你需要什么">你需要什么</h2>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>需要</th>
@@ -186,10 +186,10 @@ curl 不理会 CORS，所以它测通了不代表浏览器能用。本文会专�
 <td>有两处必须直接看库</td>
 </tr>
 </tbody></table>
-<p><strong>先把模块代理换掉</strong>（国内必做，否则第 1 章的 <code>go get</code> 会超时）：</p>
+</div><p><strong>先把模块代理换掉</strong>（国内必做，否则第 1 章的 <code>go get</code> 会超时）：</p>
 <pre><code class="language-powershell">go env -w GOPROXY=https://goproxy.cn,direct</code></pre>
 <h2 id="命令约定">命令约定</h2>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>约定</th>
@@ -217,8 +217,8 @@ curl 不理会 CORS，所以它测通了不代表浏览器能用。本文会专�
 <td><code>LinkDesk</code></td>
 </tr>
 </tbody></table>
-<h2 id="章节地图">章节地图</h2>
-<table>
+</div><h2 id="章节地图">章节地图</h2>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>章</th>
@@ -254,7 +254,7 @@ curl 不理会 CORS，所以它测通了不代表浏览器能用。本文会专�
 <td>CORS、测试</td>
 </tr>
 </tbody></table>
-<hr>
+</div><hr>
 <h2 id="第-0-章-准备">第 0 章 准备</h2>
 <pre><code class="language-powershell">go version          # 有输出
 curl.exe --version  # 有输出
@@ -303,7 +303,7 @@ FLUSH PRIVILEGES;</code></pre>
 <p>为什么还授权 <code>linkdesk_test</code>？第 16 章的测试会自动建一个独立测试库。⚠️ <strong>测试库绝不能和正式库同名</strong>，否则 <code>go test</code> 会清空你的真实数据。</p>
 </blockquote>
 <h3 id="15-出错了看这里">1.5 出错了看这里</h3>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>现象</th>
@@ -319,7 +319,7 @@ FLUSH PRIVILEGES;</code></pre>
 <td>没授权或密码错</td>
 </tr>
 </tbody></table>
-<blockquote>
+</div><blockquote>
 <p>🔗 想深究：<a href="https://go.dev/ref/mod" target="_blank" rel="noopener noreferrer">Go 模块参考</a> · <a href="https://go.dev/doc/modules/managing-dependencies" target="_blank" rel="noopener noreferrer">Go Modules 常见问题</a></p>
 </blockquote>
 <hr>
@@ -342,7 +342,7 @@ FLUSH PRIVILEGES;</code></pre>
 
 	router.<span class="tok-fn">Run</span>() <span class="tok-comment">// 不传参数时默认监听 0.0.0.0:8080</span>
 }</code></pre>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>代码</th>
@@ -370,7 +370,7 @@ FLUSH PRIVILEGES;</code></pre>
 <td>启动服务并阻塞，直到 <code>Ctrl+C</code></td>
 </tr>
 </tbody></table>
-<p><code>gin.H</code> 是 <code>map[string]interface{}</code> 的缩写。</p>
+</div><p><code>gin.H</code> 是 <code>map[string]interface{}</code> 的缩写。</p>
 <h3 id="22-跑起来">2.2 跑起来</h3>
 <pre><code class="language-powershell">go run .</code></pre>
 <p>看到 <code>Listening and serving HTTP on :8080</code> 就算成功。<strong>别关这个窗口。</strong></p>
@@ -386,7 +386,7 @@ Content-Length: 18
 
 {&quot;message&quot;:&quot;pong&quot;}</code></pre>
 <h3 id="24-这一章哪些会被推翻">2.4 这一章哪些会被推翻</h3>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>会被替换</th>
@@ -406,9 +406,9 @@ Content-Length: 18
 <td>搬进 <code>handler/router.go</code></td>
 </tr>
 </tbody></table>
-<p><strong>先让它跑起来，再让它跑得对。</strong></p>
+</div><p><strong>先让它跑起来，再让它跑得对。</strong></p>
 <h3 id="25-出错了看这里">2.5 出错了看这里</h3>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>现象</th>
@@ -436,7 +436,7 @@ Content-Length: 18
 <td>Go 不会热重载，<code>Ctrl+C</code> 重新 <code>go run .</code></td>
 </tr>
 </tbody></table>
-<blockquote>
+</div><blockquote>
 <p>🔗 想深究：<a href="https://gin-gonic.com/zh-cn/docs/" target="_blank" rel="noopener noreferrer">Gin 中文文档</a> · <a href="https://gin-gonic.com/zh-cn/docs/quickstart/" target="_blank" rel="noopener noreferrer">Gin 快速开始</a></p>
 </blockquote>
 <hr>
@@ -444,7 +444,7 @@ Content-Length: 18
 <p><strong>这一章不写代码</strong>，先把 9 个接口和状态码定下来。</p>
 <h3 id="31-接口清单">3.1 接口清单</h3>
 <p>统一前缀 <code>/api/v1</code>，公开跳转接口 <code>/r/:code</code> 不带前缀。</p>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>#</th>
@@ -538,7 +538,7 @@ Content-Length: 18
 <td><code>404</code></td>
 </tr>
 </tbody></table>
-<h3 id="32-三条格式约定">3.2 三条格式约定</h3>
+</div><h3 id="32-三条格式约定">3.2 三条格式约定</h3>
 <p><strong>字段一律 <code>snake_case</code>：</strong></p>
 <pre><code class="language-json">{ <span class="tok-string">&quot;original_url&quot;</span>: <span class="tok-string">&quot;https://go.dev&quot;</span>, <span class="tok-string">&quot;click_count&quot;</span>: <span class="tok-number">3</span>, <span class="tok-string">&quot;created_at&quot;</span>: <span class="tok-string">&quot;2026-09-20T12:00:00Z&quot;</span> }</code></pre>
 <p>Go 侧字段大写，靠 tag 转：</p>
@@ -549,7 +549,7 @@ Content-Length: 18
 <p><code>code</code> 给程序判断（<strong>不随版本变</strong>），<code>message</code> 给人看（可以改）。</p>
 <h3 id="33-错误码清单">3.3 错误码清单</h3>
 <p>写代码时只能从这里挑：</p>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th><code>code</code></th>
@@ -608,8 +608,8 @@ Content-Length: 18
 <td>第 4 章占位用</td>
 </tr>
 </tbody></table>
-<h3 id="34-状态码速查">3.4 状态码速查</h3>
-<table>
+</div><h3 id="34-状态码速查">3.4 状态码速查</h3>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>状态码</th>
@@ -657,13 +657,13 @@ Content-Length: 18
 <td>还没实现</td>
 </tr>
 </tbody></table>
-<blockquote>
+</div><blockquote>
 <p><strong>注意 403 不在列表里</strong>——别人的资源一律返 404。</p>
 </blockquote>
 <h3 id="35-两条业务规则">3.5 两条业务规则</h3>
 <p><strong>数据隔离</strong>：所有短链查询都按 token 对应的 <code>user_id</code> 过滤。别人的资源 → <code>404</code>。</p>
 <p><strong>每日配额</strong>：</p>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>规则</th>
@@ -695,7 +695,7 @@ Content-Length: 18
 <td><code>429</code> <code>DAILY_QUOTA_EXCEEDED</code></td>
 </tr>
 </tbody></table>
-<h3 id="36-一个现在就要定的细节">3.6 一个现在就要定的细节</h3>
+</div><h3 id="36-一个现在就要定的细节">3.6 一个现在就要定的细节</h3>
 <p>注册成功的响应体，契约里只写了 <code>201</code>，没写内容。<strong>两种都说得通，必须挑一个：</strong></p>
 <pre><code class="language-json"><span class="tok-comment">// A. 沿用 code/message 风格</span>
 {<span class="tok-string">&quot;code&quot;</span>:<span class="tok-string">&quot;OK&quot;</span>,<span class="tok-string">&quot;message&quot;</span>:<span class="tok-string">&quot;注册成功&quot;</span>}
@@ -786,7 +786,7 @@ curl.exe -i -s http://localhost:8080/api/v1/nope
 # 404 page not found</code></pre>
 <p><strong>一片 501 就是骨架就位的证明。</strong> 后面每写完一个 handler，就把对应的 <code>notImplemented</code> 换掉。</p>
 <h3 id="44-出错了看这里">4.4 出错了看这里</h3>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>现象</th>
@@ -806,7 +806,7 @@ curl.exe -i -s http://localhost:8080/api/v1/nope
 <td>函数名写错或首字母没大写</td>
 </tr>
 </tbody></table>
-<blockquote>
+</div><blockquote>
 <p>🔗 想深究：<a href="https://gin-gonic.com/zh-cn/docs/routing/grouping-routes/" target="_blank" rel="noopener noreferrer">Gin 路由分组</a> · <a href="https://gin-gonic.com/zh-cn/docs/middleware/using-middleware/" target="_blank" rel="noopener noreferrer">Gin 中间件</a></p>
 </blockquote>
 <hr>
@@ -953,7 +953,7 @@ curl.exe -s http://localhost:8080/health
 # curl: (7) Failed to connect to localhost port 8080  ← 旧端口连不上</code></pre>
 <p><strong>两个结果都对才算过关。</strong></p>
 <h3 id="55-出错了看这里">5.5 出错了看这里</h3>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>现象</th>
@@ -977,7 +977,7 @@ curl.exe -s http://localhost:8080/health
 <td>没先 <code>ReadInConfig</code>，或 tag 拼错</td>
 </tr>
 </tbody></table>
-<blockquote>
+</div><blockquote>
 <p>🔗 想深究：<a href="https://github.com/spf13/viper" target="_blank" rel="noopener noreferrer">Viper 官方仓库</a> · <a href="https://12factor.net/zh_cn/config" target="_blank" rel="noopener noreferrer">12-Factor App · 配置</a></p>
 </blockquote>
 <hr>
@@ -1018,7 +1018,7 @@ curl.exe -s http://localhost:8080/health
 	ExpiresAt time.Time <span class="tok-string">`gorm:&quot;index;not null&quot; json:&quot;expires_at&quot;`</span>
 }</code></pre>
 <h3 id="62-结构体怎么变成表">6.2 结构体怎么变成表</h3>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>Go 侧</th>
@@ -1047,8 +1047,8 @@ curl.exe -s http://localhost:8080/health
 <td>连续大写算一个词</td>
 </tr>
 </tbody></table>
-<h3 id="63-四处不能写错的-tag">6.3 四处不能写错的 tag</h3>
-<table>
+</div><h3 id="63-四处不能写错的-tag">6.3 四处不能写错的 tag</h3>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>位置</th>
@@ -1077,7 +1077,7 @@ curl.exe -s http://localhost:8080/health
 <td><strong>唯一索引是&quot;不重复&quot;的最终保证</strong></td>
 </tr>
 </tbody></table>
-<blockquote>
+</div><blockquote>
 <p>⚠️ <code>json:&quot;-&quot;</code> 有个隐藏副作用：<strong>注册接口不能直接绑定 <code>db.User</code></strong>——请求体里的 <code>password</code> 读不进来，而且<strong>不报错</strong>。第 8 章会专门处理。</p>
 </blockquote>
 <h3 id="64-gormModel-给了什么">6.4 <code>gorm.Model</code> 给了什么</h3>
@@ -1094,7 +1094,7 @@ db.<span class="tok-fn">Where</span>(...).<span class="tok-fn">Find</span>()  <s
 <pre><code class="language-powershell">go build ./...</code></pre>
 <p><strong>没有任何输出 = 编译通过。</strong> 表要到第 7 章才建出来。</p>
 <h3 id="66-出错了看这里">6.6 出错了看这里</h3>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>现象</th>
@@ -1110,7 +1110,7 @@ db.<span class="tok-fn">Where</span>(...).<span class="tok-fn">Find</span>()  <s
 <td>记住 6.2 的复数化规则</td>
 </tr>
 </tbody></table>
-<blockquote>
+</div><blockquote>
 <p>🔗 想深究：<a href="https://gorm.io/zh_CN/docs/models.html" target="_blank" rel="noopener noreferrer">GORM 中文文档 · 模型</a> · <a href="https://gorm.io/zh_CN/docs/delete.html" target="_blank" rel="noopener noreferrer">GORM 软删除</a></p>
 </blockquote>
 <hr>
@@ -1165,7 +1165,7 @@ db.<span class="tok-fn">Where</span>(...).<span class="tok-fn">Find</span>()  <s
 	<span class="tok-keyword">return</span> sqlDB.<span class="tok-fn">Ping</span>()
 }</code></pre>
 <p><strong>DSN 里那三个参数不能少：</strong></p>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>参数</th>
@@ -1185,7 +1185,7 @@ db.<span class="tok-fn">Where</span>(...).<span class="tok-fn">Find</span>()  <s
 <td>时间莫名偏移几小时</td>
 </tr>
 </tbody></table>
-<h3 id="72-改-maingo">7.2 改 <code>main.go</code></h3>
+</div><h3 id="72-改-maingo">7.2 改 <code>main.go</code></h3>
 <pre><code class="language-go"><span class="tok-keyword">package</span> main
 
 <span class="tok-keyword">import</span> (
@@ -1248,7 +1248,7 @@ curl.exe -s http://localhost:8080/health
 <pre><code class="language-sql">SHOW TABLES;          -- users / links / sessions
 SHOW INDEX FROM links; -- 看到 code 那行的 Non_unique = <span class="tok-number">0</span> 才算对</code></pre>
 <h3 id="75-出错了看这里">7.5 出错了看这里</h3>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>现象</th>
@@ -1280,7 +1280,7 @@ SHOW INDEX FROM links; -- 看到 code 那行的 Non_unique = <span class="tok-nu
 <td><code>AutoMigrate</code> 出错被忽略了</td>
 </tr>
 </tbody></table>
-<blockquote>
+</div><blockquote>
 <p>🔗 想深究：<a href="https://gorm.io/zh_CN/docs/connecting_to_the_database.html" target="_blank" rel="noopener noreferrer">GORM 连接数据库</a> · <a href="https://gorm.io/zh_CN/docs/error_handling.html" target="_blank" rel="noopener noreferrer">GORM 错误翻译</a> · <a href="https://dev.mysql.com/doc/" target="_blank" rel="noopener noreferrer">MySQL 8.0 文档</a></p>
 </blockquote>
 <hr>
@@ -1350,7 +1350,7 @@ SHOW INDEX FROM links; -- 看到 code 那行的 Non_unique = <span class="tok-nu
 	c.<span class="tok-fn">JSON</span>(http.StatusCreated, gin.H{<span class="tok-string">&quot;code&quot;</span>: <span class="tok-string">&quot;OK&quot;</span>, <span class="tok-string">&quot;message&quot;</span>: <span class="tok-string">&quot;注册成功&quot;</span>})
 }</code></pre>
 <p><strong>四个要点：</strong></p>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>代码</th>
@@ -1374,7 +1374,7 @@ SHOW INDEX FROM links; -- 看到 code 那行的 Non_unique = <span class="tok-nu
 <td>靠第 7 章的 <code>TranslateError</code>，重复用户名才能干净地返回 409</td>
 </tr>
 </tbody></table>
-<p><strong>注册成功的响应体</strong>：本文选第 3.6 节说的方案 A。想改成方案 B 就替换最后一行：</p>
+</div><p><strong>注册成功的响应体</strong>：本文选第 3.6 节说的方案 A。想改成方案 B 就替换最后一行：</p>
 <pre><code class="language-go">c.<span class="tok-fn">JSON</span>(http.StatusCreated, gin.H{<span class="tok-string">&quot;id&quot;</span>: user.ID, <span class="tok-string">&quot;username&quot;</span>: user.Username})</code></pre>
 <h3 id="82-换掉占位">8.2 换掉占位</h3>
 <p><code>handler/router.go</code>：</p>
@@ -1418,7 +1418,7 @@ curl.exe -s -X POST http://localhost:8080/api/v1/auth/register `
 +----+----------+--------------------------------------------------------------+</code></pre>
 <p><strong>看到 <code>123456</code> 三个字立刻停下来。</strong></p>
 <h3 id="84-出错了看这里">8.4 出错了看这里</h3>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>现象</th>
@@ -1446,7 +1446,7 @@ curl.exe -s -X POST http://localhost:8080/api/v1/auth/register `
 <td>用了老路径，见第 1.5 节</td>
 </tr>
 </tbody></table>
-<blockquote>
+</div><blockquote>
 <p>🔗 想深究：<a href="https://pkg.go.dev/golang.org/x/crypto/bcrypt" target="_blank" rel="noopener noreferrer">x/crypto/bcrypt 文档</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">OWASP 密码存储备忘单</a> · <a href="https://en.wikipedia.org/wiki/Bcrypt" target="_blank" rel="noopener noreferrer">bcrypt（维基百科）</a></p>
 </blockquote>
 <hr>
@@ -1514,7 +1514,7 @@ curl.exe -s -X POST http://localhost:8080/api/v1/auth/register `
 	})
 }</code></pre>
 <p><strong>三个要点：</strong></p>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>代码</th>
@@ -1534,7 +1534,7 @@ curl.exe -s -X POST http://localhost:8080/api/v1/auth/register `
 <td>它是 <code>time.Duration</code>，<code>token_ttl: &quot;24h&quot;</code> 会被 Viper 自动解析</td>
 </tr>
 </tbody></table>
-<p><strong>注意错误分两种</strong>：查不到人是 401，数据库出错是 500。分开处理。</p>
+</div><p><strong>注意错误分两种</strong>：查不到人是 401，数据库出错是 500。分开处理。</p>
 <h3 id="92-换掉占位">9.2 换掉占位</h3>
 <pre><code class="language-go">api.<span class="tok-fn">POST</span>(<span class="tok-string">&quot;/auth/login&quot;</span>, notImplemented)   →   api.<span class="tok-fn">POST</span>(<span class="tok-string">&quot;/auth/login&quot;</span>, Login)</code></pre>
 <h3 id="93-跑一遍">9.3 跑一遍</h3>
@@ -1575,7 +1575,7 @@ $TOKEN_B = (curl.exe -s -X POST http://localhost:8080/api/v1/auth/login `
 <p>⚠️ <code>$TOKEN</code> 只在<strong>当前终端窗口</strong>有效，新开窗口要重新登录。</p>
 </blockquote>
 <h3 id="95-出错了看这里">9.5 出错了看这里</h3>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>现象</th>
@@ -1603,7 +1603,7 @@ $TOKEN_B = (curl.exe -s -X POST http://localhost:8080/api/v1/auth/login `
 <td><code>$TOKEN</code> 是窗口局部变量</td>
 </tr>
 </tbody></table>
-<blockquote>
+</div><blockquote>
 <p>🔗 想深究：<a href="https://pkg.go.dev/crypto/rand" target="_blank" rel="noopener noreferrer">crypto/rand 文档</a> · <a href="https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">OWASP 认证备忘单</a> · <a href="https://go.dev/blog/go1.13-errors" target="_blank" rel="noopener noreferrer">Go 错误处理</a></p>
 </blockquote>
 <hr>
@@ -1689,7 +1689,7 @@ $TOKEN_B = (curl.exe -s -X POST http://localhost:8080/api/v1/auth/login `
 	})
 }</code></pre>
 <p><strong>四个要点：</strong></p>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>点</th>
@@ -1713,7 +1713,7 @@ $TOKEN_B = (curl.exe -s -X POST http://localhost:8080/api/v1/auth/login `
 <td>中间件的<strong>两个出口</strong>：放行 / 拦截。<strong>拦截必须用 <code>Abort</code></strong>，否则 handler 照样执行</td>
 </tr>
 </tbody></table>
-<h3 id="102-改-handlerroutergo">10.2 改 <code>handler/router.go</code></h3>
+</div><h3 id="102-改-handlerroutergo">10.2 改 <code>handler/router.go</code></h3>
 <pre><code class="language-go"><span class="tok-keyword">package</span> handler
 
 <span class="tok-keyword">import</span> (
@@ -1803,7 +1803,7 @@ curl.exe -s http://localhost:8080/api/v1/me -H &quot;Authorization: Bearer $TOKE
 <p><strong>①–④ 必须 401，⑤–⑥ 必须 200。</strong></p>
 <p><strong>验&quot;过期会失效&quot;</strong>：<code>token_ttl</code> 改成 <code>&quot;2s&quot;</code> → 重启 → 重新登录 → 等 3 秒 → 调 <code>/me</code> 应该 401。验完改回 <code>24h</code>。</p>
 <h3 id="105-出错了看这里">10.5 出错了看这里</h3>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>现象</th>
@@ -1831,7 +1831,7 @@ curl.exe -s http://localhost:8080/api/v1/me -H &quot;Authorization: Bearer $TOKE
 <td>把 <code>health</code> 注册进了 <code>authed</code> 组</td>
 </tr>
 </tbody></table>
-<blockquote>
+</div><blockquote>
 <p>🔗 想深究：<a href="https://gin-gonic.com/zh-cn/docs/middleware/using-middleware/" target="_blank" rel="noopener noreferrer">Gin 中间件</a> · <a href="https://pkg.go.dev/github.com/gin-gonic/gin#Context" target="_blank" rel="noopener noreferrer">gin.Context 文档</a></p>
 </blockquote>
 <hr>
@@ -1978,7 +1978,7 @@ curl.exe -s http://localhost:8080/api/v1/me -H &quot;Authorization: Bearer $TOKE
 	c.<span class="tok-fn">JSON</span>(http.StatusInternalServerError, gin.H{<span class="tok-string">&quot;code&quot;</span>: <span class="tok-string">&quot;INTERNAL_ERROR&quot;</span>, <span class="tok-string">&quot;message&quot;</span>: message})
 }</code></pre>
 <p><strong>三个要点：</strong></p>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>点</th>
@@ -1998,7 +1998,7 @@ curl.exe -s http://localhost:8080/api/v1/me -H &quot;Authorization: Bearer $TOKE
 <td>不做&quot;先查有没有被占用&quot;——那个写法在并发下有竞态。<strong>唯一索引才是保证</strong></td>
 </tr>
 </tbody></table>
-<p><strong>请求体字段是 <code>url</code>，响应里是 <code>original_url</code></strong>，两边不用一致。</p>
+</div><p><strong>请求体字段是 <code>url</code>，响应里是 <code>original_url</code></strong>，两边不用一致。</p>
 <h3 id="112-换掉占位">11.2 换掉占位</h3>
 <pre><code class="language-go">authed.<span class="tok-fn">POST</span>(<span class="tok-string">&quot;/links&quot;</span>, notImplemented)   →   authed.<span class="tok-fn">POST</span>(<span class="tok-string">&quot;/links&quot;</span>, CreateLink)</code></pre>
 <h3 id="113-跑一遍">11.3 跑一遍</h3>
@@ -2032,7 +2032,7 @@ curl.exe -s -X POST http://localhost:8080/api/v1/links `
   -H &quot;Content-Type: application/json&quot; -d &#39;{&quot;url&quot;:&quot;https://go.dev&quot;}&#39;</code></pre>
 <p><strong>连续创建几条看看</strong>：每次的 <code>code</code> 都不同，而且没有规律（不是 <code>000001</code> 自增）。</p>
 <h3 id="114-出错了看这里">11.4 出错了看这里</h3>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>现象</th>
@@ -2060,7 +2060,7 @@ curl.exe -s -X POST http://localhost:8080/api/v1/links `
 <td><code>userID</code> 没从中间件取</td>
 </tr>
 </tbody></table>
-<blockquote>
+</div><blockquote>
 <p>🔗 想深究：<a href="https://cheatsheetseries.owasp.org/cheatsheets/Unvalidated_Redirects_and_Forwards_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer">URL 开放重定向（OWASP）</a> · <a href="https://go.dev/doc/articles/race_detector" target="_blank" rel="noopener noreferrer">Go 并发竞态检测</a></p>
 </blockquote>
 <hr>
@@ -2182,7 +2182,7 @@ curl.exe -s -X POST http://localhost:8080/api/v1/links `
 	c.<span class="tok-fn">JSON</span>(http.StatusNotFound, gin.H{<span class="tok-string">&quot;code&quot;</span>: <span class="tok-string">&quot;NOT_FOUND&quot;</span>, <span class="tok-string">&quot;message&quot;</span>: <span class="tok-string">&quot;短链接不存在&quot;</span>})
 }</code></pre>
 <p><strong>五个要点：</strong></p>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>点</th>
@@ -2210,7 +2210,7 @@ curl.exe -s -X POST http://localhost:8080/api/v1/links `
 <td><strong>一次判断同时覆盖&quot;不存在&quot;和&quot;不是你的&quot;</strong>，都返 404</td>
 </tr>
 </tbody></table>
-<h3 id="122-换掉占位">12.2 换掉占位</h3>
+</div><h3 id="122-换掉占位">12.2 换掉占位</h3>
 <pre><code class="language-go">authed.<span class="tok-fn">GET</span>(<span class="tok-string">&quot;/links&quot;</span>, notImplemented)         →  authed.<span class="tok-fn">GET</span>(<span class="tok-string">&quot;/links&quot;</span>, ListLinks)
 authed.<span class="tok-fn">GET</span>(<span class="tok-string">&quot;/links/:id&quot;</span>, notImplemented)     →  authed.<span class="tok-fn">GET</span>(<span class="tok-string">&quot;/links/:id&quot;</span>, GetLink)
 authed.<span class="tok-fn">DELETE</span>(<span class="tok-string">&quot;/links/:id&quot;</span>, notImplemented)  →  authed.<span class="tok-fn">DELETE</span>(<span class="tok-string">&quot;/links/:id&quot;</span>, DeleteLink)</code></pre>
@@ -2262,7 +2262,7 @@ curl.exe -s &quot;http://localhost:8080/api/v1/links?page_size=99999&quot; -H &q
 # 返回 page_size=100</code></pre>
 <p><strong>③④⑤ 就是&quot;数据隔离&quot;的完整验收。</strong></p>
 <h3 id="124-出错了看这里">12.4 出错了看这里</h3>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>现象</th>
@@ -2290,7 +2290,7 @@ curl.exe -s &quot;http://localhost:8080/api/v1/links?page_size=99999&quot; -H &q
 <td>没检查 <code>RowsAffected</code></td>
 </tr>
 </tbody></table>
-<blockquote>
+</div><blockquote>
 <p>🔗 想深究：<a href="https://gorm.io/zh_CN/docs/query.html" target="_blank" rel="noopener noreferrer">GORM 查询</a> · <a href="https://gorm.io/zh_CN/docs/delete.html" target="_blank" rel="noopener noreferrer">GORM 软删除</a> · <a href="https://dev.mysql.com/doc/refman/8.0/en/optimization-indexes.html" target="_blank" rel="noopener noreferrer">MySQL 索引优化</a></p>
 </blockquote>
 <hr>
@@ -2320,7 +2320,7 @@ curl.exe -s &quot;http://localhost:8080/api/v1/links?page_size=99999&quot; -H &q
 	c.<span class="tok-fn">Redirect</span>(http.StatusFound, link.OriginalURL)
 }</code></pre>
 <p><strong>三个要点：</strong></p>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>点</th>
@@ -2340,7 +2340,7 @@ curl.exe -s &quot;http://localhost:8080/api/v1/links?page_size=99999&quot; -H &q
 <td>用户跳转是核心功能，统计是附带功能。<strong>不能因为统计失败让用户点不了链接</strong></td>
 </tr>
 </tbody></table>
-<h3 id="132-换掉占位">13.2 换掉占位</h3>
+</div><h3 id="132-换掉占位">13.2 换掉占位</h3>
 <pre><code class="language-go">r.<span class="tok-fn">GET</span>(<span class="tok-string">&quot;/r/:code&quot;</span>, notImplemented)   →   r.<span class="tok-fn">GET</span>(<span class="tok-string">&quot;/r/:code&quot;</span>, Redirect)</code></pre>
 <p>到这里 9 个接口全部实现，<code>notImplemented</code> 可以删掉了。</p>
 <h3 id="133-跑一遍">13.3 跑一遍</h3>
@@ -2379,7 +2379,7 @@ curl.exe -s -o NUL -w &quot;%{http_code}\n&quot; &quot;http://localhost:8080/r/$
 curl.exe -i -s &quot;http://localhost:8080/r/$CODE&quot;
 # 404</code></pre>
 <h3 id="134-出错了看这里">13.4 出错了看这里</h3>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>现象</th>
@@ -2411,7 +2411,7 @@ curl.exe -i -s &quot;http://localhost:8080/r/$CODE&quot;
 <td>加了 <code>-L</code>，去掉它用 <code>-i</code></td>
 </tr>
 </tbody></table>
-<blockquote>
+</div><blockquote>
 <p>🔗 想深究：<a href="https://developer.mozilla.org/zh-CN/docs/Web/HTTP/Redirections" target="_blank" rel="noopener noreferrer">MDN 重定向</a> · <a href="https://gorm.io/zh_CN/docs/update.html" target="_blank" rel="noopener noreferrer">GORM 更新</a></p>
 </blockquote>
 <hr>
@@ -2471,7 +2471,7 @@ curl.exe -i -s &quot;http://localhost:8080/r/$CODE&quot;
 }</code></pre>
 <p>别忘给 import 加 <code>&quot;sync&quot;</code>。</p>
 <p><strong>四个要点：</strong></p>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>点</th>
@@ -2495,7 +2495,7 @@ curl.exe -i -s &quot;http://localhost:8080/r/$CODE&quot;
 <td><strong>&quot;今天&quot;必须绑时区</strong>。北京时间 9/25 07:00 时 UTC 还是 9/24</td>
 </tr>
 </tbody></table>
-<blockquote>
+</div><blockquote>
 <p>⚠️ <code>sync.Mutex</code> <strong>只保护单进程</strong>。部署多个实例后超额照样会发生，那时要换成数据库行锁或 Redis 原子计数。</p>
 </blockquote>
 <h3 id="143-跑一遍">14.3 跑一遍</h3>
@@ -2544,7 +2544,7 @@ curl.exe -i -s -X POST http://localhost:8080/api/v1/links `
   -H &quot;Authorization: Bearer $TOKEN_B&quot; -H &quot;Content-Type: application/json&quot; -d &#39;{&quot;url&quot;:&quot;https://go.dev&quot;}&#39;
 # 201 —— tom 用完不影响 alice</code></pre>
 <h3 id="144-出错了看这里">14.4 出错了看这里</h3>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>现象</th>
@@ -2572,7 +2572,7 @@ curl.exe -i -s -X POST http://localhost:8080/api/v1/links `
 <td><code>timezone</code> 写错，看日志里那行回退提示</td>
 </tr>
 </tbody></table>
-<blockquote>
+</div><blockquote>
 <p>🔗 想深究：<a href="https://pkg.go.dev/sync" target="_blank" rel="noopener noreferrer">Go sync 包</a> · <a href="https://go.dev/ref/mem" target="_blank" rel="noopener noreferrer">Go 内存模型</a> · <a href="https://pkg.go.dev/time#LoadLocation" target="_blank" rel="noopener noreferrer">time.LoadLocation</a> · <a href="https://pkg.go.dev/time/tzdata" target="_blank" rel="noopener noreferrer">time/tzdata</a></p>
 </blockquote>
 <hr>
@@ -2603,7 +2603,7 @@ curl.exe -i -s -X POST http://localhost:8080/api/v1/links `
 	}
 	<span class="tok-keyword">return</span> cors.<span class="tok-fn">New</span>(c)
 }</code></pre>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>字段</th>
@@ -2627,7 +2627,7 @@ curl.exe -i -s -X POST http://localhost:8080/api/v1/links `
 <td>预检结果缓存多久</td>
 </tr>
 </tbody></table>
-<blockquote>
+</div><blockquote>
 <p>⚠️ <strong><code>AllowHeaders</code> 里少一个 <code>Authorization</code>，所有带 token 的请求都会被浏览器拦掉</strong>——表现是&quot;登录成功了，但登录之后什么都干不了&quot;。</p>
 <p>⚠️ <strong>绝不要用 <code>AllowOrigins: []string{&quot;*&quot;}</code></strong>。本项目的 <code>cors_origins</code> 默认是空数组，<strong>必须显式配置才放行</strong>。</p>
 </blockquote>
@@ -2667,7 +2667,7 @@ Vary: Origin</code></pre>
 <pre><code class="language-powershell">curl.exe -i -s http://localhost:8080/api/v1/me -H &quot;Authorization: Bearer $TOKEN&quot;
 # 响应里没有 Access-Control-Allow-Origin</code></pre>
 <h3 id="154-出错了看这里">15.4 出错了看这里</h3>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>现象</th>
@@ -2695,7 +2695,7 @@ Vary: Origin</code></pre>
 <td>预检被拦了（检查前两条）</td>
 </tr>
 </tbody></table>
-<blockquote>
+</div><blockquote>
 <p>🔗 想深究：<a href="https://developer.mozilla.org/zh-CN/docs/Web/HTTP/CORS" target="_blank" rel="noopener noreferrer">MDN 跨源资源共享 CORS</a> · <a href="https://github.com/gin-contrib/cors" target="_blank" rel="noopener noreferrer">gin-contrib/cors</a></p>
 </blockquote>
 <hr>
@@ -2761,7 +2761,7 @@ Vary: Origin</code></pre>
 	<span class="tok-keyword">return</span> testDB
 }</code></pre>
 <p><strong>三个设计点：</strong></p>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>点</th>
@@ -2781,7 +2781,7 @@ Vary: Origin</code></pre>
 <td>每个测试开始前清空，执行顺序不影响结果</td>
 </tr>
 </tbody></table>
-<blockquote>
+</div><blockquote>
 <p>⚠️ <strong><code>TRUNCATE</code> 会真删数据。</strong> 这就是测试库必须叫 <code>linkdesk_test</code>、绝不能和正式库同名的原因。</p>
 </blockquote>
 <h3 id="162-追加六个测试">16.2 追加六个测试</h3>
@@ -3007,7 +3007,7 @@ ok      LinkDesk/db         0.842s
 <p>⚠️ <code>setupTestRouter</code> 里那行 <code>config.Config.Database.Path = &quot;linkdesk_test&quot;</code> 是<strong>整个文件里最危险的一行</strong>——漏了它，测试会连着<strong>开发库</strong>跑 <code>TRUNCATE</code>，而且<strong>测试还会显示通过</strong>。复制粘贴时务必检查。</p>
 </blockquote>
 <h3 id="165-出错了看这里">16.5 出错了看这里</h3>
-<table>
+<div class="blog-table-wrap"><table>
 <thead>
 <tr>
 <th>现象</th>
@@ -3035,7 +3035,7 @@ ok      LinkDesk/db         0.842s
 <td>没写 <code>t.Helper()</code></td>
 </tr>
 </tbody></table>
-<blockquote>
+</div><blockquote>
 <p>🔗 想深究：<a href="https://pkg.go.dev/testing" target="_blank" rel="noopener noreferrer">Go testing 包</a> · <a href="https://pkg.go.dev/net/http/httptest" target="_blank" rel="noopener noreferrer">net/http/httptest</a> · <a href="https://go.dev/doc/tutorial/add-a-test" target="_blank" rel="noopener noreferrer">Go 官方测试教程</a></p>
 </blockquote>
 
