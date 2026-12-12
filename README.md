@@ -14,6 +14,7 @@
 MoHanFox.github.io/
 ├── index.html                          主页入口
 ├── 404.html                            ★ 自定义 404（Pages 用它替换默认报错页）
+├── CNAME                               ★ 自定义域名（mohanfox.space），随部署一起发布
 ├── .nojekyll                           关闭 Jekyll，确保 _ 开头的文件能发布
 ├── .gitattributes                      统一行尾为 LF，并标记二进制资源
 ├── .gitignore                          忽略 IDE / 系统文件
@@ -455,6 +456,20 @@ python -m http.server 8000    # http://localhost:8000/pages/blog/post-9.html
 GitHub Pages 是纯静态托管，**不认 md**：README 放在仓库里只会被当文本吐出，不会渲染成页面。
 所以「直接渲染 md」只能二选一 —— 构建时转 HTML（本项目的做法），或浏览器里用 JS 渲染（需要客户端库、不利于 SEO）。
 本项目的 Issue 正文本身就是 Markdown，`issues.json` 里也原样保留了 `body`，所以"能渲染 md"这件事已经具备，无需再绕一层 README。
+
+### 自定义域名（`mohanfox.space`）
+
+域名只有**一个事实来源**：仓库根的 [CNAME](CNAME) 文件。工作流把它复制进 `_site` 一起发布，
+并用 `test -f _site/CNAME` 守着 —— 漏拷时部署直接失败，而不是悄悄把域名弄丢。
+
+**为什么以前每次部署都会丢域名**：Pages 的源是 `gh-pages` 分支，在 Settings 里填的自定义域名
+会被 GitHub 写成分支根目录的 `CNAME` 文件；而部署是「拉一版新的 `gh-pages`，用 `_site` 覆盖分支内容」。
+`_site` 里没有 `CNAME`，就等于每次部署都主动删掉那个文件 —— 表现就是「改篇文章、加个功能，域名就没了」。
+所以：
+
+- 改域名时**只改根目录的 `CNAME`**，不要去 Settings 里单独填（会被下一次部署覆盖）；
+- 不要把它加进 `.gitignore`，也不要指望分支上的 `CNAME` 能留住；
+- 部署后若 Settings 里仍显示未配置，重新点一次 Save 即可（GitHub 读到分支上的 `CNAME` 会自动恢复）。
 
 ---
 
