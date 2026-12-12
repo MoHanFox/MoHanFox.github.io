@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="../../assets/css/navbar.css">
     <!-- 与列表页共用同一份博客样式 -->
     <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
+    <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/mermaid.css">
     <!-- 章节导航样式 -->
     <link rel="stylesheet" href="../../assets/css/pages/blog/toc.css">
     <!-- 评论区样式（与博客样式分开，未启用评论时不加载） -->
@@ -92,6 +94,8 @@
 
     <!-- 通用导航栏（本页位于 /pages/blog/，需上跳两级） -->
     <script src="../../assets/js/navbar.js"></script>
+    <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
+    <script src="../../assets/js/mermaid.js" defer></script>
     <!-- 章节导航：滚动高亮 -->
     <script src="../../assets/js/toc.js"></script>
 </body>
