@@ -37,6 +37,8 @@ on:
       - 'assets/**'
       - 'index.html'
       - '404.html'
+      # 改域名只改这个文件，所以它也得能触发一次部署
+      - 'CNAME'
       - '.github/workflows/blog.yml'
   # 手动重跑（例如首次开启 Pages、或批量补数据）
   workflow_dispatch:
@@ -132,11 +134,17 @@ jobs:
           set -euo pipefail
           rm -rf _site
           mkdir -p _site
-          # 站点内容 = 首页 + 自定义 404 + 资源 + 页面数据；
+          # 站点内容 = 首页 + 自定义 404 + 资源 + 页面数据 + CNAME；
           # 仓库元数据（.git/.github/scripts/*.md）不进产物。
           # 404.html 必须一起发布：GitHub Pages 用它替换默认的英文 404，
           # 缺了它，博客文章被下线后留下的旧链接会显示成 GitHub 的默认报错页。
-          for item in index.html 404.html assets pages; do
+          #
+          # CNAME 必须一起发布，否则自定义域名每次部署都会消失：
+          #   Pages 的源是 gh-pages 分支，在 Settings 里填的域名会被 GitHub 写成
+          #   分支根目录的 CNAME 文件；而这次部署是「用 _site 覆盖分支」，
+          #   _site 里没有 CNAME 就等于主动把它删掉 —— 表现为「一改文章/一加功能，
+          #   域名就没了」。域名只以仓库根的 CNAME 为准，改域名改那一个文件。
+          for item in index.html 404.html assets pages CNAME; do
             if [ -e "$item" ]; then
               cp -R "$item" _site/
             fi
@@ -147,6 +155,8 @@ jobs:
           test -f _site/pages/blog/data/issues.json
           test -f _site/pages/blog/index.html
           test -f _site/404.html
+          # 漏拷 CNAME 时不静默部署（那会把线上域名抹掉），宁可这次失败。
+          test -f _site/CNAME
           echo "--- staged tree ---"
           # 不用 `find | head`：head 提前退出会让 find 收到 SIGPIPE，配合 set -o pipefail
           # 会让本步骤误判失败。限制深度即可，输出量可控。
