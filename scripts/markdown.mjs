@@ -297,6 +297,62 @@ function coerceMarkdown(md) {
 }
 
 // ---------------------------------------------------------------------------
+// Mermaid 图块
+// ---------------------------------------------------------------------------
+
+/**
+ * 认得出「这是要画图的围栏」的语言标识。
+ * mermaid 官方文档里 `mermaid` 是标准写法，`mmd` 是编辑器里常见的简写。
+ */
+const MERMAID_LANGS = new Set(['mermaid', 'mmd', 'mermaidjs']);
+
+/** @param {unknown} lang */
+export function isMermaidLang(lang) {
+  return MERMAID_LANGS.has(String(lang === null || lang === undefined ? '' : lang).trim().toLowerCase());
+}
+
+/**
+ * 围栏代码块 -> 可被 assets/js/mermaid.js 接管的图块。
+ *
+ * 产出结构（图在浏览器里才画，构建时不碰 SVG）：
+ *
+ *   <figure class="mermaid-figure" data-mermaid>
+ *     <div class="mermaid-figure__bar"> 标题 + 「查看源码」按钮 </div>
+ *     <div class="mermaid-figure__canvas" data-mermaid-canvas>
+ *       <pre class="mermaid-figure__source" data-mermaid-source><code class="language-mermaid">…</code></pre>
+ *     </div>
+ *   </figure>
+ *
+ * 三个刻意的选择：
+ *   1. 源码留在 `<pre>` 里而不是塞进 `div.mermaid` —— 没有 JS 时访客看到的是源码，
+ *      而不是一片空白；脚本接管后才用 textContent 读源码、插入生成的 `<svg>`。
+ *   2. **不做语法高亮**。highlightCode 会插入 `<span class="tok-*">`，源码会被染色标记
+ *      弄脏，mermaid 解析必然失败（这也是 code renderer 里先分流的原因）。
+ *   3. 「查看源码」按钮初始 `hidden`，由脚本解除 —— 无 JS 时按钮不该是可点的死按钮。
+ *
+ * @param {string} source 围栏里的源码（可能已转义，也可能是原文）
+ * @returns {string}
+ */
+export function renderMermaidBlock(source) {
+  // 先解一层实体再统一转义，理由与 highlight.mjs 相同：marked 各版本对
+  // fenced code 的 token.text 是「转义过」还是「原文」并不稳定，只做一次
+  // 归一化就能同时喂饱两种输入，也堵死 ```mermaid 里塞 <script> 的注入面。
+  const code = escapeHtml(decodeEntities(String(source === null || source === undefined ? '' : source)));
+  return [
+    '<figure class="mermaid-figure" data-mermaid>',
+    '<div class="mermaid-figure__bar">',
+    '<span class="mermaid-figure__title">Mermaid 图</span>',
+    '<button class="mermaid-figure__toggle" type="button" data-mermaid-toggle hidden>查看源码</button>',
+    '</div>',
+    '<div class="mermaid-figure__canvas" data-mermaid-canvas>',
+    `<pre class="mermaid-figure__source" data-mermaid-source><code class="language-mermaid">${code}</code></pre>`,
+    '</div>',
+    '</figure>',
+    ''
+  ].join('');
+}
+
+// ---------------------------------------------------------------------------
 // renderMarkdown
 // ---------------------------------------------------------------------------
 
@@ -343,6 +399,11 @@ export function toPlainText(md) {
     // 代码围栏整段去掉（含内容），摘要里出现代码没有意义
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/~~~[\s\S]*?~~~/g, ' ')
+    // 兜底：摘要是按字符数截断的，围栏可能正好被截在半路（没有闭合的 ```）。
+    // 这种情况落在上面的成对规则之外，残留的会是一整段 `mermaid … flowchart TD`，
+    // 比空摘要难看得多（文章以图开头时必现）。行首围栏之后的部分一律丢掉 ——
+    // 未闭合的围栏在 Markdown 里本来就会把后面全部吞成代码。
+    .replace(/^[ \t]{0,3}(?:```|~~~)[^\n]*\n?[\s\S]*$/m, ' ')
     // 图片留 alt，链接留文字
     .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
@@ -486,6 +547,12 @@ function renderMarkdownCore(md, options) {
        */
       code(token) {
         const lang = String(token.lang || '').trim().split(/\s+/)[0] || '';
+
+        // Mermaid 先分流：```mermaid 交给浏览器的 mermaid 运行时画图。
+        // token.text 是否已被 marked 转义在不同版本间不稳定（本仓库实测 18.0.14 给的是
+        // 原文），所以统一交给 renderMermaidBlock 归一化，这里不再重复转义。
+        if (isMermaidLang(lang)) return renderMermaidBlock(token.text);
+
         const highlighted = highlightCode(token.text, lang);
         // 未标注语言时不加 language-* 类，避免生成无意义的 class="language-"
         const cls = lang ? ` class="language-${escapeHtml(lang)}"` : '';
