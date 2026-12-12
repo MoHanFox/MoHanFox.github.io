@@ -22,7 +22,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
-import { Marked } from 'marked';
+import { Marked, Renderer } from 'marked';
 
 import { highlightCode } from './highlight.mjs';
 
@@ -557,6 +557,21 @@ function renderMarkdownCore(md, options) {
         // 未标注语言时不加 language-* 类，避免生成无意义的 class="language-"
         const cls = lang ? ` class="language-${escapeHtml(lang)}"` : '';
         return `<pre><code${cls}>${highlighted}</code></pre>\n`;
+      },
+
+      /**
+       * 表格：只包一层可横向滚动的容器，表格本体仍交给 marked 的默认实现。
+       *
+       * 为什么要包：`<table>` 自己不能滚动。列一多（比如「标志位 / 全称 / 含义 /
+       * 置 1 条件 / 典型用途」这种 5~6 列）在窄屏上只有两种结局 —— 要么每列被挤成
+       * 竖条，要么把整页顶出横向滚动条。包一层 `overflow-x: auto` 的 div，滚动的
+       * 就只有这张表。
+       *
+       * 直接调 Renderer.prototype.table 而不是自己拼 HTML：默认实现还要处理
+       * 对齐（`:---:`）、inline token、行内代码与链接，重写一遍只会引入 bug。
+       */
+      table(token) {
+        return `<div class="blog-table-wrap">${Renderer.prototype.table.call(this, token)}</div>`;
       }
     }
   });
