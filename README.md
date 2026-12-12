@@ -35,6 +35,7 @@ MoHanFox.github.io/
 │   │           ├── blog.css            博客样式（列表页与文章页共用）
 │   │           ├── sidebar.css         首页分类侧栏样式（任意层级缩进）
 │   │           ├── toc.css             文章页右侧章节导航样式
+│   │           ├── mermaid.css         正文 Mermaid 图块样式（源码区 + 图卡片）
 │   │           └── giscus.css          评论区样式（未启用评论时不加载）
 │   ├── data/
 │   │   ├── resume.json                 ★ 简历树数据源，改这个文件即可更新简历
@@ -47,7 +48,12 @@ MoHanFox.github.io/
 │   │   ├── hero.js                     首屏打字机 + 滚动入场
 │   │   ├── resume.js                   读取 resume.json 并渲染简历树
 │   │   ├── toc.js                      文章页章节导航的滚动高亮
+│   │   ├── mermaid.js                  正文 Mermaid 图：懒加载运行库 + 渲染 + 源码兜底
 │   │   └── blog-sidebar.js             首页分类侧栏：展开/收起 + 筛选
+│   ├── vendor/
+│   │   └── mermaid/
+│   │       ├── mermaid.min.js          mermaid 12.4.1 浏览器构建（MIT，约 5.7 MB，懒加载）
+│   │       └── README.md               版本、来源与升级办法
 │   ├── templates/
 │   │   └── blog/
 │   │       ├── index.html              列表页骨架模版（{{TOKEN}} 占位）
@@ -307,6 +313,42 @@ issues.json ──> scripts/build-blog.mjs ──> pages/blog/index.html        
 - 文章下线（摘掉 `blog` 标签或删除 Issue）后，对应的 `post-*.html` 会被自动清理，不留死链。
 - 样式在 `assets/css/pages/blog/blog.css`，列表页与文章页共用同一份，并与主页共享 `base.css` 的设计令牌。
 
+### Mermaid 图（```mermaid）
+
+正文里写一个 `mermaid` 围栏，页面就会把它画成图：
+
+````markdown
+```mermaid
+flowchart TD
+    A["高地址"] --> B["栈顶（ESP）"]
+```
+````
+
+- **构建时只留源码，浏览器里才画图**：`scripts/markdown.mjs` 输出的是「源码 + 空画布」，
+  运行库与布局都在访客端完成。好处是构建机不需要 Chromium、文章页 HTML 不会膨胀；
+  代价是首屏之后才出图（见下面的懒加载）。
+- **懒加载**：`mermaid.min.js` 约 5.7 MB，只有图块**快要进入视口**（`rootMargin: 300px`）时才开始下载，
+  所以不含图的文章完全不会请求它；一个页面有多张图时按顺序逐个渲染。
+- **源码永远留在 DOM 里**：脚本没跑（禁 JS）、运行库没加载上、语法写错时，访客看到的是能读的源码。
+  渲染成功后源码默认收起，右上角「查看源码」可展开。
+- **语法写错不会白屏**：渲染失败的那个图块显示「Mermaid 图渲染失败，已显示源码」+ 源码，页面其余部分不受影响。
+- **`<br/>` 会真的换行**：mermaid 12 的 flowchart label 走 HTML（foreignObject）渲染，`<br/>`、`<b>` 都能用。
+- **安全**：图源码来自 Issue 正文，按不可信输入处理 —— `securityLevel: 'strict'`，
+  实测 `<img src=x onerror=alert(1)>` 的 `onerror` 会被剥掉、`<script>` 会被清空，不会执行脚本。
+- 配色取自 `base.css` 的设计令牌（`theme: 'base'` + `themeVariables`），主色 `#2d6bef`，
+  与代码块、引用块同一套视觉；样式在 `assets/css/pages/blog/mermaid.css`。
+- 适用语言标识：`mermaid`（标准）、`mmd` / `mermaidjs`（简写）。
+
+维护提示：升级运行库时替换 `assets/vendor/mermaid/mermaid.min.js`（版本与来源见该目录的 README），
+并重新验证一遍 —— 演示数据里的第 9 篇就是专门给 Mermaid 用的（正常 flowchart、sequenceDiagram、故意写坏的图各一张）：
+
+```bash
+# 1) 用夹具渲染（无需 token、不联网）
+node scripts/build-blog.mjs --data assets/data/demo-issues.json
+# 2) 起服务后打开这篇，确认图能画出来、坏图退化成「提示 + 源码」
+python -m http.server 8000    # http://localhost:8000/pages/blog/post-9.html
+```
+
 ### 文章为空 / 页面不存在时
 
 - **博客没有文章**（或某个分类下没有文章）时，列表页显示「**暂无内容**」的提示卡片，页面照常可访问，**不会变成 404**；
@@ -508,6 +550,7 @@ python -m http.server 8000
 ## 七、已知事项与后续优化
 
 - **字体体积**：`assets/fonts/` 约 45.5 MB，其中 `oplus-sans-3-extralight.ttf` 当前无 `@font-face` 引用（`base.css` 中已注释保留）。克隆体积偏大，后续可考虑按需子集化或 Git LFS。
+- **Mermaid 运行库体积**：`assets/vendor/mermaid/mermaid.min.js` 约 5.7 MB（压缩后传输约 1.2–1.5 MB），已做视口懒加载，但仍然是仓库里最大的单个文件。若将来觉得太重，可考虑换 `@mermaid-js/mermaid-cli` 在 CI 里预渲染成 SVG（代价是 CI 要装 Chromium）。
 - **简历 QR/PDF**：`resume.css` 里已写 `@media print` 规则，浏览器直接打印简历不会带上页脚与跳转按钮。
 - `assets/css/components.css` 中的 `.HaloInput` / `.HaloButton` 首页未全部使用，保留供表单页复用。
 
@@ -551,3 +594,6 @@ PolyForm 的 `Notices` 条款规定：拿到本软件副本的人，你也必须
 ### 第三方资源
 
 `assets/fonts/`、`assets/img/` 下的素材与第三方依赖可能有各自的授权，商用前请自行确认；本项目自身的许可不覆盖它们。
+
+其中 `assets/vendor/mermaid/mermaid.min.js` 是 [mermaid](https://github.com/mermaid-js/mermaid) 12.4.1 的浏览器构建，遵循 **MIT** 许可。
+与 giscus 不同，它**随仓库分发**（不走 CDN），所以站点在没有外网的环境下也能画图。

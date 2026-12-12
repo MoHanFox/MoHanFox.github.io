@@ -1,0 +1,124 @@
+/* ============================================================
+   mermaid.css — 文章正文里的 Mermaid 图块
+   结构由 scripts/markdown.mjs 的 renderMermaidBlock 生成，
+   SVG 由 assets/js/mermaid.js 在浏览器里画进来。
+   这里只负责「卡片外观 + 源码显隐」，配色全部取自 base.css 的设计令牌。
+   ============================================================ */
+
+/* ---------- 卡片外壳 ---------- */
+.mermaid-figure {
+    margin: 0 0 1.4em;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    overflow: hidden;
+}
+
+/* ---------- 顶部信息条：标题 + 源码开关 ---------- */
+.mermaid-figure__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--color-border);
+    background: rgba(45, 107, 239, 0.04);
+}
+
+.mermaid-figure__title {
+    font-family: var(--font-medium);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+}
+
+.mermaid-figure__toggle {
+    padding: 3px 10px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--color-muted);
+    cursor: pointer;
+    transition: var(--ease-base);
+}
+
+.mermaid-figure__toggle:hover {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary-soft);
+    color: #2b6cb0;
+}
+
+.mermaid-figure__toggle:focus-visible {
+    outline: 2px solid rgba(45, 107, 239, 0.45);
+    outline-offset: 1px;
+}
+
+/* ---------- 画布 ---------- */
+.mermaid-figure__canvas {
+    /* 宽图不撑破正文：允许画布内横向滚动，而不是整页被顶出去 */
+    overflow-x: auto;
+    padding: 18px 16px;
+}
+
+/* 渲染出来的 SVG 居中；mermaid 自带 max-width 内联样式，这里只兜底高度 */
+.mermaid-figure__svg {
+    display: flex;
+    justify-content: center;
+}
+
+.mermaid-figure__svg svg {
+    max-width: 100%;
+    height: auto;
+}
+
+/* ---------- 源码区 ----------
+   无 JS / 运行库没加载上时，访客看到的就是这块（带深色代码块底）。
+   渲染成功后默认收起，点「查看源码」再展开。
+   选择器带 .mermaid-figure 前缀是必需的：blog.css 里 `.blog-article pre`
+   的特异性更高，不加前缀就压不住它的 margin。 */
+.mermaid-figure .mermaid-figure__source {
+    margin: 0;
+}
+
+.mermaid-figure__source code {
+    white-space: pre;
+}
+
+/* 画好了就收起源码；只有在用户主动展开时才重新显示 */
+.mermaid-figure[data-state="ready"] .mermaid-figure__source {
+    display: none;
+}
+
+.mermaid-figure[data-source="shown"] .mermaid-figure__source {
+    display: block;
+}
+
+/* 展开源码时与图之间留一道分隔 */
+.mermaid-figure[data-source="shown"] .mermaid-figure__svg {
+    margin-bottom: 16px;
+}
+
+/* ---------- 失败提示 ---------- */
+.mermaid-figure__error {
+    margin: 0 0 12px;
+    padding: 8px 12px;
+    border-left: 3px solid #fd7a71;
+    border-radius: var(--radius-sm);
+    background: rgba(253, 122, 113, 0.08);
+    font-size: 13px;
+    color: #b4326b;
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 480px) {
+    .mermaid-figure__canvas {
+        padding: 12px 10px;
+    }
+
+    .mermaid-figure__bar {
+        padding: 6px 10px;
+    }
+}
