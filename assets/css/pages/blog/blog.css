@@ -406,11 +406,29 @@ a.blog-byline-author:hover {
 }
 
 /* 表格 */
+/* 构建时（scripts/markdown.mjs 的 table renderer）会给每张表包一层这个容器：
+   `<table>` 自身不能滚动，列一多窄屏上要么被挤成竖条，要么把整页顶出横向滚动条。 */
+.blog-article .blog-table-wrap {
+    margin: 0 0 1.4em;
+    overflow-x: auto;
+}
+
 .blog-article table {
     width: 100%;
     margin: 0 0 1.4em;
     border-collapse: collapse;
     font-size: 14px;
+}
+
+/* 容器自己已经带了外边距，表体不要再留一份，否则表格上下会多出双倍空白 */
+.blog-article .blog-table-wrap table {
+    margin: 0;
+}
+
+/* 5 列及以上的宽表给一个可读下限：低于这个宽度就会触发容器的横向滚动，
+   而不是把「无符号运算最高位产生进位或借位」这种长句压成竖排。 */
+.blog-article .blog-table-wrap table:has(thead th:nth-child(5)) {
+    min-width: 720px;
 }
 
 .blog-article th,

@@ -311,6 +311,8 @@ issues.json ──> scripts/build-blog.mjs ──> pages/blog/index.html        
   实体与空白绕过（`&#106;avascript:`、`java\nscript:`）也一并拦截；外链会自动补 `rel="noopener noreferrer"`。
 - 模板里若用了脚本未提供的 token，`build-blog.mjs` 会**直接报错**，不会静默替换成空内容。
 - 文章下线（摘掉 `blog` 标签或删除 Issue）后，对应的 `post-*.html` 会被自动清理，不留死链。
+- 表格会被包进 `.blog-table-wrap`（`markdown.mjs` 的 table renderer）：**5 列及以上的宽表**在窄屏上横向滚动，
+  而不是把「无符号运算最高位产生进位或借位」这种长句压成竖排，也不会把整页顶出横向滚动条。
 - 样式在 `assets/css/pages/blog/blog.css`，列表页与文章页共用同一份，并与主页共享 `base.css` 的设计令牌。
 
 ### Mermaid 图（```mermaid）
