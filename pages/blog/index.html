@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>博客 · 漠寒 MOHAN</title>
-    <meta name="description" content="漠寒 MOHAN 的博客，共 2 篇文章，内容来自 GitHub Issues。">
+    <meta name="description" content="漠寒 MOHAN 的博客，共 3 篇文章，内容来自 GitHub Issues。">
 
     <!-- 全局样式：base（字体+令牌）→ components（通用组件）→ navbar（导航栏） -->
     <link rel="stylesheet" href="../../assets/css/base.css">
@@ -21,15 +21,27 @@
                     <aside class="blog-side" data-sidebar aria-label="博客分类">
                 <p class="blog-side-title">分类</p>
                 <ul class="blog-side-list">
-                    <li class="blog-side-group"><button type="button" class="blog-side-item blog-side-item--all is-active" data-filter="" aria-pressed="true"><span class="blog-side-name">全部</span><span class="blog-side-count">2</span></button></li>
+                    <li class="blog-side-group"><button type="button" class="blog-side-item blog-side-item--all is-active" data-filter="" aria-pressed="true"><span class="blog-side-name">全部</span><span class="blog-side-count">3</span></button></li>
                 <li class="blog-side-group" data-depth="0" style="--depth:0">
                     <div class="blog-side-row">
-                        <button type="button" class="blog-side-item" data-filter="公告" aria-pressed="false"><span class="blog-side-name">公告</span><span class="blog-side-count">1</span></button>
+                        <button type="button" class="blog-side-item" data-filter="日常学习" aria-pressed="false"><span class="blog-side-name">日常学习</span><span class="blog-side-count">2</span></button>
                     </div>
                 </li>
                 <li class="blog-side-group" data-depth="0" style="--depth:0">
                     <div class="blog-side-row">
-                        <button type="button" class="blog-side-item" data-filter="日常学习" aria-pressed="false"><span class="blog-side-name">日常学习</span><span class="blog-side-count">1</span></button>
+                        <button type="button" class="blog-side-item" data-filter="二进制" aria-pressed="false"><span class="blog-side-name">二进制</span><span class="blog-side-toggle" data-toggle role="button" tabindex="-1" aria-hidden="true" aria-expanded="false"><span class="blog-side-caret"></span></span><span class="blog-side-count">1</span></button>
+                    </div>
+                    <ul class="blog-side-subs" data-subs hidden>
+                    <li class="blog-side-group" data-depth="1" style="--depth:1">
+                        <div class="blog-side-row">
+                            <button type="button" class="blog-side-item" data-filter="二进制/学习" aria-pressed="false"><span class="blog-side-name">学习</span><span class="blog-side-count">1</span></button>
+                        </div>
+                    </li>
+                    </ul>
+                </li>
+                <li class="blog-side-group" data-depth="0" style="--depth:0">
+                    <div class="blog-side-row">
+                        <button type="button" class="blog-side-item" data-filter="公告" aria-pressed="false"><span class="blog-side-name">公告</span><span class="blog-side-count">1</span></button>
                     </div>
                 </li>
                 <li class="blog-side-group" data-depth="0" style="--depth:0">
@@ -78,6 +90,14 @@
             <p class="blog-filter" data-filter-status hidden></p>
 
                     <ul class="blog-list" data-list>
+                <li class="blog-card" data-cats="日常学习 二进制 二进制/学习" data-text="逆向基础1 - 寄存器/汇编/栈 导言 打开 ida，你会发现一些神秘的指令 push、pop、call……，看懂这些代码十分有九分麻烦。然而，只会看 ida 的 c 伪代码是远远不够的，所以，为了学好逆向或者 pwn，你必须去认识常见的汇编指令、寄存器和栈。&gt; 本博客面向「有 c 基础、零汇编基础、想入门逆向或 pwn」只讲基础概念，不涉及利用手法。 --- 寄存器 你是否经常在反汇编中见到 r?x 日常学习 二进制/学习" data-content="导言 打开 ida，你会发现一些神秘的指令 push、pop、call……，看懂这些代码十分有九分麻烦。然而，只会看 ida 的 c 伪代码是远远不够的，所以，为了学好逆向或者 pwn，你必须去认识常见的汇编指令、寄存器和栈。&gt; 本博客面向「有 c 基础、零汇编基础、想入门逆向或 pwn」只讲基础概念，不涉及利用手法。 寄存器 你是否经常在反汇编中见到 r?x/e?x(?=abcd)？这就是所谓的寄存器之一；或者在调试时发现汇编旁出现一个小箭头，写着 esp、ebp、eip？这也是寄存器的一种。 这里的 ? 只是一个占位符，实际展开是 a/b/c/d：r?x 就是 rax/rbx/rcx/rdx，e?x 就是 eax/ebx/ecx/edx。后文沿用这种写法，看到 ? 就自动替换成 a/b/c/d 即可。 简单逆向常见类型的寄存器 在 x86 架构下，寄存器按用途大致可以分为以下几类： 通用寄存器：eax、ebx、ecx、edx、esi、edi、ebp、esp。它们既可以存放数据，也常承担特定职责，例如 eax 常作函数返回值，ecx 常作循环计数器，esp 指向栈顶，ebp 指向当前栈帧的基址。 指令指针寄存器：eip，始终指向下一条将要执行的指令地址，程序跳转的本质就是修改 eip。 在 64 位环境下，通用寄存器通常是把 32 位寄存器的首字母变为 r，并新增 r8r15，指令指针变为 rip。同时，rax 还可以按宽度拆分为 eax（低 32 位）、ax（低 16 位）、ah/al（高/低 8 位），这也是反汇编中经常看到 r?x/e?x(?=abcd) 这类写法的原因。 理解这些寄存器的分工，是读懂汇编代码、分析函数调用约定和定位关键数据流的第一步。 寄存器在逆向中的实际用途 认识了寄存器的分类，更重要的是知道它们在逆向分析中能帮我们做什么。下面几个方向都可以继续展开： 函数调用约定：cdecl、stdcall、fastcall、x64 调用约定下参数分别放在哪些 寄存器 或 栈 上，返回值放在 eax/rax，这是还原函数原型的关键。 栈帧结构：push ebp / mov ebp, esp / sub esp, 0xxx 的经典序言，以及 leave / ret 的收尾，配合 ebp 偏移就能定位局部变量和参数。 寄存器与内存寻址：[eax+0x10]、[ebp-0x4]、[ecx+edx4] 这类寻址方式，是识别数组、结构体成员和循环遍历的线索。 常见寄存器语义：eax 返回值、ecx 循环计数、edx 除法高位、esi/edi 字符串操作源/目的，看到它们就能猜出代码意图。 标志位与条件跳转：cmp / test 之后紧跟 jz、jnz、jl、jg，结合 zf、sf、of、cf 判断分支走向。 寄存器宽度与别名：rax→eax→ax→al/ah 的拆分关系，以及 r8r15 的 r8d/r8w/r8b 别名，避免看错数据宽度。 调试器中的观察技巧：在 x64dbg / ida 中跟踪寄存器变化、下硬件断点、查看 eflags，是 动态分析 定位关键逻辑的常用手段。 但以上这些，目前只需要你有一个印象。 常见汇编指令 寄存器是「数据放在哪」，汇编指令则是「对这些数据做什么」。逆向时看到的绝大多数代码，都是由下面几类指令组合而成。 数据传送类 mov(move) dst, src：最基础的赋值，把 src 的值写入 dst，类似 dst = src。 lea(load effective address) dst, [addr]：取地址而非取值，后文「内存寻址」部分再展开。 push / pop：压栈与出栈，函数传参、保存寄存器都靠它们。 xchg(exchange) a, b：交换两个操作数的值。 算术与逻辑类 add / sub / imul / idiv：加减乘除。除法要特别注意有符号和无符号不能混用： 有符号除法：先用 cdq 把 eax 的符号扩展到 edx:eax，再 idiv，商在 eax、余数在 edx： 无符号除法：先用 xor edx, edx 把 edx 清零，再 div，商在 eax、余数在 edx： 两种组合不能互换：cdq div 或 xor edx, edx idiv 在处理负数等情况时可能产生错误结果（被除数和除数都是正数时，某些错误组合也可能碰巧得到相同结果，但这只是巧合）。必须根据实际数据类型选择有符号或无符号除法。 inc(increment) / dec(decrement)：自增自减，常用于循环计数。 and / or / xor / not：按位逻辑运算，xor eax, eax 是清零 eax 的经典写法。条件跳转的「条件」全部来自 eflags 寄存器里的标志位。cmp / test / add / sub 等指令执行后会自动更新它们，条件跳转再根据这些标志位决定跳不跳。零基础读者先记住下面四个就够用了： | 标志位 | 全称 | 含义 | 什么时候被置 1 | | zf | zero flag | 零标志 | 运算结果为 0 时置 1（cmp a, b 中 a == b 时 zf = 1） | | sf | sign flag | 符号标志 | 运算结果最高位为 1（按有符号看是负数）时置 1 | | of | overflow flag | 溢出标志 | 有符号运算结果超出表示范围（溢出）时置 1 | | cf | carry flag | 进位/借位标志 | 无符号运算产生进位或借位时置 1 | 一句话记忆：zf 管「是不是相等/为零」，sf 管「是不是负数」，of 管「有符号有没有溢出」，cf 管「无符号有没有进位」。后面的条件跳转表，本质上就是这几个标志位的组合。 比较与跳转类 cmp a, b：做减法但不保存结果，只更新标志位；test a, b：做与运算但不保存结果，常用于判断是否为零。 无条件跳转 jmp，条件跳转 je/jz、jne/jnz、jg、jl、jge、jle、ja、jb 等，依据 zf、sf、of、cf 决定是否跳转。 call / ret：函数调用与返回，call 会把下一条指令地址压栈，ret 再弹出并跳回（具体见下文）。 条件跳转记忆 条件跳转看着多，其实只要抓住「助记符 = 条件 跳转」，再按有符号/无符号分组，就能成体系地记住。 j 是 jump，后面紧跟的是条件缩写，而条件缩写又来自标志位： | 缩写 | 含义 | 依赖标志位 | | e / z | equal / zero，相等或为零 | zf = 1 | | ne / nz | not equal / not zero | zf = 0 | | g / l | greater / less（有符号） | sf、of、zf | | a / b | above / below（无符号） | cf、zf | | s | sign，结果为负 | sf = 1 | | o | overflow，溢出 | of = 1 | | c / nc | carry / not carry，进位 | cf = 1 / 0 | 「g/l 是大小，a/b 是" data-number="40">
+                <h2 class="blog-card-title"><a href="./post-40.html">逆向基础1 - 寄存器/汇编/栈</a></h2>
+                <p class="blog-card-meta">
+                <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-12">2026-12-12</time></span>
+                <span>#40</span>
+                </p>
+                <p class="blog-card-excerpt">导言 打开 IDA，你会发现一些神秘的指令 push、pop、call……，看懂这些代码十分有九分麻烦。然而，只会看 IDA 的 C 伪代码是远远不够的，所以，为了学好逆向或者 PWN，你必须去认识常见的汇编指令、寄存器和栈。&gt; 本博客面向「有 C 基础、零汇编基础、想入门逆向或 PWN」只讲基础概念，不涉及利用手法。 --- 寄存器 你是否经常在反汇编中见到 R?X</p>
+                                <div class="blog-tags"><span class="blog-tag">日常学习</span><span class="blog-tag">二进制/学习</span></div>
                 <li class="blog-card" data-cats="Go Go/精选 日常学习" data-text="用go搭建后端示例 [linkdesk] 受众 学过 go 基础语法，但没写过一个完整后端项目的人 想试试&quot;注册登录、鉴权、数据隔离、限流配额&quot;到底怎么写 序言 1. 不写前端。 本文所有交互都通过 curl.exe，代码聚焦于后端 2. 接口仍然为浏览器设计。 curl 不理会 cors，所以它测通了不代表浏览器能用。本文会专门用一章讲 cors，并用 curl 手动模拟预检请求。将来接前端时，后端 go/精选 go 日常学习" data-content="受众 学过 go 基础语法，但没写过一个完整后端项目的人 想试试&quot;注册登录、鉴权、数据隔离、限流配额&quot;到底怎么写 序言 1. 不写前端。 本文所有交互都通过 curl.exe ，代码聚焦于后端 2. 接口仍然为浏览器设计。 curl 不理会 cors，所以它测通了不代表浏览器能用。本文会专门用一章讲 cors，并用 curl 手动模拟预检请求。将来接前端时，后端不用改一行。 3. 每一步都有可执行的验收命令。 4. 代码是渐进的，存在前后推翻，这是正常的流程。 5.想发详细原理，但是github issue写不下。 你需要什么 | 需要 | 版本 | 检查命令 | | go | 1.25+（本项目在 1.26 上验证） | go version | | mysql | 8.0+ | mysql --version | | 终端 | windows 10/11 自带 curl.exe | curl.exe --version | | 数据库客户端 | 任意（navicat / dbeaver / datagrip） | 有两处必须直接看库 | 先把模块代理换掉（国内必做，否则第 1 章的 go get 会超时）： 命令约定 | 约定 | 说明 | | 一律写 curl.exe | windows powershell 5.1 里 curl 是 invoke-webrequest 的别名，参数完全不同 | | json 用单引号包 | -d &#39;{&quot;url&quot;:&quot;https://go.dev&quot;}&#39;，powershell 7 与 bash 通用 | | 多行命令用 续行 | bash 用户换成 \ | | 数据库 | 正文用 mysql，换 sqlite 见文末附录 | | 模块名 | linkdesk | 章节地图 | 章 | 内容 | | 0–1 | 环境、建项目、建库 | | 2 | 第一个接口 | | 3–4 | 定接口契约、搭路由骨架 | | 5–7 | 配置化、数据模型、连数据库 | | 8–10 | 注册、登录、鉴权中间件 | | 11–14 | 创建短链、列表详情删除、跳转计数、每日配额 | | 15–16 | cors、测试 | 第 0 章 准备 四条全对就往下走。没有输出说明没装好或没进 path，先去装对应软件。 第 1 章 建项目 1.1 建目录 1.2 初始化模块 生成的 go.mod： module linkdesk 决定了 import 怎么写（linkdesk/config）。go 1.26.0 是按你本机版本自动写的，你是 1.25 就是 1.25，不用改。 1.3 拉依赖 成功后 go.mod 多出这 6 个 require，同时生成 go.sum（要提交进 git，不要手改）。 1.4 建数据库 验证： 账号两种选择： 为什么还授权 linkdesktest？第 16 章的测试会自动建一个独立测试库。⚠️ 测试库绝不能和正式库同名，否则 go test 会清空你的真实数据。 1.5 出错了看这里 | 现象 | 原因 | | go get 超时 | 没换代理，回第 0 章 | | access denied for user | 没授权或密码错 | 🔗 想深究：go 模块参考 · go modules 常见问题 第 2 章 第一个接口 gin 2.1 写 main.go 在 linkdesk/ 根目录新建 main.go： | 代码 | 含义 | | gin.default() | 创建引擎，router 负责登记所有路由 | | router.get(&quot;/ping&quot;, 处理函数) | 方法 路径 处理函数 | | func(c gin.context) | 处理函数签名，c 装着请求和响应 | | c.json(200, gin.h{...}) | 写回状态码 200 json | | router.run() | 启动服务并阻塞，直到 ctrl+c | gin.h 是 map[string]interface{} 的缩写。 2.2 跑起来 看到 listening and serving http on :8080 就算成功。别关这个窗口。 2.3 用 curl 说第一句话 另开一个终端： 看完整往返： 2.4 这一章哪些会被推翻 | 会被替换 | 换成 | | /ping | /health（要真的检查数据库） | | router.run() | r.run(config.config.server.port) | | 路由写在 main.go | 搬进 handler/router.go | 先让它跑起来，再让它跑得对。 2.5 出错了看这里 | 现象 | 原因 | | address already in use | 8080 被占，多半是上次的 go run 还开着 | | curl: (7) failed to connect | 服务没起来 | | 404 page not found | 路径写错，严格对照 /ping | | curl 打出一堆 powershell 对象 | 用了别名，永远写 curl.exe | | 改了代码没变化 | go 不会热重载，ctrl+c 重新 go run . | 🔗 想深究：gin 中文文档 · gin 快速开始 第 3 章 定接口契约 这一章不写代码，先把 9 个接口和状态码定下来。 3.1 接口清单 统一前缀 /api/v1，公开跳转接口 /r/:code 不带前缀。 | | 方法 | 路径 | 鉴权 | 请求 | 成功 | 主要失败 | | 1 | get | /health | 否 | — | 200 {&quot;status&quot;:&quot;ok&quot;} | 500 数据库不可用 | | 2 | post | /api/v1/auth/register | 否 | {&quot;username&quot;,&quot;password&quot;} | 201 | 400、409 | | 3 | post | /api/v1/auth/login | 否 | {&quot;username&quot;,&quot;password&quot;} | 200 {token,expiresat,user} | 400、401 | | 4 | get | /api/v1/me | 是 | — | 200 {id,username} | 401 | | 5 | get | /api/v1/links | 是 | ?page=1&amp;pagesize=20 | 200 {items,page,pagesize,total} | 401 | | 6 | post | /api/v1/links | 是 | {&quot;url&quot;} | 201 单条短链 | 400、401、429 | | 7 | get | /api/v1/links/:id | 是 | 路径参数 | 200 单条短链 | 401、404 | | 8 | delete | /api/v1/links/:id | 是 | 路径参数 | 200 {&quot;message&quot;:&quot;删除成功&quot;} | 401、404 | | 9 | get | /r/:code | 否" data-number="8">
                 <h2 class="blog-card-title"><a href="./post-8.html">用Go搭建后端示例 [LinkDesk]</a></h2>
                 <p class="blog-card-meta">
@@ -102,7 +122,7 @@
             </div>
 
             <p class="blog-note">
-                共 2 篇 · 数据生成于 2026-12-12 ·
+                共 3 篇 · 数据生成于 2026-12-12 ·
                 <a href="https://github.com/MoHanFox/MoHanFox.github.io/issues?q=label%3Ablog" target="_blank" rel="noopener">在 GitHub 上查看全部</a>
             </p>
         </main>
