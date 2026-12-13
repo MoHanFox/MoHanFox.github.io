@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>博客 · 漠寒 MOHAN</title>
-    <meta name="description" content="漠寒 MOHAN 的博客，共 3 篇文章，内容来自 GitHub Issues。">
+    <meta name="description" content="漠寒 MOHAN 的博客，共 4 篇文章，内容来自 GitHub Issues。">
 
     <!-- 全局样式：base（字体+令牌）→ components（通用组件）→ navbar（导航栏） -->
     <link rel="stylesheet" href="../../assets/css/base.css">
@@ -21,23 +21,23 @@
                     <aside class="blog-side" data-sidebar aria-label="博客分类">
                 <p class="blog-side-title">分类</p>
                 <ul class="blog-side-list">
-                    <li class="blog-side-group"><button type="button" class="blog-side-item blog-side-item--all is-active" data-filter="" aria-pressed="true"><span class="blog-side-name">全部</span><span class="blog-side-count">3</span></button></li>
+                    <li class="blog-side-group"><button type="button" class="blog-side-item blog-side-item--all is-active" data-filter="" aria-pressed="true"><span class="blog-side-name">全部</span><span class="blog-side-count">4</span></button></li>
                 <li class="blog-side-group" data-depth="0" style="--depth:0">
                     <div class="blog-side-row">
-                        <button type="button" class="blog-side-item" data-filter="日常学习" aria-pressed="false"><span class="blog-side-name">日常学习</span><span class="blog-side-count">2</span></button>
-                    </div>
-                </li>
-                <li class="blog-side-group" data-depth="0" style="--depth:0">
-                    <div class="blog-side-row">
-                        <button type="button" class="blog-side-item" data-filter="二进制" aria-pressed="false"><span class="blog-side-name">二进制</span><span class="blog-side-toggle" data-toggle role="button" tabindex="-1" aria-hidden="true" aria-expanded="false"><span class="blog-side-caret"></span></span><span class="blog-side-count">1</span></button>
+                        <button type="button" class="blog-side-item" data-filter="二进制" aria-pressed="false"><span class="blog-side-name">二进制</span><span class="blog-side-toggle" data-toggle role="button" tabindex="-1" aria-hidden="true" aria-expanded="false"><span class="blog-side-caret"></span></span><span class="blog-side-count">2</span></button>
                     </div>
                     <ul class="blog-side-subs" data-subs hidden>
                     <li class="blog-side-group" data-depth="1" style="--depth:1">
                         <div class="blog-side-row">
-                            <button type="button" class="blog-side-item" data-filter="二进制/学习" aria-pressed="false"><span class="blog-side-name">学习</span><span class="blog-side-count">1</span></button>
+                            <button type="button" class="blog-side-item" data-filter="二进制/学习" aria-pressed="false"><span class="blog-side-name">学习</span><span class="blog-side-count">2</span></button>
                         </div>
                     </li>
                     </ul>
+                </li>
+                <li class="blog-side-group" data-depth="0" style="--depth:0">
+                    <div class="blog-side-row">
+                        <button type="button" class="blog-side-item" data-filter="日常学习" aria-pressed="false"><span class="blog-side-name">日常学习</span><span class="blog-side-count">2</span></button>
+                    </div>
                 </li>
                 <li class="blog-side-group" data-depth="0" style="--depth:0">
                     <div class="blog-side-row">
@@ -90,6 +90,14 @@
             <p class="blog-filter" data-filter-status hidden></p>
 
                     <ul class="blog-list" data-list>
+                <li class="blog-card" data-cats="二进制 二进制/学习" data-text="pe 文件结构及其读取 文章摘要：本文从二进制视角拆解 pe 文件结构，依次讲解 dos 头、pe 头（fileheader 与 optionalheader）、数据目录与节表，并用 c++ 代码演示如何读取 .exe 中的关键属性。 pe 文件结构及其读取 结构概念图 text ┌──────────────────────────────┐ 0x00 │ dos header (mz) 二进制/学习" data-content="文章摘要：本文从二进制视角拆解 pe 文件结构，依次讲解 dos 头、pe 头（fileheader 与 optionalheader）、数据目录与节表，并用 c++ 代码演示如何读取 .exe 中的关键属性。 pe 文件结构及其读取 结构概念图 文件结构是什么？ 你双击运行一个 .exe ，windows 就开始允许这个 exe 程序，其背后就涉及到 pe 文件结构。如果说我们开发的软件是舞台上的演员，那么 pe 文件结构则是精心安排剧本的作家。在运行 exe 时，windows 在毫秒内读取 pe 结构，经过映射、重定位、导入解析、跳转执行，整个舞台就这样被搭建起来。 了解 pe 文件结构，你不仅知道程序是如何运行的，还可以了解 hook，注入等基本原理…… 本文档将会带你认识 pe 文件结构，并且通过 cpp 代码读取藏在二进制文件中的属性。 1.0 pe 文件结构解析 1.1 dos 头与 pe 头 如果我们使用 010editorportable 等二进制编辑工具，就会发现 pe 文件的开头永远是 mz，mz 所在的位置叫做 dos mz 头，其大小为 64 字节，所以在 010editorportable 里位于前四行。 1.2 dos 头的结构 在日常的二进制分析里，我们注重的是 emagic 和 elfanew，其他的字段是 dos mz 可执行头的历史遗留字段，而我们在关心的大概是 pe 文件解析/定位 pe 头，不是让程序回到 dos 实模式下加载运行。 dos 头的首项必须是 mz，这并非历史遗留问题，而是加载器的入口探针：若文件不以 mz 开头，windows 直接拒绝加载。 elfanew 字段（偏移 0x3c 处，4 字节，在 010editorportable 中对应 dos mz 头的最后四个字节），它指向真正的 pe 签名位置。常见误区是认为 elfanew 固定为 0x40——实际它可变，必须读取该值才能定位 nt 头起始。 1.3 pe 头结构 根据 dos头 的 elfanew 成员我们就可以找到nt头，nt头的第一个成员是 pe\0\0（0x50 0x45 0x00 0x00四字节的签名，且必须是 pe\0\0 fileheader fileheader 描述目标机器类型、节区数量、时间戳、符号表信息，是 pe 的 文件级目录信息 。它不描述具体代码和数据，但告诉解析器：可选头多大、节表在哪、有多少节、目标架构是什么、文件是什么类型。其中 sizeofoptionalheader、numberofsections、machine、characteristics 是实际解析和加载时最常用的字段 pointertosymboltable 和 numberofsymbols 在现代 pe 中基本是历史遗留，通常为 0。 characteristics 和 numberofsections 是我们的重点，在这里不赘述 numberofsections characteristics characteristics 是一个16位的标志位集合，每一位都代表文件的一项属性。 | 标志位 (flag) | 值 (value) | 描述与说明 | | imagefilerelocsstripped | 0x0001 | 重定位信息已移除。表示文件不包含基址重定位信息，只能加载到其预设的imagebase地址，否则加载失败。 | | imagefileexecutableimage | 0x0002 | 文件为可执行映像。表明该文件是有效的可执行文件，可以加载运行。如果此位未设置，则文件无效。 | | [del] imagefilelinenumsstripped | 0x0004 | 行号信息已移除。已废弃（obsolete），现代链接器不再生成，通常设为0。 | | [del] imagefilelocalsymsstripped | 0x0008 | 局部符号信息已移除。已废弃，通常设为0。 | | [del] imagefileaggressivewstrim | 0x0010 | 积极修剪工作集。已废弃，在windows 2000及更高版本中必须为0。 | | imagefilelargeaddressaware | 0x0020 | 大地址感知。关键标志。若置位，32位程序可处理超过2gb的地址空间（在64位系统上可访问完整的4gb）。 | | imagefile16bitmachine (保留) | 0x0040 | 保留位。在不同文档中定义不一，有文档指出此位为保留供将来使用。 | | [del] imagefilebytesreversedlo | 0x0080 | 小端字节序。已废弃，必须为0。现代x86/x64架构均为小端，无需特别标记。 | | imagefile32bitmachine | 0x0100 | 32位机器。表示文件基于32位架构。对于64位（pe32+）文件，此位通常为0。 | | imagefiledebugstripped | 0x0200 | 调试信息已移除。表示文件中的调试信息已被移除，通常出现在发布版本中。 | | imagefileremovablerunfromswap | 0x0400 | 可移动介质运行时交换。建议加载器完全加载映像并复制到交换文件，以便从可移动介质运行。 | | imagefilenetrunfromswap | 0x0800 | 网络运行时交换。建议加载器完全加载映像并复制到交换文件，以便从网络运行。 | | imagefilesystem | 0x1000 | 系统文件。表示文件是系统文件，而非用户程序。通常由驱动程序等使用。 | | imagefiledll | 0x2000 | 动态链接库。表示文件是dll。虽然dll不能直接运行，但在许多方面被视为可执行文件。 | | imagefileupsystemonly | 0x4000 | 仅限单处理器。表示文件只能在单处理器（uni-processor）计算机上运行。 | | [del] imagefilebytesreversedhi | 0x8000 | 大端字节序。已废弃，必须为0。与0x0080对应，用于标记大端序，但从未真正广泛使用。 | 调整 characteristics 的本质是对该16位字段进行位操作（bitwise operation）。核心规则是：置位（设为1）：characteristics |= flagvalue清位（设为0）：characteristics &amp;= flagvalue optionalheader optionalheader 是头文件的大头，名字叫可选头，实际上一点都不可选。 32位 可选头 64位 可选头 在 windows pe 文件中，rva 是 relative virtual address（相对虚拟地址），表示某个数据或代码位置相对于模块加载基址的偏移量。 magic 字段的唯一职责，就是告诉解析器：“请用哪一套 c 语言结构体（imageoptionalheader32 还是 " data-number="42">
+                <h2 class="blog-card-title"><a href="./post-42.html">PE 文件结构及其读取</a></h2>
+                <p class="blog-card-meta">
+                <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-13">2026-12-13</time></span>
+                <span>#42</span>
+                </p>
+                <p class="blog-card-excerpt">文章摘要：本文从二进制视角拆解 PE 文件结构，依次讲解 DOS 头、PE 头（FileHeader 与 OptionalHeader）、数据目录与节表，并用 C++ 代码演示如何读取 .exe 中的关键属性。 PE 文件结构及其读取 结构概念图 text ┌──────────────────────────────┐ 0x00 │ DOS Header (MZ)</p>
+                                <div class="blog-tags"><span class="blog-tag">二进制/学习</span></div>
                 <li class="blog-card" data-cats="日常学习 二进制 二进制/学习" data-text="逆向基础1 - 寄存器/汇编/栈 导言 打开 ida，你会发现一些神秘的指令 push、pop、call……，看懂这些代码十分有九分麻烦。然而，只会看 ida 的 c 伪代码是远远不够的，所以，为了学好逆向或者 pwn，你必须去认识常见的汇编指令、寄存器和栈。&gt; 本博客面向「有 c 基础、零汇编基础、想入门逆向或 pwn」只讲基础概念，不涉及利用手法。 --- 寄存器 你是否经常在反汇编中见到 r?x 日常学习 二进制/学习" data-content="导言 打开 ida，你会发现一些神秘的指令 push、pop、call……，看懂这些代码十分有九分麻烦。然而，只会看 ida 的 c 伪代码是远远不够的，所以，为了学好逆向或者 pwn，你必须去认识常见的汇编指令、寄存器和栈。&gt; 本博客面向「有 c 基础、零汇编基础、想入门逆向或 pwn」只讲基础概念，不涉及利用手法。 寄存器 你是否经常在反汇编中见到 r?x/e?x(?=abcd)？这就是所谓的寄存器之一；或者在调试时发现汇编旁出现一个小箭头，写着 esp、ebp、eip？这也是寄存器的一种。 这里的 ? 只是一个占位符，实际展开是 a/b/c/d：r?x 就是 rax/rbx/rcx/rdx，e?x 就是 eax/ebx/ecx/edx。后文沿用这种写法，看到 ? 就自动替换成 a/b/c/d 即可。 简单逆向常见类型的寄存器 在 x86 架构下，寄存器按用途大致可以分为以下几类： 通用寄存器：eax、ebx、ecx、edx、esi、edi、ebp、esp。它们既可以存放数据，也常承担特定职责，例如 eax 常作函数返回值，ecx 常作循环计数器，esp 指向栈顶，ebp 指向当前栈帧的基址。 指令指针寄存器：eip，始终指向下一条将要执行的指令地址，程序跳转的本质就是修改 eip。 在 64 位环境下，通用寄存器通常是把 32 位寄存器的首字母变为 r，并新增 r8r15，指令指针变为 rip。同时，rax 还可以按宽度拆分为 eax（低 32 位）、ax（低 16 位）、ah/al（高/低 8 位），这也是反汇编中经常看到 r?x/e?x(?=abcd) 这类写法的原因。 理解这些寄存器的分工，是读懂汇编代码、分析函数调用约定和定位关键数据流的第一步。 寄存器在逆向中的实际用途 认识了寄存器的分类，更重要的是知道它们在逆向分析中能帮我们做什么。下面几个方向都可以继续展开： 函数调用约定：cdecl、stdcall、fastcall、x64 调用约定下参数分别放在哪些 寄存器 或 栈 上，返回值放在 eax/rax，这是还原函数原型的关键。 栈帧结构：push ebp / mov ebp, esp / sub esp, 0xxx 的经典序言，以及 leave / ret 的收尾，配合 ebp 偏移就能定位局部变量和参数。 寄存器与内存寻址：[eax+0x10]、[ebp-0x4]、[ecx+edx4] 这类寻址方式，是识别数组、结构体成员和循环遍历的线索。 常见寄存器语义：eax 返回值、ecx 循环计数、edx 除法高位、esi/edi 字符串操作源/目的，看到它们就能猜出代码意图。 标志位与条件跳转：cmp / test 之后紧跟 jz、jnz、jl、jg，结合 zf、sf、of、cf 判断分支走向。 寄存器宽度与别名：rax→eax→ax→al/ah 的拆分关系，以及 r8r15 的 r8d/r8w/r8b 别名，避免看错数据宽度。 调试器中的观察技巧：在 x64dbg / ida 中跟踪寄存器变化、下硬件断点、查看 eflags，是 动态分析 定位关键逻辑的常用手段。 但以上这些，目前只需要你有一个印象。 常见汇编指令 寄存器是「数据放在哪」，汇编指令则是「对这些数据做什么」。逆向时看到的绝大多数代码，都是由下面几类指令组合而成。 数据传送类 mov(move) dst, src：最基础的赋值，把 src 的值写入 dst，类似 dst = src。 lea(load effective address) dst, [addr]：取地址而非取值，后文「内存寻址」部分再展开。 push / pop：压栈与出栈，函数传参、保存寄存器都靠它们。 xchg(exchange) a, b：交换两个操作数的值。 算术与逻辑类 add / sub / imul / idiv：加减乘除。除法要特别注意有符号和无符号不能混用： 有符号除法：先用 cdq 把 eax 的符号扩展到 edx:eax，再 idiv，商在 eax、余数在 edx： 无符号除法：先用 xor edx, edx 把 edx 清零，再 div，商在 eax、余数在 edx： 两种组合不能互换：cdq div 或 xor edx, edx idiv 在处理负数等情况时可能产生错误结果（被除数和除数都是正数时，某些错误组合也可能碰巧得到相同结果，但这只是巧合）。必须根据实际数据类型选择有符号或无符号除法。 inc(increment) / dec(decrement)：自增自减，常用于循环计数。 and / or / xor / not：按位逻辑运算，xor eax, eax 是清零 eax 的经典写法。条件跳转的「条件」全部来自 eflags 寄存器里的标志位。cmp / test / add / sub 等指令执行后会自动更新它们，条件跳转再根据这些标志位决定跳不跳。零基础读者先记住下面四个就够用了： | 标志位 | 全称 | 含义 | 什么时候被置 1 | | zf | zero flag | 零标志 | 运算结果为 0 时置 1（cmp a, b 中 a == b 时 zf = 1） | | sf | sign flag | 符号标志 | 运算结果最高位为 1（按有符号看是负数）时置 1 | | of | overflow flag | 溢出标志 | 有符号运算结果超出表示范围（溢出）时置 1 | | cf | carry flag | 进位/借位标志 | 无符号运算产生进位或借位时置 1 | 一句话记忆：zf 管「是不是相等/为零」，sf 管「是不是负数」，of 管「有符号有没有溢出」，cf 管「无符号有没有进位」。后面的条件跳转表，本质上就是这几个标志位的组合。 比较与跳转类 cmp a, b：做减法但不保存结果，只更新标志位；test a, b：做与运算但不保存结果，常用于判断是否为零。 无条件跳转 jmp，条件跳转 je/jz、jne/jnz、jg、jl、jge、jle、ja、jb 等，依据 zf、sf、of、cf 决定是否跳转。 call / ret：函数调用与返回，call 会把下一条指令地址压栈，ret 再弹出并跳回（具体见下文）。 条件跳转记忆 条件跳转看着多，其实只要抓住「助记符 = 条件 跳转」，再按有符号/无符号分组，就能成体系地记住。 j 是 jump，后面紧跟的是条件缩写，而条件缩写又来自标志位： | 缩写 | 含义 | 依赖标志位 | | e / z | equal / zero，相等或为零 | zf = 1 | | ne / nz | not equal / not zero | zf = 0 | | g / l | greater / less（有符号） | sf、of、zf | | a / b | above / below（无符号） | cf、zf | | s | sign，结果为负 | sf = 1 | | o | overflow，溢出 | of = 1 | | c / nc | carry / not carry，进位 | cf = 1 / 0 | 「g/l 是大小，a/b 是" data-number="40">
                 <h2 class="blog-card-title"><a href="./post-40.html">逆向基础1 - 寄存器/汇编/栈</a></h2>
                 <p class="blog-card-meta">
@@ -122,7 +130,7 @@
             </div>
 
             <p class="blog-note">
-                共 3 篇 · 数据生成于 2026-12-12 ·
+                共 4 篇 · 数据生成于 2026-12-13 ·
                 <a href="https://github.com/MoHanFox/MoHanFox.github.io/issues?q=label%3Ablog" target="_blank" rel="noopener">在 GitHub 上查看全部</a>
             </p>
         </main>
