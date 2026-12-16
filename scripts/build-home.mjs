@@ -28,6 +28,7 @@ import { pathToFileURL } from 'node:url';
 
 /** 区域的唯一来源：加新板块只要在这里加一条 */
 export const SECTIONS = [
+    { name: 'Profile', start: '<!-- PROFILE_START -->', end: '<!-- PROFILE_END -->', file: 'assets/data/resume.json', json: true },
     { name: '语言分布', start: '<!-- LANG_CHART_START -->', end: '<!-- LANG_CHART_END -->', file: 'assets/data/lang-chart.html' },
     { name: '账号活跃', start: '<!-- ACTIVITY_CARD_START -->', end: '<!-- ACTIVITY_CARD_END -->', file: 'assets/data/activity-card.html' }
 ];
@@ -111,7 +112,11 @@ function main() {
             skipped += 1;
             return;
         }
-        const fragment = readFileSync(chartPath, 'utf8');
+        const raw = readFileSync(chartPath, 'utf8');
+        const fragment = section.json
+            ? '<script type="application/json" id="profile-data">' +
+              JSON.stringify(JSON.parse(raw)).replaceAll('<', '\\u003c') + '</script>'
+            : raw;
         const next = injectSection(html, fragment, section.start, section.end, outPath);
         if (next === html) {
             console.log(`[build-home] 「${section.name}」内容无变化`);

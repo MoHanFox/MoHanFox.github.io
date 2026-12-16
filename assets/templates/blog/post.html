@@ -6,18 +6,22 @@
     <title>{{PAGE_TITLE}}</title>
     <meta name="description" content="{{PAGE_DESCRIPTION}}">
 
-    <!-- 全局样式：base（字体+令牌）→ components（通用组件）→ navbar（导航栏） -->
     <link rel="stylesheet" href="../../assets/css/base.css">
     <link rel="stylesheet" href="../../assets/css/components.css">
-    <link rel="stylesheet" href="../../assets/css/navbar.css">
     <!-- 与列表页共用同一份博客样式 -->
     <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
     <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
     <link rel="stylesheet" href="../../assets/css/pages/blog/mermaid.css">
 {{TOC_STYLE}}
 {{GISCUS_STYLE}}
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
 </head>
 <body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">post-{{NUMBER}}.md</span>
+    </div>
 
     {{TOC}}
 
@@ -47,10 +51,10 @@
         {{COMMENTS}}
     </main>
 
-    <!-- 通用导航栏（本页位于 /pages/blog/，需上跳两级） -->
-    <script src="../../assets/js/navbar.js"></script>
     <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
     <script src="../../assets/js/mermaid.js" defer></script>
 {{TOC_SCRIPT}}
+    <script src="../../assets/js/code-tools.js"></script>
+    <script src="../../assets/js/reading-progress.js"></script>
 </body>
 </html>
