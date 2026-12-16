@@ -1,7 +1,7 @@
 /**
  * toc.js — 文章页右侧章节导航的滚动高亮
  *
- * 只做一件事：根据当前滚动位置给目录里对应的一项加 .is-active。
+ * 滚动高亮和窄屏底部章节导航。
  * 页面结构由构建脚本生成（见 scripts/build-blog.mjs 的 renderToc）。
  *
  * 为什么不用 IntersectionObserver：一屏内同时可见多个标题时，它给不出
@@ -29,11 +29,50 @@
     if (targets.length < 2) return;
 
     var activeIndex = -1;
+    const wide = matchMedia('(min-width: 1380px)');
+    const marker = document.createComment('article outline');
+    toc.before(marker);
+    const bar = document.createElement('button');
+    bar.className = 'outline-bar';
+    bar.type = 'button';
+    bar.setAttribute('aria-haspopup', 'dialog');
+    bar.setAttribute('aria-controls', 'outline-sheet');
+    bar.innerHTML = '<strong>☰ 目录</strong><span></span><small></small>';
+    const sheet = document.createElement('dialog');
+    sheet.id = 'outline-sheet';
+    sheet.setAttribute('aria-label', '文章目录');
+    sheet.innerHTML = '<button type="button" aria-label="关闭目录" autofocus>×</button>';
+    document.body.append(bar, sheet);
+
+    function syncLayout() {
+        sheet.close();
+        bar.hidden = wide.matches;
+        if (wide.matches) marker.after(toc);
+        else sheet.append(toc);
+        update();
+    }
+    bar.onclick = () => {
+        sheet.showModal();
+        ensureVisible(targets[activeIndex]?.link);
+    };
+    sheet.querySelector('button').onclick = () => sheet.close();
+    sheet.addEventListener('click', event => {
+        if (event.target.closest('.blog-toc-link')) sheet.close();
+        if (event.target !== sheet) return;
+        const box = sheet.getBoundingClientRect();
+        if (event.clientY < box.top || event.clientX < box.left || event.clientX > box.right)
+            sheet.close();
+    }, true);
+    wide.addEventListener('change', syncLayout);
 
     function setActive(index) {
         if (index === activeIndex) return;
         activeIndex = index;
+        bar.querySelector('span').textContent = targets[index].link.title || targets[index].link.textContent.trim();
+        bar.querySelector('small').textContent = (index + 1) + ' / ' + targets.length;
         targets.forEach(function (item, i) {
+            if (i === index) item.link.setAttribute('aria-current', 'location');
+            else item.link.removeAttribute('aria-current');
             item.link.classList.toggle('is-active', i === index);
         });
         ensureVisible(targets[index] && targets[index].link);
@@ -97,5 +136,6 @@
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     window.setInterval(update, 250);
-    update();
+    if (typeof sheet.showModal === 'function') syncLayout();
+    else { bar.hidden = true; update(); }
 })();

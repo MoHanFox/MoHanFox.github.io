@@ -6,10 +6,8 @@
     <title>逆向基础1 - 寄存器/汇编/栈 · 漠寒 MOHAN</title>
     <meta name="description" content="导言 打开 IDA，你会发现一些神秘的指令 push、pop、call……，看懂这些代码十分有九分麻烦。然而，只会看 IDA 的 C 伪代码是远远不够的，所以，为了学好逆向或者 PWN，你必须去认识常见的汇编指令、寄存器和栈。&gt; 本博客面向「有 C 基础、零汇编基础、想入门逆向或 PWN」只讲基础概念，不涉及利用手法…">
 
-    <!-- 全局样式：base（字体+令牌）→ components（通用组件）→ navbar（导航栏） -->
     <link rel="stylesheet" href="../../assets/css/base.css">
     <link rel="stylesheet" href="../../assets/css/components.css">
-    <link rel="stylesheet" href="../../assets/css/navbar.css">
     <!-- 与列表页共用同一份博客样式 -->
     <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
     <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
@@ -18,8 +16,14 @@
     <link rel="stylesheet" href="../../assets/css/pages/blog/toc.css">
     <!-- 评论区样式（与博客样式分开，未启用评论时不加载） -->
     <link rel="stylesheet" href="../../assets/css/pages/blog/giscus.css">
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
 </head>
 <body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">post-40.md</span>
+    </div>
 
         <aside class="blog-toc" data-toc aria-label="文章目录">
         <p class="blog-toc-title">目录</p>
@@ -830,11 +834,11 @@ main:
         </section>
     </main>
 
-    <!-- 通用导航栏（本页位于 /pages/blog/，需上跳两级） -->
-    <script src="../../assets/js/navbar.js"></script>
     <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
     <script src="../../assets/js/mermaid.js" defer></script>
     <!-- 章节导航：滚动高亮 -->
     <script src="../../assets/js/toc.js"></script>
+    <script src="../../assets/js/code-tools.js"></script>
+    <script src="../../assets/js/reading-progress.js"></script>
 </body>
 </html>

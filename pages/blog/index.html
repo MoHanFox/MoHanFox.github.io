@@ -6,16 +6,20 @@
     <title>博客 · 漠寒 MOHAN</title>
     <meta name="description" content="漠寒 MOHAN 的博客，共 4 篇文章，内容来自 GitHub Issues。">
 
-    <!-- 全局样式：base（字体+令牌）→ components（通用组件）→ navbar（导航栏） -->
     <link rel="stylesheet" href="../../assets/css/base.css">
     <link rel="stylesheet" href="../../assets/css/components.css">
-    <link rel="stylesheet" href="../../assets/css/navbar.css">
     <!-- 博客样式（列表页与文章页共用，保证博客内部观感一致） -->
     <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
     <!-- 分类侧栏样式 -->
     <link rel="stylesheet" href="../../assets/css/pages/blog/sidebar.css">
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
 </head>
 <body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">index.md</span>
+    </div>
 
     <div class="blog-home">
                     <aside class="blog-side" data-sidebar aria-label="博客分类">
@@ -130,14 +134,12 @@
             </div>
 
             <p class="blog-note">
-                共 4 篇 · 数据生成于 2026-12-13 ·
+                共 4 篇 · 数据生成于 2026-12-16 ·
                 <a href="https://github.com/MoHanFox/MoHanFox.github.io/issues?q=label%3Ablog" target="_blank" rel="noopener">在 GitHub 上查看全部</a>
             </p>
         </main>
     </div>
 
-    <!-- 通用导航栏（本页位于 /pages/blog/，需上跳两级） -->
-    <script src="../../assets/js/navbar.js"></script>
     <!-- 分类侧栏：展开/收起 + 前端筛选（不产生额外页面） -->
     <script src="../../assets/js/blog-sidebar.js"></script>
 </body>

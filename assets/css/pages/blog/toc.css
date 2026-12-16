@@ -222,3 +222,62 @@
         padding-top: 26px;
     }
 }
+
+/* Keep the inline outline as a fallback without JS. */
+.outline-bar[hidden], #outline-sheet:not([open]) { display: none; }
+@media (width < 1380px) {
+    .page-blog:has(.outline-bar:not([hidden])) { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
+    .outline-bar {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 800;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 max(16px, calc((100% - 960px)/2)) env(safe-area-inset-bottom);
+        border: 0;
+        border-top: 1px solid #dce2eb;
+        background: #f7f9fc;
+        color: #23334b;
+        font: 14px var(--font-medium);
+        cursor: pointer;
+        box-shadow: 0 -3px 12px #23334b09;
+    }
+    .outline-bar strong { color: #175fc4; line-height: 52px; white-space: nowrap; }
+    .outline-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .outline-bar small { margin-left: auto; white-space: nowrap; color: #586b83; font: 13px Consolas, monospace; }
+    html:has(#outline-sheet[open]) { overflow: hidden; }
+    #outline-sheet {
+        position: fixed;
+        inset: auto 0 0;
+        width: min(100%, 680px);
+        max-width: 100%;
+        max-height: 85dvh;
+        margin: auto auto 0;
+        padding: 0 0 env(safe-area-inset-bottom);
+        border: none;
+        border-radius: 15px 15px 0 0;
+        color: #23334b;
+        background: white;
+    }
+    #outline-sheet::backdrop { background: #14243a66; }
+    #outline-sheet > button {
+        position: absolute;
+        top: 4px;
+        right: 10px;
+        width: 44px;
+        height: 44px;
+        font-size: 24px;
+        color: #445773;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+    }
+    #outline-sheet .blog-toc { display: block; padding: 0; width: 100%; }
+    #outline-sheet .blog-toc-title { display: block; margin: 0; font-size: 15px; line-height: 52px; background: #edf0f5; color: #23334b; }
+    #outline-sheet .blog-toc-nav { max-height: min(60dvh, 540px); padding: 8px 12px; }
+    #outline-sheet .blog-toc-link { box-sizing: border-box; min-height: 46px; font-size: 15px; border-radius: 5px; }
+    #outline-sheet .blog-toc-link.is-active { background: #eaf2ff; }
+    #outline-sheet .blog-toc-link span:last-child { white-space: normal; overflow-wrap: anywhere; }
+}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="84" height="360" viewBox="0 0 84 360" shape-rendering="crispEdges">
+  <defs>
+    <path id="cloud" d="M0 0v-4h4v-4h5v-5h10v3h5v5h5v2h3v3Z"/>
+    <path id="hill" d="M0 0h5v5h5v5h6v5h6v5h4v9h-5v5h-6v5H9v5H5v6H0Z"/>
+  </defs>
+  <g fill="#dbeafc">
+    <use href="#hill" y="51"/>
+    <use href="#hill" transform="translate(0 219) scale(1.35 1.55)"/>
+  </g>
+  <g fill="#c9def9">
+    <use href="#hill" transform="translate(0 31) scale(.6 .9)"/>
+    <use href="#hill" transform="translate(0 249) scale(.8 1.15)"/>
+  </g>
+  <g fill="white" stroke="#c7defb" stroke-width="1.5">
+    <use href="#cloud" x="36" y="49"/>
+    <use href="#cloud" transform="translate(16 155) scale(.75)"/>
+    <use href="#cloud" x="43" y="231"/>
+    <use href="#cloud" transform="translate(29 323) scale(.8)"/>
+  </g>
+  <path stroke="#aacbf6" stroke-width="2" d="M59 100h8m-4-4v8M37 193h6m-3-3v6M59 286h6m-3-3v6M16 340h6m-3-3v6"/>
+</svg>
