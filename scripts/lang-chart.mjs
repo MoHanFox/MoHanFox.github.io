@@ -128,6 +128,7 @@ export function planBlocks(languages, options) {
     var items = head.map(function (item) {
         return {
             name: item.name,
+            bytes: item.bytes,
             isOthers: false,
             share: item.bytes / sum,
             blocks: Math.max(1, Math.round(item.bytes / unit))
@@ -138,6 +139,7 @@ export function planBlocks(languages, options) {
     if (tail.length) {
         items.push({
             name: OTHERS_LABEL,
+            bytes: Math.round(othersShare * sum),
             isOthers: true,
             share: othersShare,
             blocks: Math.max(1, Math.round((othersShare * sum) / unit))
@@ -461,14 +463,14 @@ export function renderLangCity(data, options) {
         if (!cell.item) {
             // 空地块：只画灰色地面，给城市一个完整的场地
             minY = Math.min(minY, cy - hh);
-            return '<path d="' + pathOf([corners.back, corners.right, corners.front, corners.left]) +
+            return '<path data-site="' + cell.a + ',' + cell.b + '" d="' + pathOf([corners.back, corners.right, corners.front, corners.left]) +
                 '" fill="' + GROUND_COLOR + '"/>';
         }
 
         var item = cell.item;
         var faces = cuboid(cx, cy, foot, item.px);
         minY = Math.min(minY, cy - hh - item.px);
-        return '<g>' +
+        return '<g data-lang="' + escapeText(item.name) + '" data-bytes="' + item.bytes + '">' +
             '<path d="' + faces.left + '" fill="' + shade(item.color, -0.20) + '"/>' +
             '<path d="' + faces.right + '" fill="' + shade(item.color, -0.38) + '"/>' +
             '<path d="' + faces.top + '" fill="' + item.color + '"/>' +
@@ -533,7 +535,7 @@ export function renderLangDonut(data, options) {
         var sweep = (item.share / sum) * Math.PI * 2;
         var path = arcPath(cx, cy, radius, angle, angle + sweep);
         angle += sweep;
-        return '<path d="' + path + '" fill="none" stroke="' + color +
+        return '<path data-lang="' + escapeText(item.name) + '" pathLength="1" d="' + path + '" fill="none" stroke="' + color +
             '" stroke-width="' + thickness + '"/>';
     }).join('');
 
@@ -566,7 +568,7 @@ export function renderLangLegend(data, options) {
         var color = colorForIndex(headCount, item.isOthers);
         if (!item.isOthers) headCount += 1;
         var share = Math.round((item.share / sum) * 1000) / 10;
-        return '<li class="lang-legend-item' + (item.isOthers ? ' is-others' : '') + '">' +
+        return '<li data-lang="' + escapeText(item.name) + '" data-bytes="' + item.bytes + '" class="lang-legend-item' + (item.isOthers ? ' is-others' : '') + '">' +
             '<span class="lang-legend-swatch" style="background:' + color + '"></span>' +
             '<span class="lang-legend-name">' + escapeText(item.name) + '</span>' +
             '<span class="lang-legend-share">' + share + '%</span>' +

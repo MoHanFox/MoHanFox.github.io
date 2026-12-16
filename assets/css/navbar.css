@@ -25,14 +25,14 @@ body {
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
     z-index: 900;
     box-sizing: border-box;
-    /* 往下滚隐藏、往上滚滑回，靠 transform 平移，不触发重排 */
+    /* 靠 transform 平移，不触发重排 */
     transition: transform 0.28s cubic-bezier(0.22, 0.61, 0.36, 1);
     will-change: transform;
 }
 
-/* 往下滚动时由 navbar.js 加上：整条导航栏上移滑出画面 */
+/* 静默时由 navbar.js 加上：整条导航栏上移滑出画面 */
 .halo-navbar.is-hidden {
-    transform: translateY(-100%);
+    transform: translateY(calc(-100% - 14px));
 }
 
 /* ---------- 左侧：品牌 + 首页 ---------- */

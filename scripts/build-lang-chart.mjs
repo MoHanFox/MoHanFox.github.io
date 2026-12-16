@@ -114,12 +114,6 @@ export const DONUT_THICKNESS = 22;
 
 const DEFAULT_REPO = 'MoHanFox/MoHanFox.github.io';
 const DEFAULT_OWNER = 'MoHanFox';
-/**
- * Gitee 账号（可选，留空则只用 GitHub 数据）。
- * Gitee 的 /languages 接口比 GitHub 还详细：直接给每种语言的字节数与占比，
- * 所以两边的数据可以精确相加合并。
- */
-const DEFAULT_GITEE_OWNER = 'MoHanBi';
 const DEFAULT_OUT = 'assets/data/lang-chart.html';
 const DATA_CACHE = 'assets/data/lang-chart.json';
 const USER_AGENT = 'halo-lang-chart-builder';
@@ -249,104 +243,6 @@ export function toLanguageList(bytes) {
         .sort((a, b) => b.bytes - a.bytes);
 }
 
-/* ---------------- Gitee ---------------- */
-
-/**
- * Gitee 的公开仓库列表。
- * 注意：Gitee 的仓库对象**没有 size 字段**（GitHub 有），所以这里只用来拿仓库名，
- * 语言统计必须走 /languages 接口。
- */
-export async function fetchGiteeRepos(owner, log) {
-    const repos = [];
-    for (let page = 1; page <= 5; page += 1) {
-        const url = `https://gitee.com/api/v5/users/${encodeURIComponent(owner)}/repos` +
-            `?per_page=100&page=${page}&sort=updated`;
-        const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
-        if (!response.ok) throw new Error(`Gitee 仓库列表失败：HTTP ${response.status}`);
-        const batch = await response.json();
-        if (!Array.isArray(batch) || !batch.length) break;
-        repos.push(...batch);
-        if (batch.length < 100) break;
-    }
-    // 排除 fork：别人的代码不该算进自己的语言分布
-    return repos.filter((repo) => repo && !repo.fork);
-}
-
-/**
- * 汇总 Gitee 各仓库的语言字节数。
- *
- * /languages 返回 { languages: [{ language, bytes, percent }] }，直接可用。
- * 但实测**只有部分仓库**支持该接口（其余返回 404），那些仓库只能用
- * /repos 里的主语言字段兜底。
- *
- * 兜底的量级怎么定：Gitee 的仓库对象**没有 size 字段**，无法估算体积，
- * 所以取「已拿到明细的仓库里，平均每种语言的字节数」再乘一个保守系数。
- * 早先这里只给 1 字节，等于把那些仓库完全忽略 —— 会让 Java / C++ / JavaScript
- * 这类只在兜底仓库里出现的语言被严重低报。
- */
-export async function collectGiteeLanguages(repos, log) {
-    const bytes = new Map();
-    const fallback = [];   // 只能拿到主语言的仓库
-    const targets = repos.slice(0, MAX_REPO_DETAIL);
-
-    for (const repo of targets) {
-        const url = `https://gitee.com/api/v5/repos/${repo.full_name}/languages`;
-        try {
-            const response = await fetch(url, { headers: { 'User-Agent': USER_AGENT } });
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const data = await response.json();
-            const list = Array.isArray(data) ? data : (data && data.languages) || [];
-            let used = 0;
-            list.forEach((item) => {
-                const name = item && item.language;
-                const value = Number(item && item.bytes);
-                if (name && value > 0) {
-                    bytes.set(name, (bytes.get(name) || 0) + value);
-                    used += value;
-                }
-            });
-            if (!used) fallback.push(repo);
-        } catch (error) {
-            // 404 是常态（该仓库不提供明细），不算错误，只是要兜底
-            if (!/404/.test(error.message)) log(`  Gitee ${repo.name}：${error.message}`);
-            fallback.push(repo);
-        }
-    }
-
-    // 兜底：给一个保守的量级估计。
-    // 系数刻意取小（0.2）—— 这是**估算值**，不该和精确字节数同等权重；
-    // 它的作用只是别让只在兜底仓库里出现的语言从图上消失。
-    if (fallback.length) {
-        const known = [...bytes.values()];
-        const average = known.length
-            ? known.reduce((acc, value) => acc + value, 0) / known.length
-            : 0;
-        const estimate = Math.round(average * 0.2);
-        fallback.forEach((repo) => {
-            if (!repo.language) return;   // 连主语言都没有（如空仓库）就跳过
-            bytes.set(repo.language, (bytes.get(repo.language) || 0) + estimate);
-        });
-        log(`  有 ${fallback.length} 个仓库无语言明细，按主语言保守估计（每个约 ${estimate} 字节）`);
-    }
-
-    return bytes;
-}
-
-/** 把多个来源的「语言 → 字节数」合并成一张表，并记录每个来源贡献了多少 */
-export function mergeLanguageBytes(sources) {
-    const bytes = new Map();
-    const bySource = {};
-    sources.forEach((source) => {
-        let total = 0;
-        source.bytes.forEach((value, name) => {
-            bytes.set(name, (bytes.get(name) || 0) + value);
-            total += value;
-        });
-        bySource[source.label] = { languages: source.bytes.size, bytes: total };
-    });
-    return { bytes, bySource };
-}
-
 /* ---------------- 渲染 ---------------- */
 
 /**
@@ -386,12 +282,8 @@ export function buildFragment(data, generatedAt, options) {
         thickness: DONUT_THICKNESS
     }));
     const legend = renderLangLegend({ languages }, shared);
-    // 数据来源可能不止一个（GitHub + Gitee），按实际来源生成说明
-    const sourceNames = Object.keys((data && data.sources) || {})
-        .map((key) => (key === 'gitee' ? 'Gitee' : 'GitHub'));
-    const sourceLabel = sourceNames.length ? sourceNames.join(' + ') : 'GitHub';
     const stamp = generatedAt
-        ? `<p class="lang-city-note">数据生成于 ${escapeText(generatedAt)}，由 ${sourceLabel} 开放 API 统计各仓库语言字节数后合并。</p>`
+        ? `<p class="lang-city-note">数据生成于 ${escapeText(generatedAt)}，由 GitHub 开放 API 统计各仓库语言字节数。</p>`
         : '';
 
     return '<div class="lang-panel">' +
@@ -427,39 +319,16 @@ async function main() {
         log(`离线模式：读取 ${file}`);
     } else {
         const token = tokenFrom(args);
-        const sources = [];
 
         // ---- GitHub ----
         log(token ? '使用 token 查询 GitHub API' : '未提供 token：仅 60 次/小时，仓库多时可能失败');
         const repos = await fetchRepos(owner, token);
         log(`GitHub 公开非 fork 仓库 ${repos.length} 个`);
         const ghBytes = await collectLanguages(repos, token, log);
-        sources.push({ label: 'github', bytes: ghBytes });
-
-        // ---- Gitee（可选；失败不影响 GitHub 数据）----
-        const giteeOwner = args.gitee === undefined ? DEFAULT_GITEE_OWNER : String(args.gitee);
-        if (giteeOwner && giteeOwner !== 'false') {
-            try {
-                const giteeRepos = await fetchGiteeRepos(giteeOwner, log);
-                log(`Gitee 公开非 fork 仓库 ${giteeRepos.length} 个（账号 ${giteeOwner}）`);
-                const giteeBytes = await collectGiteeLanguages(giteeRepos, log);
-                sources.push({ label: 'gitee', bytes: giteeBytes });
-            } catch (error) {
-                log(`Gitee 取数失败：${error.message} → 只使用 GitHub 数据`);
-            }
-        }
-
-        const merged = mergeLanguageBytes(sources);
-        const languages = toLanguageList(merged.bytes);
-        const origin = sources.map((s) => s.label).join(' + ');
-        log(`合并 ${origin}：${languages.length} 种语言`);
+        const languages = toLanguageList(ghBytes);
         log(languages.slice(0, 8).map((item) => `${item.name}(${item.bytes})`).join(', '));
 
         // ---- 数据完整性守卫 ----
-        // 某个来源失败时（Gitee 未认证调用会被限流返回 403、GitHub 配额用尽等），
-        // 上面会「优雅降级」成只用剩下的来源。那会让图表**静默退化成半份数据**，
-        // 而且后面的写缓存会把上一次的完整数据覆盖掉 —— 这比直接报错更糟：
-        // 首页悄悄少了几种语言，没有任何提示。
         // 所以这里比一比：本次语言数明显少于已有数据就拒绝写入并非零退出。
         if (existsSync(cachePath)) {
             const previous = safeReadJson(cachePath);
@@ -468,7 +337,7 @@ async function main() {
             if (before >= 3 && languages.length < before * 0.7) {
                 throw new Error(
                     `本次只统计到 ${languages.length} 种语言，上一次是 ${before} 种，` +
-                    `疑似某个来源取数失败（本次成功来源：${origin}）。` +
+                    `疑似某个来源取数失败（本次成功来源：GitHub）。` +
                     `为避免首页的图退化成半份数据，已拒绝写入，产物保留上一次结果。` +
                     `请稍后重试，或配置 GITHUB_TOKEN、降低调用频率。`);
             }
@@ -477,9 +346,8 @@ async function main() {
         data = {
             generatedAt: new Date().toISOString(),
             owner,
-            giteeOwner: giteeOwner && giteeOwner !== 'false' ? giteeOwner : null,
             repoCount: repos.length,
-            sources: merged.bySource,
+            sources: { github: { languages: languages.length, bytes: languages.reduce((sum, item) => sum + item.bytes, 0) } },
             languages
         };
     }

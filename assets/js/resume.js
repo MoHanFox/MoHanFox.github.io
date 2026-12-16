@@ -86,8 +86,18 @@
         profileBox.textContent = '';
 
         var left = createEl('div', 'resume-profile-main');
+        const badge = createEl('div', 'profile-badge', 'PLAYER  /  PROFILE');
+        const emblem = createEl('img');
+        emblem.src = 'assets/img/halo.svg';
+        emblem.alt = '';
+        badge.prepend(emblem);
+        left.appendChild(badge);
         if (profile.name) left.appendChild(createEl('h3', 'resume-profile-name', String(profile.name)));
-        if (profile.title) left.appendChild(createEl('p', 'resume-profile-title', String(profile.title)));
+        if (profile.title) {
+            const [bio, qq] = String(profile.title).split(/,\s*(?=QQ:)/);
+            left.appendChild(createEl('p', 'resume-profile-title', bio));
+            if (qq) left.appendChild(createEl('span', 'profile-contact', qq));
+        }
         if (left.childNodes.length) profileBox.appendChild(left);
 
         var links = Array.isArray(profile.links) ? profile.links : [];
@@ -130,6 +140,7 @@
 
         tree.textContent = '';
         tree.appendChild(list);
+        initRun(list);
 
         // 「跳至最下」交给 CSS 平滑滚动即可；这里只兜底保证锚点存在
         if (jump && !jump.getAttribute('href')) {
@@ -137,10 +148,86 @@
         }
     }
 
+    function initRun(list) {
+        const track = createEl('div', 'run-track');
+        track.setAttribute('aria-hidden', 'true');
+        track.innerHTML = `
+            <div class="run-fill"></div>
+            <div class="run-player">
+                <svg viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges">
+                    <path d="M1 9h2v3h3v2h3v-2h2v-2h2V3h2V1h7v2h2v5h-6v1h4v1h-5v2h3v3h-1v-1h-3v3h-2v2H7v-2H5v-1H3v-2H1Z"/>
+                    <path fill="white" d="M16 3h2v2h-2z"/>
+                    <path fill="#4585ff" d="M11 9h7v2h-7zM8 7h4v2H8zM5 6h3v2H5z"/>
+                    <path class="stride-a" d="M7 18h3v4h2v1H7zM13 18h2v2h3v1h-5z"/>
+                    <path class="stride-b" d="M7 18h2v2h3v1H7zM13 18h3v4h2v1h-5z"/>
+                </svg>
+            </div>
+            <div class="run-end"></div>`;
+        tree.classList.add('run-ready');
+        tree.prepend(track);
+        const player = track.querySelector('.run-player');
+        const fill = track.querySelector('.run-fill');
+        const sections = Array.from(list.children);
+        const obstacles = sections.slice(1).map(() => {
+            const cactus = createEl('i', 'run-cactus');
+            track.append(cactus);
+            return cactus;
+        });
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+        const coins = Array.from(list.querySelectorAll('.resume-children .resume-dot'));
+        let coinY = [], stops = [], height, size, frame;
+        function layout() {
+            const origin = track.getBoundingClientRect().top;
+            size = player.offsetWidth;
+            height = track.offsetHeight - 28;
+            coinY = coins.map(coin => {
+                const rect = coin.getBoundingClientRect();
+                return rect.top - origin + rect.height / 2;
+            });
+            stops = sections.map(node => node.getBoundingClientRect().top - origin + 24);
+            obstacles.forEach((el,i) => el.style.top = stops[i+1] + 'px');
+            update();
+        }
+        function update() {
+            frame = 0;
+            const top = track.getBoundingClientRect().top;
+            const y = Math.min(height - size, Math.max(0, innerHeight * .42 - top - size/2));
+            const center = y + size/2;
+            let lift = 0;
+            for (const stop of stops.slice(1)) {
+                const distance = (center - stop) / (size * 1.65);
+                lift = Math.max(lift, 1 - distance * distance);
+            }
+            player.style.transform = 'translate(' + (reduced.matches ? 0 : lift * size * .82) + 'px,' + y + 'px)';
+            player.classList.toggle('step', !reduced.matches && Math.floor(y/13) % 2 === 1);
+            fill.style.transform = 'scaleY(' + (y >= height-size ? 1 : center/height) + ')';
+            const active = Math.max(0, stops.filter(stop => stop <= center).length - 1);
+            sections.forEach((el,i) => {
+                el.classList.toggle('run-active', i === active);
+                el.classList.toggle('run-passed', i < active);
+            });
+            coins.forEach((coin,i) => {
+                coin.classList.toggle('collected', center >= coinY[i] || y >= height - size);
+            });
+        }
+        function schedule() {
+            if (!frame) frame = requestAnimationFrame(update);
+        }
+        new ResizeObserver(layout).observe(tree);
+        window.addEventListener('scroll', schedule, { passive:true });
+        window.addEventListener('resize', schedule);
+        reduced.addEventListener('change', schedule);
+        layout();
+    }
+
     function init() {
         // 页面上没有简历区块时静默退出（便于本脚本被其它页面复用）
         if (!tree) return;
 
+        if (location.protocol === 'file:' && document.getElementById('profile-data')) {
+            render(JSON.parse(document.getElementById('profile-data').textContent));
+            return;
+        }
         if (typeof fetch !== 'function') {
             setStatus('当前浏览器不支持自动载入简历数据，请升级浏览器后重试。', 'error');
             return;
