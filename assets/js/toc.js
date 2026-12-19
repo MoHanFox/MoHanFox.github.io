@@ -44,6 +44,125 @@
     sheet.innerHTML = '<button type="button" aria-label="关闭目录" autofocus>×</button>';
     document.body.append(bar, sheet);
 
+    // Build the graph from the rendered row centers, including wrapped titles.
+    const list = toc.querySelector('.blog-toc-list');
+    const graph = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    graph.setAttribute('class','commit-graph');
+    graph.setAttribute('aria-hidden','true');
+    const runner = document.createElement('div');
+    runner.className = 'toc-runner';
+    runner.setAttribute('aria-hidden','true');
+    runner.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges">
+                    <path d="M1 9h2v3h3v2h3v-2h2v-2h2V3h2V1h7v2h2v5h-6v1h4v1h-5v2h3v3h-1v-1h-3v3h-2v2H7v-2H5v-1H3v-2H1Z"/>
+                    <path fill="white" d="M16 3h2v2h-2z"/>
+                    <path fill="#4585ff" d="M11 9h7v2h-7zM8 7h4v2H8zM5 6h3v2H5z"/>
+                    <path class="stride-a" d="M7 18h3v4h2v1H7zM13 18h2v2h3v1h-5z"/>
+                    <path class="stride-b" d="M7 18h2v2h3v1H7zM13 18h3v4h2v1h-5z"/>
+                </svg>`;
+    const nav = list.parentElement;
+    const article = document.querySelector('.blog-article');
+    const levels = targets.map(({link}) => Number(link.parentElement.className.match(/item--(\d)/)?.[1] || 2));
+    const root = Math.min(...levels);
+    const lanes = levels.map(level => Math.min(4,level-root));
+    const colors = ['#3472dc','#169b98','#8661ce','#c47935','#467ba9'];
+    let points = [], distances = [], position = 0, goal = 0, frame = 0, previous = 0;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    toc.classList.add('git-outline');
+    targets.forEach(({link},i) => {
+        link.style.setProperty('--indent', (42+lanes[i]*12)+'px');
+        link.style.setProperty('--branch',colors[lanes[i]]);
+    });
+    nav.append(graph, runner);
+
+    function drawGraph() {
+        if (!list.offsetHeight) return;
+        const origin = nav.getBoundingClientRect();
+        points = targets.map(({link},i) => {
+            const rect = link.getBoundingClientRect();
+            return {x:rect.left-origin.left+28+lanes[i]*12,
+                y:rect.top-origin.top+nav.scrollTop+rect.height/2};
+        });
+        const end = points.at(-1);
+        points.push({x:points[0].x,y:end.y+25});
+        graph.setAttribute('height',points.at(-1).y+6);
+        graph.replaceChildren();
+        function shape(tag,attrs) {
+            const el = document.createElementNS(graph.namespaceURI,tag);
+            for(const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
+            graph.append(el);
+            return el;
+        }
+        const paths=[];
+        points.slice(1).forEach((b,i)=>{
+            const a=points[i], mid=(a.y+b.y)/2;
+            const depth=Math.max(lanes[i],lanes[i+1]||0);
+            const d='M'+a.x+' '+a.y+'C'+a.x+' '+mid+' '+b.x+' '+mid+' '+b.x+' '+b.y;
+            for(let j=0;j<depth;j++) {
+                const x=points[0].x+j*12;
+                shape('path',{d:'M'+x+' '+a.y+'V'+b.y,stroke:colors[j],opacity:.32});
+            }
+            shape('path',{d,stroke:colors[depth],opacity:.28,'stroke-width':2});
+            paths.push(shape('path',{d,stroke:colors[depth],'stroke-width':2,pathLength:1,'stroke-dasharray':'1 1'}));
+        });
+        const dots=points.map(({x,y},i)=>shape('circle',{cx:x,cy:y,r:i===targets.length?2.5:4,
+            stroke:colors[lanes[i]||0],'stroke-width':1.7}));
+        graph.paths=paths;
+        graph.dots=dots;
+        distances = [0];
+        for (const path of paths) distances.push(distances.at(-1) + path.getTotalLength());
+        cancelAnimationFrame(frame);
+        frame = 0;
+        position = NaN;
+        update();
+    }
+
+    function moveRunner(index,positions,line,bottom) {
+        if (!points.length || (!wide.matches && !sheet.open)) return;
+        const start=positions[index];
+        const finish=positions[index+1] ?? (article.getBoundingClientRect().bottom+scrollY);
+        const done=bottom || (index===targets.length-1 && finish <= scrollY+innerHeight-54);
+        const t=done?1:Math.max(0,Math.min(1,(line-start)/Math.max(1,finish-start)));
+        goal = distances[index] + t * (distances[index+1] - distances[index]);
+        if (!Number.isFinite(position) || reduced.matches) {
+            cancelAnimationFrame(frame);
+            frame = 0;
+            position = goal;
+            paintRunner();
+        } else if (!frame && position !== goal) {
+            previous = performance.now();
+            frame = requestAnimationFrame(advance);
+        }
+    }
+
+    // Ease distance along the SVG path so jumps never cut across a fork.
+    function advance(now) {
+        const dt = Math.max(0, Math.min(50, now - previous));
+        previous = now;
+        const delta = goal - position;
+        const step = Math.min(Math.abs(delta) * (1 - Math.exp(-dt / 105)), dt * 1.2);
+        position = Math.abs(delta) < .15 ? goal : position + Math.sign(delta) * step;
+        paintRunner();
+        frame = position === goal ? 0 : requestAnimationFrame(advance);
+    }
+
+    function paintRunner() {
+        let segment = 0;
+        while (segment < targets.length - 1 && distances[segment+1] <= position) segment++;
+        const offset = position - distances[segment];
+        const fraction = offset / (distances[segment+1] - distances[segment]);
+        const {x,y} = graph.paths[segment].getPointAtLength(offset);
+        runner.style.transform = 'translate(' + (x - 10) + 'px,' + (y - 10) + 'px)';
+        runner.classList.toggle('walking', !reduced.matches && Math.floor(position / 5) % 2 === 1);
+        graph.paths.forEach((path,i) => path.setAttribute('stroke-dashoffset', i < segment ? 0 : i === segment ? 1 - fraction : 1));
+        graph.dots.forEach((dot,i) => {
+            dot.setAttribute('fill', distances[i] <= position ? dot.getAttribute('stroke') : '#fff');
+            dot.setAttribute('r', i === segment ? 5 : i === targets.length ? 2.5 : 3.6);
+        });
+        if (wide.matches && (y > nav.scrollTop + nav.clientHeight - 14 || y < nav.scrollTop + 12))
+            nav.scrollTop = Math.max(0, y - nav.clientHeight * .45);
+    }
+    new ResizeObserver(drawGraph).observe(list);
+
     function syncLayout() {
         sheet.close();
         bar.hidden = wide.matches;
@@ -53,6 +172,7 @@
     }
     bar.onclick = () => {
         sheet.showModal();
+        drawGraph();
         ensureVisible(targets[activeIndex]?.link);
     };
     sheet.querySelector('button').onclick = () => sheet.close();
@@ -75,7 +195,7 @@
             else item.link.removeAttribute('aria-current');
             item.link.classList.toggle('is-active', i === index);
         });
-        ensureVisible(targets[index] && targets[index].link);
+        if (!wide.matches) ensureVisible(targets[index] && targets[index].link);
     }
 
     /**
@@ -90,7 +210,7 @@
         if (!link || panel.scrollHeight <= panel.clientHeight) return;
         // 用 offsetTop 累计（link 的 offsetParent 是 .blog-toc-nav 里的列表），
         // 不用 getBoundingClientRect：面板自身滚动会让 rect 基准漂移。
-        var top = link.offsetTop + (link.offsetParent ? link.offsetParent.offsetTop : 0);
+        var top = link.getBoundingClientRect().top - panel.getBoundingClientRect().top + panel.scrollTop;
         var bottom = top + link.offsetHeight;
         if (top < panel.scrollTop) {
             panel.scrollTop = top;
@@ -123,6 +243,7 @@
         if (atBottom) index = positions.length - 1;
 
         setActive(index);
+        moveRunner(index,positions,line,atBottom);
     }
 
     // 事件驱动更新，另加一个低频兜底轮询。
