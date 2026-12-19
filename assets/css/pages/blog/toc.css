@@ -281,3 +281,43 @@
     #outline-sheet .blog-toc-link.is-active { background: #eaf2ff; }
     #outline-sheet .blog-toc-link span:last-child { white-space: normal; overflow-wrap: anywhere; }
 }
+
+/* Git outline */
+.git-outline .blog-toc-nav { padding-bottom: 32px; scrollbar-width: thin; scrollbar-color: #c5d4ea transparent; }
+.git-outline .blog-toc-tick { display: none; }
+.git-outline .blog-toc-list .blog-toc-link {
+    padding-left: var(--indent);
+    min-height: 30px;
+    box-sizing: border-box;
+    border-radius: 5px;
+}
+.git-outline .blog-toc-link.is-active {
+    background: linear-gradient(90deg,transparent 20px,#e5efff);
+    color: #175fc4;
+}
+.git-outline .blog-toc-link:hover { color: var(--branch); }
+.git-outline .blog-toc-title::before {
+    content: '';
+    display: inline-block;
+    margin-right: 8px;
+    width: 13px;
+    height: 15px;
+    vertical-align: middle;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 16' stroke='%233472dc' fill='none' stroke-width='1.5'%3E%3Cpath d='M3 4v8m0-1c0-4 8-1 8-6'/%3E%3Ccircle cx='3' cy='3' r='2'/%3E%3Ccircle cx='3' cy='13' r='2'/%3E%3Ccircle cx='11' cy='3' r='2'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.commit-graph, .toc-runner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+.commit-graph { width: 105px; fill: none; }
+.toc-runner { width: 20px; height: 20px; color: #23334b; filter: drop-shadow(0 0 1px white); }
+.toc-runner svg { display: block; width: 100%; }
+.toc-runner .stride-b, .toc-runner.walking .stride-a { display: none; }
+.toc-runner.walking .stride-b { display: block; }
+#outline-sheet .git-outline .blog-toc-nav { padding-bottom: 34px; }
+@media (min-width: 1380px) {
+    .page-blog .git-outline { width: 236px; right: 18px; overflow: visible; }
+    .git-outline .blog-toc-nav { max-height: calc(68vh - 32px); box-sizing: border-box; }
+}
