@@ -158,9 +158,20 @@
             dot.setAttribute('fill', distances[i] <= position ? dot.getAttribute('stroke') : '#fff');
             dot.setAttribute('r', i === segment ? 5 : i === targets.length ? 2.5 : 3.6);
         });
-        if (wide.matches && (y > nav.scrollTop + nav.clientHeight - 14 || y < nav.scrollTop + 12))
+        if (wide.matches && (y > nav.scrollTop + nav.clientHeight - 48 || y < nav.scrollTop + 48))
             nav.scrollTop = Math.max(0, y - nav.clientHeight * .45);
     }
+    function updateFades() {
+        if (!wide.matches) return;
+        const depth = Math.min(36, nav.clientHeight / 5);
+        const remaining = nav.scrollHeight - nav.clientHeight - nav.scrollTop;
+        nav.style.setProperty('--fade-top', Math.min(depth, Math.max(0, nav.scrollTop)) + 'px');
+        nav.style.setProperty('--fade-bottom', remaining <= 1 ? '0px' : Math.min(depth, remaining) + 'px');
+    }
+    nav.addEventListener('scroll', updateFades, { passive: true });
+    const fadeObserver = new ResizeObserver(updateFades);
+    fadeObserver.observe(nav);
+    fadeObserver.observe(list);
     new ResizeObserver(drawGraph).observe(list);
 
     function syncLayout() {
