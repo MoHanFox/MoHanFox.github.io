@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="84" height="360" viewBox="0 0 84 360" shape-rendering="crispEdges">
   <defs>
-    <path id="cloud" d="M0 0v-4h4v-4h5v-5h10v3h5v5h5v2h3v3Z"/>
+    <path id="cloud" transform="rotate(90 16 -6.5)" d="M0 0v-4h4v-4h5v-5h10v3h5v5h5v2h3v3Z"/>
     <path id="hill" d="M0 0h5v5h5v5h6v5h6v5h4v9h-5v5h-6v5H9v5H5v6H0Z"/>
   </defs>
   <g fill="#dbeafc">

@@ -224,6 +224,9 @@
     white-space: pre;
 }
 .lang-panel [data-lang], .city-cat { cursor: pointer; transition: opacity .18s, transform .2s; }
+.city-cat { -webkit-tap-highlight-color: transparent; }
+.city-cat:focus:not(:focus-visible) { outline: none; }
+.city-cat:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 .lang-panel .city-muted { opacity: .3; }
 .lang-legend-item.city-muted { opacity: .7; }
 .lang-legend-item[data-lang] { min-height: 26px; border-radius: 4px; padding: 0 5px; }

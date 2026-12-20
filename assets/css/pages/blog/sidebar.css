@@ -308,3 +308,50 @@
         padding-right: 0;
     }
 }
+
+/* Keep the native select keyboard and touch behavior. */
+.page-blog .blog-search-select {
+    min-height: 34px;
+    padding-inline: 12px 32px;
+    background-position: calc(100% - 16px) 14px, calc(100% - 11px) 14px;
+}
+@supports (appearance: base-select) {
+    .page-blog .blog-search-select,
+    .page-blog .blog-search-select::picker(select) {
+        appearance: base-select;
+        font: 13px/1.5 var(--font-medium);
+        color: var(--color-ink);
+    }
+    .page-blog .blog-search-select {
+        background: white;
+        align-items: center;
+        padding: 6px 11px;
+        gap: 14px;
+    }
+    .blog-search-select::picker-icon {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border: solid #526d94;
+        border-width: 0 1.5px 1.5px 0;
+        transform: translateY(-2px) rotate(45deg);
+    }
+    .blog-search-select:open::picker-icon { transform: translateY(2px) rotate(225deg); }
+    .page-blog .blog-search-select::picker(select) {
+        margin-block: 5px;
+        padding: 4px;
+        border: 1px solid #dce2eb;
+        border-radius: 7px;
+        background: white;
+        box-shadow: 0 6px 22px #23334b1c;
+    }
+    .blog-search-select option {
+        padding: 8px 11px;
+        border-radius: 4px;
+        cursor: pointer;
+        gap: 10px;
+    }
+    .blog-search-select option::checkmark { order: 1; margin-left: auto; color: #175fc4; }
+    .blog-search-select option:checked { background: #eaf2ff; color: #175fc4; }
+    .blog-search-select option:is(:hover,:focus-visible) { background: #dceaff; color: #174c99; }
+}
