@@ -318,6 +318,15 @@
 .toc-runner.walking .stride-b { display: block; }
 #outline-sheet .git-outline .blog-toc-nav { padding-bottom: 34px; }
 @media (min-width: 1380px) {
-    .page-blog .git-outline { width: 236px; right: 18px; overflow: visible; }
-    .git-outline .blog-toc-nav { max-height: calc(68vh - 32px); box-sizing: border-box; }
+    .page-blog .git-outline { width: 236px;
+        right: max(18px, calc(50% - 760px));
+        overflow: visible; }
+    .git-outline .blog-toc-nav {
+        max-height: calc(68vh - 32px);
+        box-sizing: border-box;
+        scrollbar-width: none;
+        mask-image: linear-gradient(to bottom, transparent, black var(--fade-top, 0px),
+            black calc(100% - var(--fade-bottom, 0px)), transparent);
+    }
+    .git-outline .blog-toc-nav::-webkit-scrollbar { display: none; }
 }
