@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guertena Gallery · 漠寒 MOHAN</title>
+    <meta name="description" content="Guertena Gallery How To Work 以下的变量以动态运行后 ida 给出的新的变量名解释 一开始程序要输入 32 个十六进制字符 text v4 = byte555555559140; while (sscanf(v3, &quot;%2x&quot;, &amp;v92) == 1) { v3 += 2; v4++ = …">
+
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <!-- 与列表页共用同一份博客样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
+    <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/mermaid.css">
+    <!-- 章节导航样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/toc.css">
+    <!-- 评论区样式（与博客样式分开，未启用评论时不加载） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/giscus.css">
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
+</head>
+<body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">post-68.md</span>
+    </div>
+
+        <aside class="blog-toc" data-toc aria-label="文章目录">
+        <p class="blog-toc-title">目录</p>
+        <nav class="blog-toc-nav">
+            <ul class="blog-toc-list">
+        <li class="blog-toc-item blog-toc-item--2"><a class="blog-toc-link" href="#Guertena-Gallery" title="Guertena Gallery" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">Guertena Gallery</span></a></li>
+        <li class="blog-toc-item blog-toc-item--3"><a class="blog-toc-link" href="#How-To-Work" title="How To Work" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">How To Work</span></a></li>
+        <li class="blog-toc-item blog-toc-item--3"><a class="blog-toc-link" href="#How-To-Solve" title="How To Solve" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">How To Solve</span></a></li>
+        <li class="blog-toc-item blog-toc-item--4"><a class="blog-toc-link" href="#GDB-%E5%8A%A8%E6%80%81%E6%8F%90%E5%8F%96-Key" title="GDB 动态提取 Key" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">GDB 动态提取 Key</span></a></li>
+        <li class="blog-toc-item blog-toc-item--4"><a class="blog-toc-link" href="#%E9%9D%99%E6%80%81%E6%8F%90%E5%8F%96-40-%E5%AD%97%E8%8A%82%E5%AF%86%E6%96%87" title="静态提取 40 字节密文" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">静态提取 40 字节密文</span></a></li>
+        <li class="blog-toc-item blog-toc-item--4"><a class="blog-toc-link" href="#%E8%A7%A3%E5%AF%86%E8%84%9A%E6%9C%AC" title="解密脚本" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">解密脚本</span></a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="blog-wrap">
+        <article>
+            <header class="blog-article-head">
+                <span class="blog-badge">GitHub Issue #68</span>
+                <h1 class="blog-article-title">Guertena Gallery</h1>
+                <p class="blog-article-meta">
+                    <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-27">2026-12-27</time></span>
+                    
+                </p>
+                                <div class="blog-tags"><span class="blog-tag">二进制/CTF/极客大挑战2026-Reverse/Week4</span></div>
+            </header>
+
+            <!-- 正文由 Markdown 在构建时渲染为 HTML -->
+            <div class="blog-article">
+<h3 id="Guertena-Gallery">Guertena Gallery
+</h3>
+<h4 id="How-To-Work">How To Work
+</h4>
+<p>以下的变量以动态运行后 ida 给出的新的变量名解释</p>
+<p>一开始程序要输入 32 个十六进制字符</p>
+<pre><code class="language-text">v4 = byte_555555559140;
+while (sscanf(v3, &quot;%2x&quot;, &amp;v92) == 1)
+{
+    v3 += 2;
+    *v4++ = v92;
+
+    if (v3 == &amp;v99)</code></pre>
+<ul>
+<li>每次从 v3 读取两个十六进制字符，v3 指针往后偏移 2 字节。</li>
+<li>每次转换成一个字节。</li>
+<li>目标缓冲区是 byte_5140。</li>
+<li>读取 32 个字符，也就是 16 字节。</li>
+</ul>
+<p>由于是读十六进制字符自然不可能输入除了 1-F 之外的内容没准是个 Key 或者其他的</p>
+<p>每次转换都会读取 rose_seal.bin 读取文件中的 16 字节，放入 ptr</p>
+<p>随后生成一个新的 16 字节数组：</p>
+<pre><code class="language-text">v6 = -89;
+v7 = 0;
+v8 = 1;
+v9 = 57;
+
+do
+{
+    v10 = v9 + byte_555555559140[byte_5555555570A0[v7]];
+    v9 += 29;
+
+    v11 = rol8(v10, v8);
+    v8 += 3;
+
+    v12 = v6 ^ v11;
+    v6 += 41;
+
+    v97.m128i_i8[v7++] = v12;
+
+} while (v7 != 16);</code></pre>
+<p>接下来就是一长串 SSE</p>
+<pre><code class="language-c">v13 = <span class="tok-fn">_mm_xor_si128</span>(ptr, v97);
+v14 = <span class="tok-fn">_mm_or_si128</span>(v13, <span class="tok-fn">_mm_srli_si128</span>(v13, <span class="tok-number">8</span>));
+v15 = <span class="tok-fn">_mm_or_si128</span>(v14, <span class="tok-fn">_mm_srli_si128</span>(v14, <span class="tok-number">4</span>));
+v16 = <span class="tok-fn">_mm_or_si128</span>(v15, <span class="tok-fn">_mm_srli_si128</span>(v15, <span class="tok-number">2</span>));
+
+<span class="tok-keyword">if</span> ((<span class="tok-keyword">unsigned</span> __int8)<span class="tok-fn">_mm_cvtsi128_si32</span>(
+        <span class="tok-fn">_mm_or_si128</span>(v16, <span class="tok-fn">_mm_srli_si128</span>(v16, <span class="tok-number">1</span>))) == <span class="tok-number">0</span>)</code></pre>
+<p>检查 16 字节是否全部为零，等价要求输入经过特定变换后，恰好等于 rose_seal.bin 的内容。</p>
+<p>如果等于就会开启下一步的动作</p>
+<pre><code class="language-c"><span class="tok-fn">sigemptyset</span>(&amp;set);
+
+v18 = <span class="tok-fn">__libc_current_sigrtmin</span>();
+<span class="tok-fn">sigaddset</span>(&amp;set, v18);
+
+v19 = <span class="tok-fn">__libc_current_sigrtmin</span>();
+<span class="tok-fn">sigaddset</span>(&amp;set, v19 + <span class="tok-number">1</span>);
+
+v20 = <span class="tok-fn">__libc_current_sigrtmin</span>();
+<span class="tok-fn">sigaddset</span>(&amp;set, v20 + <span class="tok-number">2</span>);
+
+<span class="tok-fn">pthread_sigmask</span>(<span class="tok-number">0</span>, &amp;set, nullptr);</code></pre>
+<p>涉及 Linux 实时信号，注册三个信号。SIG_BLOCK 将这三个信号加入当前线程的屏蔽字。</p>
+<blockquote>
+<p>当某个信号被屏蔽时，线程暂时不处理这个信号。而是让信号处于 Pending（待处理）状态，等解除屏蔽后再处理。</p>
+</blockquote>
+<p>在这里，可能设计到一些同步问题</p>
+<p>接着创建进程</p>
+<pre><code class="language-c">v17 = &amp;unk_555555559200;
+v21 = <span class="tok-number">0</span>;
+
+<span class="tok-keyword">do</span>
+{
+    v22 = v17;
+
+    <span class="tok-keyword">for</span> (i = <span class="tok-number">6</span>; i != <span class="tok-number">0</span>; --i)
+        *v22++ = <span class="tok-number">0</span>;
+
+    *v17 = v21;
+
+    v24 = v17;
+    v25 = &amp;th + v21++;
+
+    v17 += <span class="tok-number">6</span>;
+
+    <span class="tok-fn">pthread_create</span>(v25, nullptr,
+                   start_routine, v24);
+
+} <span class="tok-keyword">while</span> (v21 != <span class="tok-number">3</span>);</code></pre>
+<p>每个线程的参数都不一样</p>
+<p>在此之后将会有 48 轮多线程状态机</p>
+<pre><code class="language-c">v33 = (v31
+     ^ <span class="tok-fn">rol32</span>(v31, <span class="tok-number">7</span>)
+     ^ byte_5140[(<span class="tok-number">3</span> * (_BYTE)v26 + <span class="tok-number">5</span>) &amp; <span class="tok-number">0xF</span>]) % <span class="tok-number">3</span>;
+     
+<span class="tok-comment">// v26 是轮数。</span>
+<span class="tok-comment">// v31 是动态状态。</span>
+<span class="tok-comment">// byte_5140[...] 是输入相关数据。</span></code></pre>
+<blockquote>
+<p> % 3 见后文 pthread_kill(threadid: *(&amp;th + v32), signo)，实际上决定向哪个线程发信号</p>
+</blockquote>
+<p>接下来</p>
+<pre><code class="language-c"><span class="tok-keyword">if</span> (v32 == v33)
+    v32 = (v32 + ((v31 &amp; <span class="tok-number">0x800</span>) != <span class="tok-number">0</span>) + <span class="tok-number">1</span>) % <span class="tok-number">3</span>;
+<span class="tok-keyword">else</span>
+    v32 = v33;</code></pre>
+<p>如果本轮选择的线程与上一轮相同，就根据 v31 的某一位强制切换线程。</p>
+<p>到后面</p>
+<pre><code class="language-c"><span class="tok-keyword">do</span>
+{
+  v39 = (v38 ^ ((<span class="tok-keyword">unsigned</span> __int8)v37[v34] &lt;&lt; (<span class="tok-number">8</span> * (v34 &amp; <span class="tok-number">3</span>)))) + v34 - <span class="tok-number">2048144789</span>;
+  ++v34;
+  v40 = <span class="tok-fn">__builtin_rotateleft32</span>(v39, <span class="tok-number">7</span>);
+  v38 = ((<span class="tok-number">0x846CA68B</span> * (((<span class="tok-number">0x7FEB352D</span> * (v40 ^ <span class="tok-fn">HIWORD</span>(v40))) &gt;&gt; <span class="tok-number">15</span>) ^ (<span class="tok-number">0x7FEB352D</span> * (v40 ^ <span class="tok-fn">HIWORD</span>(v40))))) &gt;&gt; <span class="tok-number">16</span>)
+      ^ (<span class="tok-number">0x846CA68B</span> * (((<span class="tok-number">0x7FEB352D</span> * (v40 ^ <span class="tok-fn">HIWORD</span>(v40))) &gt;&gt; <span class="tok-number">15</span>) ^ (<span class="tok-number">0x7FEB352D</span> * (v40 ^ <span class="tok-fn">HIWORD</span>(v40)))));
+}
+<span class="tok-keyword">while</span> ( v34 != <span class="tok-number">16</span> );</code></pre>
+<p>从算法的特征看应该是一个 TEA 加密</p>
+<pre><code class="language-c"><span class="tok-fn">pthread_mutex_lock</span>(&amp;mutex);
+
+<span class="tok-keyword">for</span> (j = dword_5555555590A8;
+     dword_50A8 == <span class="tok-number">0</span>;
+     j = dword_5555555590A8)
+{
+    <span class="tok-fn">pthread_cond_wait</span>(&amp;cond, &amp;mutex);
+}
+
+dword_5555555590A8 = j - <span class="tok-number">1</span>;
+
+<span class="tok-fn">pthread_mutex_unlock</span>(&amp;mutex);</code></pre>
+<p>这里开始等待线程执行完毕，dword_50A8 就是状态，dword_50A8 = 1 表示完成。</p>
+<p>等待完成后，主线程再次对线程数据进行 16 轮混合。</p>
+<pre><code class="language-c">v85 = *((_DWORD *)&amp;unk_555555559200 + <span class="tok-number">6</span> * v32 + <span class="tok-number">5</span>)
+      ^ v91
+      ^ v82;
+
+v91 += <span class="tok-number">73244475</span>;
+
+v86 = <span class="tok-number">2146121005</span> *
+      (((signo ^ (<span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span>)v85) &gt;&gt; <span class="tok-number">16</span>)
+      ^ signo ^ v85);
+
+v87 = ...;
+
+dword_5555555590C0[dword_5555555590B0 &amp; <span class="tok-number">0x1F</span>] ^= v87;
+
+dword_5555555590B0++;</code></pre>
+<p>每一轮会产生一个 32 位结果，然后写入 dword_5555555590C0[dword_5555555590B0]（Output[index]）</p>
+<p>然后更新其他参数</p>
+<p>每一轮的线程选择和计算结果都会影响下一轮。</p>
+<p>48 轮结束，向三个工作线程发送结束信号，等待三个线程退出。</p>
+<pre><code class="language-c"><span class="tok-fn">pthread_join</span>(th: th, thread_return: nullptr);
+<span class="tok-fn">pthread_join</span>(th: qword_5555555591E8, thread_return: nullptr);
+<span class="tok-fn">pthread_join</span>(th: qword_5555555591F0, thread_return: nullptr);
+<span class="tok-fn">sub_555555555E20</span>(a1: &amp;unk_555555559204, a2: <span class="tok-number">16</span>);
+<span class="tok-fn">sub_555555555E20</span>(a1: v45 + <span class="tok-number">24</span>, a2: <span class="tok-number">16</span>);
+<span class="tok-fn">sub_555555555E20</span>(a1: v46 + <span class="tok-number">24</span>, a2: <span class="tok-number">16</span>);
+v47 = <span class="tok-fn">sub_555555555E20</span>(a1: dword_5555555590C0, a2: <span class="tok-number">128</span>);</code></pre>
+<p>对线程数据以及 128 字节输出缓冲区进行进一步处理。</p>
+<p>随后，初始化多个状态变量。循环 32 次，最终生成 ptr 的 32 字节数据。</p>
+<p>最终生成的 ptr 经过变换生成四个 DWORD 密钥（v93[4]）</p>
+<p>后面又来了一个自定义 TEX 特征的解密，密钥以四个 DWORD 为一个循环密钥表。</p>
+<p>解密完成后，经过一系列变换算哈希特征值。</p>
+<h4 id="How-To-Solve">How To Solve
+</h4>
+<p>上文提到，这些处理都是每字节校验，如果字节正确才会往下走，不妨先把这 16 字节爆破出来，然后让程序乖乖出后续内容</p>
+<pre><code class="language-python"><span class="tok-keyword">import</span> struct
+<span class="tok-keyword">import</span> sys
+<span class="tok-keyword">from</span> pathlib <span class="tok-keyword">import</span> Path
+<span class="tok-keyword">from</span> elftools.elf.elffile <span class="tok-keyword">import</span> ELFFile
+
+M = <span class="tok-number">0xFF</span>
+
+BINARY = <span class="tok-fn">Path</span>(sys.argv[<span class="tok-number">1</span>] <span class="tok-keyword">if</span> <span class="tok-fn">len</span>(sys.argv) &gt; <span class="tok-number">1</span> <span class="tok-keyword">else</span> <span class="tok-string">&quot;main&quot;</span>)
+SEAL_FILE = <span class="tok-fn">Path</span>(<span class="tok-string">&quot;rose_seal.bin&quot;</span>)
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">rol8</span>(x, n):
+    n %= <span class="tok-number">8</span>
+    x &amp;= <span class="tok-number">0xFF</span>
+
+    <span class="tok-keyword">if</span> n == <span class="tok-number">0</span>:
+        <span class="tok-keyword">return</span> x
+
+    <span class="tok-keyword">return</span> ((x &lt;&lt; n) | (x &gt;&gt; (<span class="tok-number">8</span> - n))) &amp; <span class="tok-number">0xFF</span>
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">ror8</span>(x, n):
+    <span class="tok-keyword">return</span> <span class="tok-fn">rol8</span>(x, -n)
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">get_elf_data</span>(binary, va, size):
+    data = binary.<span class="tok-fn">read_bytes</span>()
+
+    <span class="tok-keyword">with</span> <span class="tok-fn">open</span>(binary, <span class="tok-string">&quot;rb&quot;</span>) <span class="tok-keyword">as</span> f:
+        elf = <span class="tok-fn">ELFFile</span>(f)
+
+        <span class="tok-keyword">for</span> segment <span class="tok-keyword">in</span> elf.<span class="tok-fn">iter_segments</span>():
+            <span class="tok-keyword">if</span> segment[<span class="tok-string">&quot;p_type&quot;</span>] != <span class="tok-string">&quot;PT_LOAD&quot;</span>:
+                <span class="tok-keyword">continue</span>
+
+            start = segment[<span class="tok-string">&quot;p_vaddr&quot;</span>]
+            end = start + segment[<span class="tok-string">&quot;p_filesz&quot;</span>]
+
+            <span class="tok-keyword">if</span> start &lt;= va <span class="tok-keyword">and</span> va + size &lt;= end:
+                offset = segment[<span class="tok-string">&quot;p_offset&quot;</span>] + va - start
+                <span class="tok-keyword">return</span> data[offset:offset + size]
+
+    <span class="tok-keyword">raise</span> <span class="tok-fn">ValueError</span>(f<span class="tok-string">&quot;Cannot read VA {va:#x}&quot;</span>)
+
+
+<span class="tok-comment"># --------------------------------------------------</span>
+<span class="tok-comment"># Forward transformation</span>
+<span class="tok-comment"># --------------------------------------------------</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">forward</span>(ritual, perm):
+    <span class="tok-keyword">assert</span> <span class="tok-fn">len</span>(ritual) == <span class="tok-number">16</span>
+
+    seal = <span class="tok-fn">bytearray</span>(<span class="tok-number">16</span>)
+
+    <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">16</span>):
+        x = (ritual[perm[i]] + <span class="tok-number">57</span> + <span class="tok-number">29</span> * i) &amp; M
+
+        x = <span class="tok-fn">rol8</span>(x, <span class="tok-number">1</span> + <span class="tok-number">3</span> * i)
+
+        seal[i] = x ^ ((<span class="tok-number">0xA7</span> + <span class="tok-number">41</span> * i) &amp; M)
+
+    <span class="tok-keyword">return</span> <span class="tok-type">bytes</span>(seal)
+
+
+<span class="tok-comment"># --------------------------------------------------</span>
+<span class="tok-comment"># Inverse transformation</span>
+<span class="tok-comment"># --------------------------------------------------</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">recover</span>(seal, perm):
+    <span class="tok-keyword">assert</span> <span class="tok-fn">len</span>(seal) == <span class="tok-number">16</span>
+
+    ritual = <span class="tok-fn">bytearray</span>(<span class="tok-number">16</span>)
+
+    <span class="tok-keyword">for</span> i, c <span class="tok-keyword">in</span> <span class="tok-fn">enumerate</span>(seal):
+
+        x = c ^ ((<span class="tok-number">0xA7</span> + <span class="tok-number">41</span> * i) &amp; M)
+
+        x = <span class="tok-fn">rol8</span>(x, -(<span class="tok-number">1</span> + <span class="tok-number">3</span> * i))
+
+        x = (x - <span class="tok-number">57</span> - <span class="tok-number">29</span> * i) &amp; M
+
+        ritual[perm[i]] = x
+
+    <span class="tok-keyword">return</span> <span class="tok-type">bytes</span>(ritual)
+
+
+<span class="tok-comment"># --------------------------------------------------</span>
+<span class="tok-comment"># Main</span>
+<span class="tok-comment"># --------------------------------------------------</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">main</span>():
+
+    <span class="tok-keyword">if</span> <span class="tok-keyword">not</span> BINARY.<span class="tok-fn">exists</span>():
+        <span class="tok-keyword">raise</span> <span class="tok-fn">FileNotFoundError</span>(BINARY)
+
+    <span class="tok-keyword">if</span> <span class="tok-keyword">not</span> SEAL_FILE.<span class="tok-fn">exists</span>():
+        <span class="tok-keyword">raise</span> <span class="tok-fn">FileNotFoundError</span>(SEAL_FILE)
+
+    perm = <span class="tok-fn">get_elf_data</span>(BINARY, <span class="tok-number">0x30A0</span>, <span class="tok-number">16</span>)
+
+    seal = SEAL_FILE.<span class="tok-fn">read_bytes</span>()
+
+    <span class="tok-keyword">assert</span> <span class="tok-fn">len</span>(perm) == <span class="tok-number">16</span>, <span class="tok-string">&quot;Invalid permutation size&quot;</span>
+    <span class="tok-keyword">assert</span> <span class="tok-fn">len</span>(seal) == <span class="tok-number">16</span>, <span class="tok-string">&quot;Invalid seal size&quot;</span>
+
+    <span class="tok-keyword">assert</span> <span class="tok-fn">sorted</span>(perm) == <span class="tok-type">list</span>(<span class="tok-fn">range</span>(<span class="tok-number">16</span>)), \
+        <span class="tok-string">&quot;Permutation table is invalid&quot;</span>
+
+    ritual = <span class="tok-fn">recover</span>(seal, perm)
+
+    <span class="tok-comment"># Forward verification</span>
+    check = <span class="tok-fn">forward</span>(ritual, perm)
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;=&quot;</span> * <span class="tok-number">55</span>)
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] Permutation :&quot;</span>, perm.<span class="tok-fn">hex</span>())
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] Seal        :&quot;</span>, seal.<span class="tok-fn">hex</span>())
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] Ritual bytes:&quot;</span>, ritual.<span class="tok-fn">hex</span>())
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] Input       :&quot;</span>, ritual.<span class="tok-fn">hex</span>())
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] Verification:&quot;</span>, check.<span class="tok-fn">hex</span>())
+
+    <span class="tok-keyword">if</span> check != seal:
+        <span class="tok-keyword">raise</span> <span class="tok-fn">RuntimeError</span>(<span class="tok-string">&quot;Verification failed!&quot;</span>)
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] SUCCESS: ritual recovered and verified&quot;</span>)
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;=&quot;</span> * <span class="tok-number">55</span>)
+
+
+<span class="tok-keyword">if</span> __name__ == <span class="tok-string">&quot;__main__&quot;</span>:
+    <span class="tok-fn">main</span>()</code></pre>
+<p>爆破成功</p>
+<pre><code class="language-text">[+] Ritual bytes: dcb6f7e8e86e95c9436597294b52f384</code></pre>
+<p>输入 ritual：<code>dcb6f7e8e86e95c9436597294b52f384</code>。如果不是在调试状态下输入，那么就会显示 <code>access granted</code>，如果是调试，那么就会失败，由此得出有反调试，说实话很隐蔽，或者说可能是IDA的bug</p>
+<p>如果调试器截获了 SIGRTMIN、SIGRTMIN+1、SIGRTMIN+2，却没有正确传递给目标程序，就可能导致 Worker 无法正常执行。</p>
+<p>直接在 Linux 里运行以下脚本获取 key</p>
+<h5 id="GDB-动态提取-Key">GDB 动态提取 Key
+</h5>
+<p>dump.c</p>
+<blockquote>
+<p>为什么不用 gdb？ 测试了很久，使用 gdb dump 出的 key 是在调试环境下产生的，根本不是我们想要的 key，为了绕过调试环境的检测，我们必须使用 LD_PRELOAD 拦截程序最终的 puts(&quot;access granted&quot;)。不启动 GDB。只有程序最终校验成功，才会输出数据。所以在派生时不会触发检测。关键是利用我们已经确定的 main 栈布局。</p>
+</blockquote>
+<pre><code class="language-c"><span class="tok-comment">#define _GNU_SOURCE</span>
+
+<span class="tok-comment">#include &lt;stdint.h&gt;</span>
+<span class="tok-comment">#include &lt;stdio.h&gt;</span>
+<span class="tok-comment">#include &lt;string.h&gt;</span>
+<span class="tok-comment">#include &lt;unistd.h&gt;</span>
+<span class="tok-comment">#include &lt;fcntl.h&gt;</span>
+
+<span class="tok-keyword">static</span> <span class="tok-keyword">void</span> <span class="tok-fn">save</span>(
+    <span class="tok-keyword">const</span> <span class="tok-keyword">char</span> *name,
+    <span class="tok-keyword">const</span> <span class="tok-keyword">void</span> *data,
+    <span class="tok-type">size_t</span> size
+) {
+    <span class="tok-keyword">int</span> fd = <span class="tok-fn">open</span>(
+        name,
+        O_WRONLY | O_CREAT | O_TRUNC,
+        <span class="tok-number">0600</span>
+    );
+
+    <span class="tok-keyword">if</span> (fd &gt;= <span class="tok-number">0</span>) {
+        <span class="tok-fn">write</span>(fd, data, size);
+        <span class="tok-fn">close</span>(fd);
+    }
+}
+
+<span class="tok-keyword">int</span> <span class="tok-fn">puts</span>(<span class="tok-keyword">const</span> <span class="tok-keyword">char</span> *s)
+{
+    <span class="tok-keyword">if</span> (s &amp;&amp; <span class="tok-fn">strcmp</span>(s, <span class="tok-string">&quot;access granted&quot;</span>) == <span class="tok-number">0</span>)
+    {
+        uintptr_t rbp;
+
+        __asm__ <span class="tok-keyword">volatile</span>(
+            <span class="tok-string">&quot;mov %%rbp, %0&quot;</span>
+            : <span class="tok-string">&quot;=r&quot;</span>(rbp)
+        );
+
+        <span class="tok-comment">// puts 的调用者 main 的 RSP</span>
+        uintptr_t main_rsp = rbp + <span class="tok-number">16</span>;
+
+        <span class="tok-comment">// 32-byte ptr</span>
+        <span class="tok-keyword">void</span> *ptr = *(<span class="tok-keyword">void</span> **)(main_rsp);
+
+        <span class="tok-comment">// 40-byte plaintext</span>
+        <span class="tok-keyword">void</span> *plaintext =
+            *(<span class="tok-keyword">void</span> **)(main_rsp + <span class="tok-number">0x18</span>);
+
+        <span class="tok-comment">// 16-byte round keys</span>
+        <span class="tok-keyword">void</span> *roundkeys =
+            (<span class="tok-keyword">void</span> *)(main_rsp + <span class="tok-number">0x30</span>);
+
+        <span class="tok-fn">save</span>(
+            <span class="tok-string">&quot;rose_key32.bin&quot;</span>,
+            ptr,
+            <span class="tok-number">32</span>
+        );
+
+        <span class="tok-fn">save</span>(
+            <span class="tok-string">&quot;rose_roundkey16.bin&quot;</span>,
+            roundkeys,
+            <span class="tok-number">16</span>
+        );
+
+        <span class="tok-fn">save</span>(
+            <span class="tok-string">&quot;rose_plaintext40.bin&quot;</span>,
+            plaintext,
+            <span class="tok-number">40</span>
+        );
+
+        <span class="tok-fn">write</span>(
+            <span class="tok-number">1</span>,
+            <span class="tok-string">&quot;[+] Runtime data dumped!\n&quot;</span>,
+            <span class="tok-number">26</span>
+        );
+    }
+
+    <span class="tok-keyword">if</span> (!s)
+        <span class="tok-keyword">return</span> EOF;
+
+    <span class="tok-type">size_t</span> len = <span class="tok-fn">strlen</span>(s);
+
+    <span class="tok-fn">write</span>(<span class="tok-number">1</span>, s, len);
+    <span class="tok-fn">write</span>(<span class="tok-number">1</span>, <span class="tok-string">&quot;\n&quot;</span>, <span class="tok-number">1</span>);
+
+    <span class="tok-keyword">return</span> (<span class="tok-keyword">int</span>)len + <span class="tok-number">1</span>;
+}</code></pre>
+<pre><code class="language-text">gcc -shared -fPIC -O0 \
+    -fno-omit-frame-pointer \
+    -fno-builtin-puts \
+    dump.c -o dump.so
+    
+printf &#39;dcb6f7e8e86e95c9436597294b52f384\n&#39; \
+    | env LD_PRELOAD=&quot;$PWD/dump.so&quot; ./main</code></pre>
+<p>运行，输入之前恢复的 Ritual</p>
+<pre><code class="language-text">dcb6f7e8e86e95c9436597294b52f384</code></pre>
+<p>成功后会生成：</p>
+<pre><code class="language-text">rose_key32.bin
+rose_roundkey16.bin</code></pre>
+<p>其中：</p>
+<ul>
+<li>rose_key32.bin：32 字节中间数据。</li>
+<li>rose_roundkey16.bin：四个 DWORD 轮密钥。</li>
+</ul>
+<h5 id="静态提取-40-字节密文">静态提取 40 字节密文</h5>
+<div class="blog-table-wrap"><table>
+<thead>
+<tr>
+<th>地址</th>
+<th>长度</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0x30B0</td>
+<td>16</td>
+<td>XMMWORD 0</td>
+</tr>
+<tr>
+<td>0x30C0</td>
+<td>16</td>
+<td>XMMWORD 1</td>
+</tr>
+<tr>
+<td>0x30D0</td>
+<td>8</td>
+<td>QWORD</td>
+</tr>
+</tbody></table>
+</div><pre><code class="language-python">
+<span class="tok-keyword">import</span> sys
+<span class="tok-keyword">import</span> struct
+<span class="tok-keyword">from</span> pathlib <span class="tok-keyword">import</span> Path
+<span class="tok-keyword">from</span> elftools.elf.elffile <span class="tok-keyword">import</span> ELFFile
+
+BINARY = <span class="tok-fn">Path</span>(sys.argv[<span class="tok-number">1</span>] <span class="tok-keyword">if</span> <span class="tok-fn">len</span>(sys.argv) &gt; <span class="tok-number">1</span> <span class="tok-keyword">else</span> <span class="tok-string">&quot;main&quot;</span>)
+
+VA = <span class="tok-number">0x30B0</span>
+SIZE = <span class="tok-number">40</span>
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">read_va</span>(binary, va, size):
+
+    data = binary.<span class="tok-fn">read_bytes</span>()
+
+    <span class="tok-keyword">with</span> <span class="tok-fn">open</span>(binary, <span class="tok-string">&quot;rb&quot;</span>) <span class="tok-keyword">as</span> f:
+        elf = <span class="tok-fn">ELFFile</span>(f)
+
+        <span class="tok-keyword">for</span> seg <span class="tok-keyword">in</span> elf.<span class="tok-fn">iter_segments</span>():
+
+            <span class="tok-keyword">if</span> seg[<span class="tok-string">&quot;p_type&quot;</span>] != <span class="tok-string">&quot;PT_LOAD&quot;</span>:
+                <span class="tok-keyword">continue</span>
+
+            start = seg[<span class="tok-string">&quot;p_vaddr&quot;</span>]
+            end = start + seg[<span class="tok-string">&quot;p_filesz&quot;</span>]
+
+            <span class="tok-keyword">if</span> start &lt;= va <span class="tok-keyword">and</span> va + size &lt;= end:
+
+                offset = seg[<span class="tok-string">&quot;p_offset&quot;</span>] + va - start
+
+                <span class="tok-keyword">return</span> data[offset:offset + size]
+
+    <span class="tok-keyword">raise</span> <span class="tok-fn">ValueError</span>(f<span class="tok-string">&quot;Cannot read VA {va:#x}&quot;</span>)
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">main</span>():
+
+    ciphertext = <span class="tok-fn">read_va</span>(BINARY, VA, SIZE)
+
+    <span class="tok-keyword">assert</span> <span class="tok-fn">len</span>(ciphertext) == <span class="tok-number">40</span>
+
+    words = struct.<span class="tok-fn">unpack</span>(<span class="tok-string">&quot;&lt;10I&quot;</span>, ciphertext)
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] Ciphertext HEX:&quot;</span>)
+    <span class="tok-fn">print</span>(ciphertext.<span class="tok-fn">hex</span>())
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;\n[+] Ciphertext Bytes:&quot;</span>)
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;, &quot;</span>.<span class="tok-fn">join</span>(f<span class="tok-string">&quot;0x{x:02X}&quot;</span> <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> ciphertext))
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;\n[+] Ciphertext DWORDs:&quot;</span>)
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot; &quot;</span>.<span class="tok-fn">join</span>(f<span class="tok-string">&quot;{x:08X}&quot;</span> <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> words))
+
+    <span class="tok-fn">Path</span>(<span class="tok-string">&quot;ciphertext.bin&quot;</span>).<span class="tok-fn">write_bytes</span>(ciphertext)
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;\n[+] Saved ciphertext.bin&quot;</span>)
+
+
+<span class="tok-keyword">if</span> __name__ == <span class="tok-string">&quot;__main__&quot;</span>:
+    <span class="tok-fn">main</span>()</code></pre>
+<p>运行：</p>
+<pre><code class="language-text">8CD65234 87F993F8 22CB8C67 A920F025
+1CF48898 5BAE0A9B 7AFAB8D9 1F420630
+49B75316 DF128B65</code></pre>
+<h5 id="解密脚本">解密脚本
+</h5>
+<p>注意：v70 和 v72 是跨越每轮迭代持续更新的状态，不是在每轮重新初始化</p>
+<pre><code class="language-python">
+<span class="tok-keyword">import</span> struct
+<span class="tok-keyword">from</span> pathlib <span class="tok-keyword">import</span> Path
+
+MASK = <span class="tok-number">0xFFFFFFFF</span>
+
+<span class="tok-comment"># --------------------------------------------------</span>
+<span class="tok-comment"># Files</span>
+<span class="tok-comment"># --------------------------------------------------</span>
+
+KEY32_FILE = <span class="tok-fn">Path</span>(<span class="tok-string">&quot;rose_key32.bin&quot;</span>)
+ROUNDKEY_FILE = <span class="tok-fn">Path</span>(<span class="tok-string">&quot;rose_roundkey16.bin&quot;</span>)
+CIPHER_FILE = <span class="tok-fn">Path</span>(<span class="tok-string">&quot;ciphertext.bin&quot;</span>)
+
+
+<span class="tok-comment"># --------------------------------------------------</span>
+<span class="tok-comment"># Hash function: sub_555555555E20</span>
+<span class="tok-comment"># --------------------------------------------------</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">rol32</span>(x, n):
+
+    x &amp;= MASK
+
+    <span class="tok-keyword">return</span> (
+        (x &lt;&lt; n) |
+        (x &gt;&gt; (<span class="tok-number">32</span> - n))
+    ) &amp; MASK
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">hash_rose</span>(data: <span class="tok-type">bytes</span>) -&gt; <span class="tok-type">int</span>:
+
+    h = <span class="tok-number">0x9E3779B9</span>
+
+    <span class="tok-keyword">for</span> i, b <span class="tok-keyword">in</span> <span class="tok-fn">enumerate</span>(data):
+
+        x = h ^ (b &lt;&lt; (<span class="tok-number">8</span> * (i &amp; <span class="tok-number">3</span>)))
+
+        x = (x + i - <span class="tok-number">2048144789</span>) &amp; MASK
+
+        x = <span class="tok-fn">rol32</span>(x, <span class="tok-number">7</span>)
+
+        x = (
+            <span class="tok-number">0x7FEB352D</span> *
+            (x ^ (x &gt;&gt; <span class="tok-number">16</span>))
+        ) &amp; MASK
+
+        x = (
+            <span class="tok-number">0x846CA68B</span> *
+            (x ^ (x &gt;&gt; <span class="tok-number">15</span>))
+        ) &amp; MASK
+
+        h = x ^ (x &gt;&gt; <span class="tok-number">16</span>)
+
+    <span class="tok-keyword">return</span> h &amp; MASK
+
+
+<span class="tok-comment"># --------------------------------------------------</span>
+<span class="tok-comment"># Custom XXTEA-like mixing function</span>
+<span class="tok-comment"># --------------------------------------------------</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">mx</span>(y, e, total, key):
+
+    a = (
+        (e ^ total) +
+        (key ^ y)
+    ) &amp; MASK
+
+    b = (
+        ((<span class="tok-number">4</span> * e) ^ (y &gt;&gt; <span class="tok-number">5</span>)) +
+        ((<span class="tok-number">16</span> * y) ^ (e &gt;&gt; <span class="tok-number">3</span>))
+    ) &amp; MASK
+
+    <span class="tok-keyword">return</span> (a ^ b) &amp; MASK
+
+
+<span class="tok-comment"># --------------------------------------------------</span>
+<span class="tok-comment"># Decrypt 40-byte ciphertext</span>
+<span class="tok-comment"># --------------------------------------------------</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">decrypt</span>(ciphertext, roundkey):
+
+    <span class="tok-keyword">assert</span> <span class="tok-fn">len</span>(ciphertext) == <span class="tok-number">40</span>
+    <span class="tok-keyword">assert</span> <span class="tok-fn">len</span>(roundkey) == <span class="tok-number">16</span>
+
+    v = <span class="tok-type">list</span>(struct.<span class="tok-fn">unpack</span>(<span class="tok-string">&quot;&lt;10I&quot;</span>, ciphertext))
+
+    rk = <span class="tok-type">list</span>(struct.<span class="tok-fn">unpack</span>(<span class="tok-string">&quot;&lt;4I&quot;</span>, roundkey))
+
+    <span class="tok-comment"># Initial states</span>
+    z = <span class="tok-number">0xDF128B65</span>
+    e = <span class="tok-number">0x8CD65234</span>
+
+    <span class="tok-comment"># Initial sum</span>
+    total = <span class="tok-number">0x446A1600</span>
+
+    DELTA = <span class="tok-number">0x0F462900</span>
+
+    <span class="tok-comment"># 7 outer rounds</span>
+    <span class="tok-keyword">for</span> outer <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">7</span>):
+
+        <span class="tok-comment"># 32 inner rounds</span>
+        <span class="tok-keyword">for</span> rnd <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">32</span>):
+
+            <span class="tok-comment"># Update v[9] ... v[1]</span>
+            <span class="tok-keyword">for</span> n <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">9</span>, <span class="tok-number">0</span>, -<span class="tok-number">1</span>):
+
+                y = v[n - <span class="tok-number">1</span>]
+
+                new_value = (
+                    z - <span class="tok-fn">mx</span>(
+                        y,
+                        e,
+                        total,
+                        rk[n &amp; <span class="tok-number">3</span>]
+                    )
+                ) &amp; MASK
+
+                v[n] = new_value
+
+                <span class="tok-comment"># Carry state</span>
+                z = y
+                e = new_value
+
+            <span class="tok-comment"># Update v[0]</span>
+            y = v[<span class="tok-number">9</span>]
+
+            new_value = (
+                v[<span class="tok-number">0</span>] - <span class="tok-fn">mx</span>(
+                    y,
+                    e,
+                    total,
+                    rk[<span class="tok-number">0</span>]
+                )
+            ) &amp; MASK
+
+            v[<span class="tok-number">0</span>] = new_value
+
+            <span class="tok-comment"># State carried into next inner round</span>
+            z = y
+            e = new_value
+
+        total = (total - DELTA) &amp; MASK
+
+    <span class="tok-comment"># --------------------------------------------------</span>
+    <span class="tok-comment"># BSWAP32 each DWORD</span>
+    <span class="tok-comment"># --------------------------------------------------</span>
+
+    plaintext = b<span class="tok-string">&quot;&quot;</span>.<span class="tok-fn">join</span>(
+        struct.<span class="tok-fn">pack</span>(<span class="tok-string">&quot;&gt;I&quot;</span>, x)
+        <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> v
+    )
+
+    <span class="tok-keyword">return</span> plaintext, v
+
+
+<span class="tok-comment"># --------------------------------------------------</span>
+<span class="tok-comment"># Final verification</span>
+<span class="tok-comment"># --------------------------------------------------</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">final_mix</span>(h1, h2):
+
+    x = (h1 ^ h2 ^ <span class="tok-number">0xC7A4E9F1</span>) &amp; MASK
+
+    x ^= x &gt;&gt; <span class="tok-number">16</span>
+    x = (x * <span class="tok-number">0x7FEB352D</span>) &amp; MASK
+
+    x ^= x &gt;&gt; <span class="tok-number">15</span>
+    x = (x * <span class="tok-number">0x846CA68B</span>) &amp; MASK
+
+    x ^= x &gt;&gt; <span class="tok-number">16</span>
+
+    <span class="tok-keyword">return</span> x &amp; MASK
+
+
+<span class="tok-comment"># --------------------------------------------------</span>
+<span class="tok-comment"># Main</span>
+<span class="tok-comment"># --------------------------------------------------</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">main</span>():
+
+    <span class="tok-keyword">for</span> p <span class="tok-keyword">in</span> (KEY32_FILE, ROUNDKEY_FILE, CIPHER_FILE):
+
+        <span class="tok-keyword">if</span> <span class="tok-keyword">not</span> p.<span class="tok-fn">exists</span>():
+            <span class="tok-keyword">raise</span> <span class="tok-fn">FileNotFoundError</span>(p)
+
+    key32 = KEY32_FILE.<span class="tok-fn">read_bytes</span>()
+    roundkey = ROUNDKEY_FILE.<span class="tok-fn">read_bytes</span>()
+    ciphertext = CIPHER_FILE.<span class="tok-fn">read_bytes</span>()
+
+    <span class="tok-keyword">assert</span> <span class="tok-fn">len</span>(key32) == <span class="tok-number">32</span>
+    <span class="tok-keyword">assert</span> <span class="tok-fn">len</span>(roundkey) == <span class="tok-number">16</span>
+    <span class="tok-keyword">assert</span> <span class="tok-fn">len</span>(ciphertext) == <span class="tok-number">40</span>
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] Key32:&quot;</span>)
+    <span class="tok-fn">print</span>(key32.<span class="tok-fn">hex</span>())
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;\n[+] Round keys:&quot;</span>)
+
+    rk = struct.<span class="tok-fn">unpack</span>(<span class="tok-string">&quot;&lt;4I&quot;</span>, roundkey)
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot; &quot;</span>.<span class="tok-fn">join</span>(f<span class="tok-string">&quot;{x:08X}&quot;</span> <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> rk))
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;\n[+] Ciphertext DWORDs:&quot;</span>)
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot; &quot;</span>.<span class="tok-fn">join</span>(
+        f<span class="tok-string">&quot;{x:08X}&quot;</span>
+        <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> struct.<span class="tok-fn">unpack</span>(<span class="tok-string">&quot;&lt;10I&quot;</span>, ciphertext)
+    ))
+
+    <span class="tok-comment"># Decrypt</span>
+    plaintext, words = <span class="tok-fn">decrypt</span>(ciphertext, roundkey)
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;\n[+] Decrypted DWORDs:&quot;</span>)
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot; &quot;</span>.<span class="tok-fn">join</span>(f<span class="tok-string">&quot;{x:08X}&quot;</span> <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> words))
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;\n[+] Plaintext HEX:&quot;</span>)
+    <span class="tok-fn">print</span>(plaintext.<span class="tok-fn">hex</span>())
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;\n[+] Plaintext ASCII:&quot;</span>)
+    <span class="tok-fn">print</span>(
+        <span class="tok-string">&quot;&quot;</span>.<span class="tok-fn">join</span>(
+            <span class="tok-fn">chr</span>(c) <span class="tok-keyword">if</span> <span class="tok-number">32</span> &lt;= c &lt; <span class="tok-number">127</span> <span class="tok-keyword">else</span> <span class="tok-string">&quot;.&quot;</span>
+            <span class="tok-keyword">for</span> c <span class="tok-keyword">in</span> plaintext
+        )
+    )
+
+    <span class="tok-fn">Path</span>(<span class="tok-string">&quot;plaintext.bin&quot;</span>).<span class="tok-fn">write_bytes</span>(plaintext)
+
+    <span class="tok-comment"># Final hash</span>
+    h1 = <span class="tok-fn">hash_rose</span>(plaintext)
+    h2 = <span class="tok-fn">hash_rose</span>(key32)
+
+    result = <span class="tok-fn">final_mix</span>(h1, h2)
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;\n[+] Final Verification:&quot;</span>)
+
+    <span class="tok-fn">print</span>(f<span class="tok-string">&quot;H(plaintext) = {h1:08X}&quot;</span>)
+    <span class="tok-fn">print</span>(f<span class="tok-string">&quot;H(key32)     = {h2:08X}&quot;</span>)
+    <span class="tok-fn">print</span>(f<span class="tok-string">&quot;Final        = {result:08X}&quot;</span>)
+
+    <span class="tok-keyword">if</span> result == <span class="tok-number">0x5C8DA79C</span>:
+
+        <span class="tok-fn">print</span>(<span class="tok-string">&quot;\n[+] SUCCESS: Hash verification passed!&quot;</span>)
+
+    <span class="tok-keyword">else</span>:
+
+        <span class="tok-fn">print</span>(<span class="tok-string">&quot;\n[-] FAILED: Hash mismatch!&quot;</span>)
+
+        <span class="tok-keyword">raise</span> <span class="tok-fn">SystemExit</span>(<span class="tok-number">1</span>)
+
+
+<span class="tok-keyword">if</span> __name__ == <span class="tok-string">&quot;__main__&quot;</span>:
+    <span class="tok-fn">main</span>()</code></pre>
+<p>依此执行得到</p>
+<pre><code class="language-text">[+] Key32:
+d359bf561ee81d6dc0459112841b224267fb2b0b25b54cf1fa7964b16b0c84fd
+
+[+] Round keys:
+5249EB26 0550747C 43252C34 75585F98
+
+[+] Ciphertext DWORDs:
+8CD65234 87F993F8 22CB8C67 A920F025 1CF48898 5BAE0A9B 7AFAB8D9 1F420630 49B75316 DF128B65
+
+[+] Decrypted DWORDs:
+7379637B 63376E5F 74346579 5F663165 655F7436 655F6734 65727465 6E615F67 326C3165 72793F7D
+
+[+] Plaintext HEX:
+7379637b63376e5f743465795f663165655f7436655f6734657274656e615f67326c316572793f7d
+
+[+] Plaintext ASCII:
+syc{c7n_t4ey_f1ee_t6e_g4ertena_g2l1ery?}
+
+[+] Final Verification:
+H(plaintext) = 8E103999
+H(key32)     = 451F1A6F
+Final        = 5C8DA79C
+
+[+] SUCCESS: Hash verification passed!</code></pre>
+
+            </div>
+        </article>
+
+        <div class="blog-foot-actions">
+            <a class="HaloButton primary" href="./index.html">返回博客列表</a>
+            <a class="HaloButton" href="https://github.com/MoHanFox/MoHanFox.github.io/issues/68" target="_blank" rel="noopener">在 GitHub 查看原文</a>
+        </div>
+
+                <section class="blog-comments">
+            <h2 class="blog-comments-title">评论</h2>
+            <!-- giscus 会把评论 iframe 放进这个容器 -->
+            <div class="giscus"></div>
+        <script src="https://giscus.app/client.js"
+        data-repo="MoHanFox/MoHanFox.github.io"
+        data-repo-id="R_kgDOUaoChQ"
+        data-category="Blog Chat"
+        data-category-id="DIC_kwDOUaoChc4DGpxu"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light"
+        data-lang="zh-CN"
+        loading="lazy"
+        crossorigin="anonymous"
+        async>
+        </script>
+        </section>
+    </main>
+
+    <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
+    <script src="../../assets/js/mermaid.js" defer></script>
+    <!-- 章节导航：滚动高亮 -->
+    <script src="../../assets/js/toc.js"></script>
+    <dialog class="image-preview" aria-label="图片预览">
+        <div class="image-preview-view"><img alt=""></div>
+        <div class="image-preview-tools">
+            <button type="button" data-size>原始尺寸</button>
+            <button type="button" data-close>关闭 ×</button>
+        </div>
+    </dialog>
+    <script src="../../assets/js/image-preview.js"></script>
+    <script src="../../assets/js/code-tools.js"></script>
+    <script src="../../assets/js/reading-progress.js"></script>
+</body>
+</html>
