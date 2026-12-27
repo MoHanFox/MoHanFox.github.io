@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breaking Back · 漠寒 MOHAN</title>
+    <meta name="description" content="Breaking Back 用 JADX 打开，发现内涵 x86 以及 arm 架构的原生库和 Verifier的 java 文件 &lt;img width=&quot;670&quot; height=&quot;281&quot; alt=&quot;img17&quot; src=&quot;https://github.com/user-attachments/assets/ec8…">
+
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <!-- 与列表页共用同一份博客样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
+    <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/mermaid.css">
+
+    <!-- 评论区样式（与博客样式分开，未启用评论时不加载） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/giscus.css">
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
+</head>
+<body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">post-66.md</span>
+    </div>
+
+    
+
+    <main class="blog-wrap">
+        <article>
+            <header class="blog-article-head">
+                <span class="blog-badge">GitHub Issue #66</span>
+                <h1 class="blog-article-title">Breaking Back</h1>
+                <p class="blog-article-meta">
+                    <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-27">2026-12-27</time></span>
+                    
+                </p>
+                                <div class="blog-tags"><span class="blog-tag">二进制/CTF/极客大挑战2026-Reverse/Week4</span></div>
+            </header>
+
+            <!-- 正文由 Markdown 在构建时渲染为 HTML -->
+            <div class="blog-article">
+<h3 id="Breaking-Back">Breaking Back
+</h3>
+<p>用 JADX 打开，发现内涵 x86 以及 arm 架构的原生库和 Verifier的 java 文件</p>
+<img src="https://github.com/user-attachments/assets/ec86da64-56b2-4f07-a2aa-74904713d30d" alt="img_17" width="670" height="281" loading="lazy">
+<p>追踪 Verifier 发现 InputP...有个函数 自动把输入包裹 <code>SYC{}</code>，送入一个 Session。</p>
+<p>Reducer 字面意思是「归约器」，但在软件开发中，它通常指一种根据当前状态和输入事件，计算并产生新状态的组件。</p>
+<p>而且从 Reducer 的命名来看，这里必须是纯函数。所以 run 后必然会把包裹的 SYC{} 的 flag 完整传入真正的验证结构，再返回是否成功失败。</p>
+<p>从 NativeBridge 看，最后会调用 libbreakingback.so</p>
+<pre><code class="language-java">    @Override <span class="tok-comment">// cn.syc.breakingback.NativePort</span>
+    <span class="tok-keyword">public</span> <span class="tok-type">boolean</span> <span class="tok-fn">submit</span>(<span class="tok-type">long</span> sessionId, <span class="tok-type">int</span> epoch, <span class="tok-type">int</span> taskId, <span class="tok-type">byte</span>[] payload, NativeEventInbox inbox) {
+        Intrinsics.<span class="tok-fn">checkNotNullParameter</span>(payload, <span class="tok-string">&quot;payload&quot;</span>);
+        Intrinsics.<span class="tok-fn">checkNotNullParameter</span>(inbox, <span class="tok-string">&quot;inbox&quot;</span>);
+        <span class="tok-keyword">return</span> <span class="tok-fn">nativeSubmit</span>(sessionId, epoch, taskId, payload, inbox);
+    }
+</code></pre>
+<p>其中的 <code>epoch</code> 和 <code>payload</code> 一个就很关键了，看看这两个是怎么产生的。</p>
+<p>epoch 本质上是当前验证轮次的计数器，随着阶段改变， payload 是通过 state epoch taskID 计算而来，具有确定性。</p>
+<p>重新看 run()。</p>
+<p>翻译一下run的等效代码</p>
+<pre><code class="language-kotlin">suspend fun run(): Boolean {
+    var opened = false
+
+    try {
+        // 1. 创建 Native Session
+        opened = port.openSession(
+            sessionId,
+            accumulator.copyOf()
+        )
+
+        if (!opened) {
+            throw IllegalStateException(&quot;session rejected&quot;)
+        }
+
+        // 2. 提交第一个阶段的任务
+        submitPhase()
+
+        // 3. 等待 Native 异步事件，直到验证流程结束
+        while (!terminal) {
+            val event = inbox.awaitEvent()
+            reduce(event)
+        }
+
+        // 4. 根据最终 accumulator 派生材料
+        val material = ReducerMath.deriveMaterial(accumulator)
+
+        // 5. 对完整 Flag 进行变换
+        val transformed = ReducerMath.transform(
+            input,
+            material
+        )
+
+        // 6. 与目标数据进行恒定时间比较
+        val result = ReducerMath.constantTimeEquals(
+            transformed,
+            expected
+        )
+
+        return result
+
+    } catch (e: Throwable) {
+        // 7. 异常时取消 Native Session
+        if (opened) {
+            port.cancel(sessionId)
+        }
+
+        throw e
+
+    } finally {
+        // 8. 关闭事件接收器
+        inbox.disarm()
+
+        // 9. 关闭 Native Session
+        if (opened) {
+            port.closeSession(sessionId)
+        }
+    }
+}</code></pre>
+<p>而 <code>for (int taskId : this.phase.getTasks())</code> 的 <code>getTasks()</code> 就决定有多少任务</p>
+<p>getTasks() 中有 五个任务，对应不同 ID 和 payload。</p>
+<p>都按索引处理完毕后（索引是乱的），都有 reduce 收尾。</p>
+<p>reduce() 负责收集、归位和归约，每收到一个任务结果，并不会立即生成新的 accumulator；而是先收集，等当前阶段的所有任务完成后，再统一排序并依次更新 accumulator。</p>
+<p>最终把排好的 accumulator 送入 ReducerMath.deriveMaterial。</p>
+<p>去研究具体是怎么产生的值太麻烦了，打算直接动态调试。</p>
+<p>使用 Frida Hook 函数</p>
+<p>函数	目的</p>
+<p>deriveMaterial()	获取 S3 和 64 字节材料</p>
+<p>transform()	获取输入及变换结果</p>
+<p>constantTimeEquals()	获取最终比较数据</p>
+<pre><code class="language-js">Java.<span class="tok-fn">perform</span>(<span class="tok-keyword">function</span> () {
+
+    <span class="tok-keyword">const</span> ReducerMath = Java.<span class="tok-fn">use</span>(
+        <span class="tok-string">&quot;cn.syc.breakingback.ReducerMath&quot;</span>
+    );
+
+    <span class="tok-keyword">function</span> <span class="tok-fn">toHex</span>(bytes) {
+        <span class="tok-keyword">let</span> result = <span class="tok-string">&quot;&quot;</span>;
+
+        <span class="tok-keyword">for</span> (<span class="tok-keyword">let</span> i = <span class="tok-number">0</span>; i &lt; bytes.length; i++) {
+            result += (<span class="tok-string">&quot;0&quot;</span> + (bytes[i] &amp; <span class="tok-number">0xff</span>).<span class="tok-fn">toString</span>(<span class="tok-number">16</span>)).<span class="tok-fn">slice</span>(-<span class="tok-number">2</span>);
+        }
+
+        <span class="tok-keyword">return</span> result;
+    }
+
+    <span class="tok-comment">// =====================================</span>
+    <span class="tok-comment">// 1. Hook deriveMaterial</span>
+    <span class="tok-comment">// =====================================</span>
+
+    <span class="tok-keyword">const</span> derive = ReducerMath.deriveMaterial.<span class="tok-fn">overload</span>(<span class="tok-string">&quot;[B&quot;</span>);
+
+    derive.implementation = <span class="tok-keyword">function</span> (state) {
+
+        console.<span class="tok-fn">log</span>(<span class="tok-string">&quot;\n========== FINAL ACCUMULATOR ==========&quot;</span>);
+
+        console.<span class="tok-fn">log</span>(<span class="tok-string">&quot;[+] S3 (&quot;</span> + state.length + <span class="tok-string">&quot; bytes):&quot;</span>);
+        console.<span class="tok-fn">log</span>(<span class="tok-fn">toHex</span>(state));
+
+        <span class="tok-comment">// 调用原始算法</span>
+        <span class="tok-keyword">const</span> material = derive.<span class="tok-fn">call</span>(<span class="tok-keyword">this</span>, state);
+
+        console.<span class="tok-fn">log</span>(<span class="tok-string">&quot;\n[+] Derived Material (&quot;</span> + material.length + <span class="tok-string">&quot; bytes):&quot;</span>);
+        console.<span class="tok-fn">log</span>(<span class="tok-fn">toHex</span>(material));
+
+        console.<span class="tok-fn">log</span>(<span class="tok-string">&quot;=======================================\n&quot;</span>);
+
+        <span class="tok-keyword">return</span> material;
+    };
+
+    <span class="tok-comment">// =====================================</span>
+    <span class="tok-comment">// 2. Hook transform</span>
+    <span class="tok-comment">// =====================================</span>
+
+    <span class="tok-keyword">const</span> transform = ReducerMath.transform.<span class="tok-fn">overload</span>(<span class="tok-string">&quot;[B&quot;</span>, <span class="tok-string">&quot;[B&quot;</span>);
+
+    transform.implementation = <span class="tok-keyword">function</span> (input, material) {
+
+        console.<span class="tok-fn">log</span>(<span class="tok-string">&quot;\n========== TRANSFORM ==========&quot;</span>);
+        console.<span class="tok-fn">log</span>(<span class="tok-string">&quot;[+] Input:&quot;</span>);
+        console.<span class="tok-fn">log</span>(<span class="tok-fn">toHex</span>(input));
+
+        console.<span class="tok-fn">log</span>(<span class="tok-string">&quot;[+] Material:&quot;</span>);
+        console.<span class="tok-fn">log</span>(<span class="tok-fn">toHex</span>(material));
+
+        <span class="tok-keyword">const</span> output = transform.<span class="tok-fn">call</span>(<span class="tok-keyword">this</span>, input, material);
+
+        console.<span class="tok-fn">log</span>(<span class="tok-string">&quot;[+] Output:&quot;</span>);
+        console.<span class="tok-fn">log</span>(<span class="tok-fn">toHex</span>(output));
+
+        console.<span class="tok-fn">log</span>(<span class="tok-string">&quot;===============================\n&quot;</span>);
+
+        <span class="tok-keyword">return</span> output;
+    };
+
+    <span class="tok-comment">// =====================================</span>
+    <span class="tok-comment">// 3. Hook final comparison</span>
+    <span class="tok-comment">// =====================================</span>
+
+    <span class="tok-keyword">const</span> equals = ReducerMath.constantTimeEquals.<span class="tok-fn">overload</span>(<span class="tok-string">&quot;[B&quot;</span>, <span class="tok-string">&quot;[B&quot;</span>);
+
+    equals.implementation = <span class="tok-keyword">function</span> (candidate, expected) {
+
+        console.<span class="tok-fn">log</span>(<span class="tok-string">&quot;\n========== FINAL COMPARE ==========&quot;</span>);
+        console.<span class="tok-fn">log</span>(<span class="tok-string">&quot;[+] Candidate:&quot;</span>);
+        console.<span class="tok-fn">log</span>(<span class="tok-fn">toHex</span>(candidate));
+
+        console.<span class="tok-fn">log</span>(<span class="tok-string">&quot;[+] Expected:&quot;</span>);
+        console.<span class="tok-fn">log</span>(<span class="tok-fn">toHex</span>(expected));
+
+        <span class="tok-keyword">const</span> result = equals.<span class="tok-fn">call</span>(<span class="tok-keyword">this</span>, candidate, expected);
+
+        console.<span class="tok-fn">log</span>(<span class="tok-string">&quot;[+] Verification: &quot;</span> + result);
+        console.<span class="tok-fn">log</span>(<span class="tok-string">&quot;===================================\n&quot;</span>);
+
+        <span class="tok-keyword">return</span> result;
+    };
+
+    console.<span class="tok-fn">log</span>(<span class="tok-string">&quot;[+] ReducerMath hooks installed!&quot;</span>);
+
+});</code></pre>
+<p>运行</p>
+<pre><code class="language-text">========== FINAL ACCUMULATOR ==========
+[+] S3 (32 bytes):
+60c5368a974e0e495521b99ddf962f51e789dd2f2bb30ae798c7733dd585b438
+
+[+] Derived Material (64 bytes):
+874ceba5bcfd04ae5073d69f2a75490be6653591974a8f22d6c30fddc75b729d75761ab0e9bd696f7269a1070056a34bdb972368b9f4ce796a7e6460356d840c
+=======================================
+
+
+========== TRANSFORM ==========
+[+] Input:
+5359437b3030303030303030303030303030303030303030303030303030307d
+[+] Material:
+874ceba5bcfd04ae5073d69f2a75490be6653591974a8f22d6c30fddc75b729d75761ab0e9bd696f7269a1070056a34bdb972368b9f4ce796a7e6460356d840c
+[+] Output:
+606537689cd1f70adf8d5c646b1c3a23915554e24170bce2f85e0bf649e7c59a
+===============================
+
+
+========== FINAL COMPARE ==========
+[+] Candidate:
+606537689cd1f70adf8d5c646b1c3a23915554e24170bce2f85e0bf649e7c59a
+[+] Expected:
+09b83c79724affcd675b68dcfa4728a0d5edae5fb3e8d8692dd8f7d1961acc73
+[+] Verification: false
+===================================</code></pre>
+<p>得到密钥</p>
+<pre><code class="language-text">874ceba5bcfd04ae5073d69f2a75490be6653591974a8f22d6c30fddc75b729d75761ab0e9bd696f7269a1070056a34bdb972368b9f4ce796a7e6460356d840c</code></pre>
+<p>得到密文</p>
+<pre><code class="language-text">09b83c79724affcd675b68dcfa4728a0d5edae5fb3e8d8692dd8f7d1961acc73</code></pre>
+<p>ok啊可以解密了。</p>
+<pre><code class="language-python"><span class="tok-string">``</span>`python
+MASK64 = (<span class="tok-number">1</span> &lt;&lt; <span class="tok-number">64</span>) - <span class="tok-number">1</span>
+
+MATERIAL = <span class="tok-type">bytes</span>.<span class="tok-fn">fromhex</span>(
+    <span class="tok-string">&quot;874ceba5bcfd04ae5073d69f2a75490b&quot;</span>
+    <span class="tok-string">&quot;e6653591974a8f22d6c30fddc75b729d&quot;</span>
+    <span class="tok-string">&quot;75761ab0e9bd696f7269a1070056a34b&quot;</span>
+    <span class="tok-string">&quot;db972368b9f4ce796a7e6460356d840c&quot;</span>
+)
+
+CIPHERTEXT = <span class="tok-type">bytes</span>.<span class="tok-fn">fromhex</span>(
+    <span class="tok-string">&quot;09b83c79724affcd675b68dcfa4728a0&quot;</span>
+    <span class="tok-string">&quot;d5edae5fb3e8d8692dd8f7d1961acc73&quot;</span>
+)
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">read64</span>(data, offset):
+    <span class="tok-keyword">return</span> <span class="tok-type">int</span>.<span class="tok-fn">from_bytes</span>(data[offset:offset + <span class="tok-number">8</span>], <span class="tok-string">&quot;little&quot;</span>)
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">write64</span>(value):
+    <span class="tok-keyword">return</span> (value &amp; MASK64).<span class="tok-fn">to_bytes</span>(<span class="tok-number">8</span>, <span class="tok-string">&quot;little&quot;</span>)
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">rotr64</span>(value, count):
+    <span class="tok-keyword">return</span> ((value &gt;&gt; count) | (value &lt;&lt; (<span class="tok-number">64</span> - count))) &amp; MASK64
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">rotl64</span>(value, count):
+    <span class="tok-keyword">return</span> ((value &lt;&lt; count) | (value &gt;&gt; (<span class="tok-number">64</span> - count))) &amp; MASK64
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">decrypt_block</span>(block, material):
+    <span class="tok-comment"># 密文分为两个 64-bit 小端整数</span>
+    left = <span class="tok-fn">read64</span>(block, <span class="tok-number">0</span>)
+    right = <span class="tok-fn">read64</span>(block, <span class="tok-number">8</span>)
+
+    <span class="tok-comment"># 正向执行 K0 -&gt; K7，逆向执行 K7 -&gt; K0</span>
+    <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">7</span>, -<span class="tok-number">1</span>, -<span class="tok-number">1</span>):
+        key = <span class="tok-fn">read64</span>(material, i * <span class="tok-number">8</span>)
+
+        <span class="tok-comment"># 逆转第二个赋值：</span>
+        <span class="tok-comment"># right_new = ROTL(right_old, 3) ^ left_new</span>
+        old_right = <span class="tok-fn">rotr64</span>(right ^ left, <span class="tok-number">3</span>)
+
+        <span class="tok-comment"># 逆转第一个赋值：</span>
+        <span class="tok-comment"># left_new = (ROTR(left_old, 8) + right_old) ^ key</span>
+        old_left = <span class="tok-fn">rotl64</span>(
+            ((left ^ key) - old_right) &amp; MASK64,
+            <span class="tok-number">8</span>
+        )
+
+        left = old_left
+        right = old_right
+
+    <span class="tok-keyword">return</span> <span class="tok-fn">write64</span>(left) + <span class="tok-fn">write64</span>(right)
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">decrypt</span>(ciphertext, material):
+    <span class="tok-keyword">if</span> <span class="tok-fn">len</span>(ciphertext) != <span class="tok-number">32</span>:
+        <span class="tok-keyword">raise</span> <span class="tok-fn">ValueError</span>(<span class="tok-string">&quot;Ciphertext must be 32 bytes&quot;</span>)
+
+    <span class="tok-keyword">if</span> <span class="tok-fn">len</span>(material) != <span class="tok-number">64</span>:
+        <span class="tok-keyword">raise</span> <span class="tok-fn">ValueError</span>(<span class="tok-string">&quot;Material must be 64 bytes&quot;</span>)
+
+    <span class="tok-keyword">return</span> b<span class="tok-string">&quot;&quot;</span>.<span class="tok-fn">join</span>(
+        <span class="tok-fn">decrypt_block</span>(ciphertext[i:i + <span class="tok-number">16</span>], material)
+        <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">0</span>, <span class="tok-number">32</span>, <span class="tok-number">16</span>)
+    )
+
+
+<span class="tok-keyword">if</span> __name__ == <span class="tok-string">&quot;__main__&quot;</span>:
+    plaintext = <span class="tok-fn">decrypt</span>(CIPHERTEXT, MATERIAL)
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] Plaintext HEX:&quot;</span>, plaintext.<span class="tok-fn">hex</span>())
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] Plaintext    :&quot;</span>, plaintext.<span class="tok-fn">decode</span>(<span class="tok-string">&quot;ascii&quot;</span>))
+
+    <span class="tok-keyword">assert</span> plaintext.<span class="tok-fn">startswith</span>(b<span class="tok-string">&quot;SYC{&quot;</span>)
+    <span class="tok-keyword">assert</span> plaintext.<span class="tok-fn">endswith</span>(b<span class="tok-string">&quot;}&quot;</span>)
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] Flag:&quot;</span>, plaintext.<span class="tok-fn">decode</span>(<span class="tok-string">&quot;ascii&quot;</span>))</code></pre>
+<p>运行得到</p>
+<pre><code class="language-text">SYC{Heisenberg_F9452C3C14C92F8B}</code></pre>
+
+            </div>
+        </article>
+
+        <div class="blog-foot-actions">
+            <a class="HaloButton primary" href="./index.html">返回博客列表</a>
+            <a class="HaloButton" href="https://github.com/MoHanFox/MoHanFox.github.io/issues/66" target="_blank" rel="noopener">在 GitHub 查看原文</a>
+        </div>
+
+                <section class="blog-comments">
+            <h2 class="blog-comments-title">评论</h2>
+            <!-- giscus 会把评论 iframe 放进这个容器 -->
+            <div class="giscus"></div>
+        <script src="https://giscus.app/client.js"
+        data-repo="MoHanFox/MoHanFox.github.io"
+        data-repo-id="R_kgDOUaoChQ"
+        data-category="Blog Chat"
+        data-category-id="DIC_kwDOUaoChc4DGpxu"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light"
+        data-lang="zh-CN"
+        loading="lazy"
+        crossorigin="anonymous"
+        async>
+        </script>
+        </section>
+    </main>
+
+    <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
+    <script src="../../assets/js/mermaid.js" defer></script>
+
+    <dialog class="image-preview" aria-label="图片预览">
+        <div class="image-preview-view"><img alt=""></div>
+        <div class="image-preview-tools">
+            <button type="button" data-size>原始尺寸</button>
+            <button type="button" data-close>关闭 ×</button>
+        </div>
+    </dialog>
+    <script src="../../assets/js/image-preview.js"></script>
+    <script src="../../assets/js/code-tools.js"></script>
+    <script src="../../assets/js/reading-progress.js"></script>
+</body>
+</html>
