@@ -49,13 +49,13 @@
     <span class="tok-keyword">return</span> <span class="tok-fn">sub_1400013AC</span>();</code></pre>
 <p>说明 yumi 和 sub_140001360 的校验通过后才会掠过这里往下输出成功的文本</p>
 <p>先看这个代码</p>
-&lt;img width=&quot;588&quot; height=&quot;412&quot; alt=&quot;img_7&quot; src=&quot;https://github.com/user-attachments/assets/69a5e498-691b-4c0f-a227-7fe0937d0978&quot; /&gt;
+<img src="https://github.com/user-attachments/assets/69a5e498-691b-4c0f-a227-7fe0937d0978" alt="img_7" width="588" height="412" loading="lazy">
 <p>将输入的前 8 个 32 位整数与两个全局常量表中的值交错比较，全部相等返回 true，否则返回 false。那就不管这里喽，反正不是加密。</p>
 <p>缝隙 yumi xiexie 函数，发现出现了 <code>VirtualAlloc</code>、<code>VirtualProtect</code>、<code>FlushInstructionCache</code>，基本宣告一眼顶真是非常困难的</p>
 <p>使用 AI 缝隙 yumi 函数的行为</p>
 <p>一个带混淆的多阶段自解密/自修改代码加载器：先解密出 &quot;XIE1&quot; 载荷并执行，再用 &quot;YUMI&quot; 格式的加密补丁块依次修改代码，分阶段调用载荷入口，最后擦除并释放可执行内存。</p>
 <p>从这套代码看，主要的“加密/解密阶段”是 3 次。</p>
-&lt;img width=&quot;1124&quot; height=&quot;619&quot; alt=&quot;img_8&quot; src=&quot;https://github.com/user-attachments/assets/436e1228-5c37-4c46-bee1-af0cf8d33525&quot; /&gt;
+<img src="https://github.com/user-attachments/assets/436e1228-5c37-4c46-bee1-af0cf8d33525" alt="img_8" width="1124" height="619" loading="lazy">
 <p>check0 中：初始载荷解密 1 次</p>
 <p>yumi 中第一个 jiami_2：补丁块解密并应用 1 次</p>
 <p>yumi 中第二个 jiami_2：补丁块解密并应用 1 次</p>

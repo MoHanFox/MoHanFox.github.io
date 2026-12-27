@@ -45,7 +45,7 @@
 <p>当且仅当前面的 RC4 没通过的时候，才会有第一个参数是 1 的可能。</p>
 <p>那么，关键的校验函数就藏在 <code>sub_B21740(a1: (int)Src, a2: v4, a3: (int)v16, a4: 131) != 0</code> 了。</p>
 <p>在这个方法下断点，一路来到函数 <code>sub_B21450</code></p>
-&lt;img width=&quot;1186&quot; height=&quot;566&quot; alt=&quot;image&quot; src=&quot;https://github.com/user-attachments/assets/7858afbf-c5a6-4901-819e-e5182cb787d9&quot; /&gt;
+<img src="https://github.com/user-attachments/assets/7858afbf-c5a6-4901-819e-e5182cb787d9" alt="image" width="1186" height="566" loading="lazy">
 <p>这个函数有很鲜明的校验特征，比如 flag 必须是 47 的长度</p>
 <p>从参数看，*a3 应该是传回的值，对于 sub_401950 会运行一个方法（%s，a），也许是输出成功，也有可能是Flag，不过，只要看 sub_B21450 是 怎么返回 1 的。</p>
 <p>可见，只要我的输入满足</p>

@@ -41,7 +41,7 @@
             <!-- 正文由 Markdown 在构建时渲染为 HTML -->
             <div class="blog-article">
 <h3 id="三叶草少女的封存画册">三叶草少女的封存画册</h3>
-&lt;img width=&quot;562&quot; height=&quot;105&quot; alt=&quot;img_11&quot; src=&quot;https://github.com/user-attachments/assets/e6992aee-b767-4591-a79a-1a8e00259446&quot; /&gt;
+<img src="https://github.com/user-attachments/assets/e6992aee-b767-4591-a79a-1a8e00259446" alt="img_11" width="562" height="105" loading="lazy">
 <p>检查全文，看上去只有加密逻辑没有解密逻辑，而且存在反调试。</p>
 <p>经过静态分析找到加密算法所在位置</p>
 <pre><code class="language-text">sub_140001180()
@@ -104,17 +104,17 @@
 </ul>
 <p>从 qword_140044D50 [n] 开始拼接</p>
 <p>不过太麻烦了不如直接过滤掉反调试在 key 好了的时候直接 dump</p>
-&lt;img width=&quot;1166&quot; height=&quot;428&quot; alt=&quot;img_12&quot; src=&quot;https://github.com/user-attachments/assets/7a7a88ec-d502-42fe-8447-a87cef237304&quot; /&gt;
-&lt;img width=&quot;899&quot; height=&quot;466&quot; alt=&quot;img_13&quot; src=&quot;https://github.com/user-attachments/assets/d50a2ba9-5ed8-4791-ae66-1a43f2374f41&quot; /&gt;
+<img src="https://github.com/user-attachments/assets/7a7a88ec-d502-42fe-8447-a87cef237304" alt="img_12" width="1166" height="428" loading="lazy">
+<img src="https://github.com/user-attachments/assets/d50a2ba9-5ed8-4791-ae66-1a43f2374f41" alt="img_13" width="899" height="466" loading="lazy">
 <pre><code class="language-text">Buf2:
 41DFDA7983871F2F9C5E4D6496E0F14D9CB1498BD2FC372585853D7428B11EBA
 
 Buf1:
 8768E02D62D28687AB9AF97014DE93103F19A3A11EF6BA73099E1B161D87E022</code></pre>
 <p>测试几轮发现Buf2的值一直在变，追踪后发现</p>
-&lt;img width=&quot;1033&quot; height=&quot;659&quot; alt=&quot;img_14&quot; src=&quot;https://github.com/user-attachments/assets/f6922591-5c9b-4433-af26-85220c933800&quot; /&gt;
+<img src="https://github.com/user-attachments/assets/f6922591-5c9b-4433-af26-85220c933800" alt="img_14" width="1033" height="659" loading="lazy">
 <p>密钥生成过程中调用了一个反调试的方法 <code>sub_7FF66DA61E20</code> 采用了时间戳，应该是用来干扰密钥生成的，所以正常的 v8 应该是 0</p>
-&lt;img width=&quot;2560&quot; height=&quot;1392&quot; alt=&quot;img_15&quot; src=&quot;https://github.com/user-attachments/assets/24e58b41-8abf-471d-8bf0-82895840f9a3&quot; /&gt;
+<img src="https://github.com/user-attachments/assets/24e58b41-8abf-471d-8bf0-82895840f9a3" alt="img_15" width="2560" height="1392" loading="lazy">
 <pre><code class="language-text">840696A89596F4442A540069686753219CB1498BD2FC372585853D7428B11EBA</code></pre>
 <p>结合以上信息得出 拓展key 方法</p>
 <pre><code class="language-python"><span class="tok-keyword">def</span> <span class="tok-fn">expand_key</span>(key):
@@ -407,7 +407,7 @@ MUL14 = [<span class="tok-fn">gmul</span>(x, <span class="tok-number">14</span>)
         KEY
     )</code></pre>
 <p>运行</p>
-&lt;img width=&quot;1254&quot; height=&quot;1254&quot; alt=&quot;flag&quot; src=&quot;https://github.com/user-attachments/assets/2bfb8e23-3197-4f2b-bb56-e44aed3c9d5d&quot; /&gt;
+<img src="https://github.com/user-attachments/assets/2bfb8e23-3197-4f2b-bb56-e44aed3c9d5d" alt="flag" width="1254" height="1254" loading="lazy">
 
             </div>
         </article>

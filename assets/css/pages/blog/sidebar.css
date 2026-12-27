@@ -1,7 +1,5 @@
 /* ============================================================
    pages/blog/sidebar.css — 博客首页分类侧栏
-   支持任意层级：子级缩进由构建脚本写入的 data-depth 决定，
-   深度越深缩进越多（每级 14px），因此层数不限。
    ============================================================ */
 
 .blog-home {
@@ -35,12 +33,10 @@
     margin: 0;
 }
 
-/* 子级层级：靠 --depth 缩进（每级 14px），层数不限；
-   再加一条左侧细线让层级更易读 */
-.blog-side-subs .blog-side-subs {
-    padding-left: 0;
+/* 每层仅缩进一次，避免嵌套列表与按钮累加缩进。 */
+.blog-side-subs {
     border-left: 1px solid var(--color-border);
-    margin-left: calc(10px + var(--depth, 0) * 14px);
+    margin-left: 13px;
 }
 
 .blog-side-row {
@@ -57,8 +53,7 @@
     justify-content: space-between;
     gap: 10px;
     min-width: 0;
-    /* 缩进由 data-depth 决定，子级与父级共用同一条左边线 */
-    padding: 7px 8px 7px calc(10px + var(--depth, 0) * 14px);
+    padding: 7px 8px 7px 10px;
     border: 0;
     border-radius: var(--radius-sm);
     background: transparent;
@@ -87,9 +82,10 @@
 }
 
 .blog-side-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    padding-left: 20px;
+    text-indent: -20px;
 }
 
 /* 计数统一靠右，箭头则紧跟分类名 */
@@ -283,10 +279,10 @@
 /* ---------- 宽屏：侧栏固定在左侧 ---------- */
 @media (min-width: 1100px) {
     .blog-home {
-        max-width: 1180px;
+        max-width: 1228px;
         margin: 0 auto;
         display: grid;
-        grid-template-columns: 216px minmax(0, 1fr);
+        grid-template-columns: clamp(232px, 19vw, 264px) minmax(0, 1fr);
         gap: 36px;
         padding: 0 28px;
         align-items: start;

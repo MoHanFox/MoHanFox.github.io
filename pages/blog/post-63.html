@@ -41,7 +41,7 @@
             <!-- 正文由 Markdown 在构建时渲染为 HTML -->
             <div class="blog-article">
 <h3 id="终末少女">终末少女</h3>
-&lt;img width=&quot;2568&quot; height=&quot;1400&quot; alt=&quot;img_20&quot; src=&quot;https://github.com/user-attachments/assets/841373c2-7b27-45a8-82a1-3a874ab5375a&quot; /&gt;
+<img src="https://github.com/user-attachments/assets/841373c2-7b27-45a8-82a1-3a874ab5375a" alt="img_20" width="2568" height="1400" loading="lazy">
 <p>先分析编写的脚本，发现 Choose 有 一行可疑</p>
 <pre><code class="language-c">	<span class="tok-keyword">if</span> (!string.<span class="tok-fn">IsNullOrEmpty</span>(storyChoiceData.Flag) &amp;&amp; !storyChoiceData.Flag.<span class="tok-fn">StartsWith</span>(<span class="tok-string">&quot;condition:&quot;</span>))
 	{
@@ -105,7 +105,7 @@
 		}
 	}</code></pre>
 <p>通过调用关系，发现 id 为 C 的方法会 InitializeCipherContext，其余的都会 CipherX</p>
-&lt;img width=&quot;594&quot; height=&quot;150&quot; alt=&quot;img_21&quot; src=&quot;https://github.com/user-attachments/assets/ddf45f42-7358-4d97-a6c4-13a7cf4004d8&quot; /&gt;
+<img src="https://github.com/user-attachments/assets/ddf45f42-7358-4d97-a6c4-13a7cf4004d8" alt="img_21" width="594" height="150" loading="lazy">
 <p>存储的值没有特别的处理，只是写在了 config 里</p>
 <p>也就是说一开始需要 InitializeCipherContext()，才可能有下面的事情。而且 CipherX() 应该是有顺序的。</p>
 <p>继续分析 storyChoiceData.Flag 的流动，一路追踪到 StoryCatalog 这里是完整的剧情构造（直接这样构造嘛？？？好暴力的构造方式）。</p>
@@ -148,7 +148,7 @@
 <p><code>FullScript</code> 是完成的演出脚本，通过阅读应该可以找出触发方式。翻了一下文件没有 AssetsStreaming 应该是放在 Resources 了。需要 dump 一下。</p>
 <p>使用 AssetsStudio 翻阅 .Assets</p>
 <p>分析 FullScript 最终发现三个 Flag 的触发位置是</p>
-&lt;img width=&quot;1079&quot; height=&quot;593&quot; alt=&quot;img_22&quot; src=&quot;https://github.com/user-attachments/assets/290e181f-14f3-4f84-a0a3-b47eb87de187&quot; /&gt;
+<img src="https://github.com/user-attachments/assets/290e181f-14f3-4f84-a0a3-b47eb87de187" alt="img_22" width="1079" height="593" loading="lazy">
 <p>在 IDA 查看 qx_f0() 的代码，发现其实其返回 1 的概率其实蛮大的。</p>
 <p>从剧情上看，qx_dx 的执行顺序是 qx_d1 - 2 - 3，大概率执行完这个顺序，就可以输出 flag 了。</p>
 <p>选择路线</p>
@@ -221,7 +221,7 @@ dll = ctypes.<span class="tok-fn">CDLL</span>(<span class="tok-type">str</span>(
 
 抛去假flag：SYC{w3_need_1_time_to_sle3p}</code></pre>
 <p>当然，写到这其实可以请出动态调试大人了。因为在 qx_d3 就以及完成了所有文本的加密，那么明文也许就已经暴露在内存里了。所以，对它使用动调吧！</p>
-&lt;img width=&quot;2560&quot; height=&quot;1392&quot; alt=&quot;img_23&quot; src=&quot;https://github.com/user-attachments/assets/ac3eb99c-2f9e-431e-b518-6731347e8b2b&quot; /&gt;
+<img src="https://github.com/user-attachments/assets/ac3eb99c-2f9e-431e-b518-6731347e8b2b" alt="img_23" width="2560" height="1392" loading="lazy">
 <p>做完之后也是被 fsx 在 电脑的注册表里留下印记了</p>
 
             </div>
