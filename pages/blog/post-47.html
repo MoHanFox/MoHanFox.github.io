@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>O与0的夏日密语 · 漠寒 MOHAN</title>
+    <meta name="description" content="O与0的夏日密语 对比特征代码人肉翻译一下 c++ int main(void){ char buf[64]; char fmt[8] = &quot;%63s&quot;; fputs(textinput, stdout); fflush(stdout); if (((scanf(fmt, buf))!= 1)){ //结合这个sca…">
+
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <!-- 与列表页共用同一份博客样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
+    <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/mermaid.css">
+    <!-- 章节导航样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/toc.css">
+    <!-- 评论区样式（与博客样式分开，未启用评论时不加载） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/giscus.css">
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
+</head>
+<body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">post-47.md</span>
+    </div>
+
+        <aside class="blog-toc" data-toc aria-label="文章目录">
+        <p class="blog-toc-title">目录</p>
+        <nav class="blog-toc-nav">
+            <ul class="blog-toc-list">
+        <li class="blog-toc-item blog-toc-item--2"><a class="blog-toc-link" href="#O%E4%B8%8E0%E7%9A%84%E5%A4%8F%E6%97%A5%E5%AF%86%E8%AF%AD" title="O与0的夏日密语" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">O与0的夏日密语</span></a></li>
+        <li class="blog-toc-item blog-toc-item--3"><a class="blog-toc-link" href="#%E9%AD%94%E6%94%B9%E7%82%B9" title="魔改点：" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">魔改点：</span></a></li>
+        <li class="blog-toc-item blog-toc-item--3"><a class="blog-toc-link" href="#exp" title="exp" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">exp</span></a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="blog-wrap">
+        <article>
+            <header class="blog-article-head">
+                <span class="blog-badge">GitHub Issue #47</span>
+                <h1 class="blog-article-title">O与0的夏日密语</h1>
+                <p class="blog-article-meta">
+                    <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-27">2026-12-27</time></span>
+                    
+                </p>
+                                <div class="blog-tags"><span class="blog-tag">二进制/CTF/极客大挑战2026-Reverse/Week1</span></div>
+            </header>
+
+            <!-- 正文由 Markdown 在构建时渲染为 HTML -->
+            <div class="blog-article">
+<h3 id="O与0的夏日密语">O与0的夏日密语
+</h3>
+<p>对比特征代码人肉翻译一下</p>
+<pre><code class="language-c++"><span class="tok-keyword">int</span> <span class="tok-fn">main</span>(<span class="tok-keyword">void</span>){
+    <span class="tok-keyword">char</span> buf[<span class="tok-number">64</span>];
+    <span class="tok-keyword">char</span> fmt[<span class="tok-number">8</span>] = <span class="tok-string">&quot;%63s&quot;</span>;
+    
+    <span class="tok-fn">fputs</span>(text_input, stdout);
+    <span class="tok-fn">fflush</span>(stdout);
+    <span class="tok-keyword">if</span> (((<span class="tok-fn">scanf</span>(fmt, buf)) != <span class="tok-number">1</span>)){   <span class="tok-comment">//结合这个scanf, 大概知道第一个鸡蛋和第二个鸡蛋代表什么</span>
+        <span class="tok-fn">puts</span>(text_wrong);
+        <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+    }
+    <span class="tok-keyword">int</span> buf_len = ((<span class="tok-keyword">int</span>)(<span class="tok-fn">strlen</span>(buf)));   <span class="tok-comment">//根据语义重命名</span>
+    <span class="tok-keyword">if</span> ((buf_len) != (<span class="tok-number">40</span>)){
+        <span class="tok-fn">puts</span>(text_wrong);
+        <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+    }
+
+    <span class="tok-keyword">unsigned</span> <span class="tok-keyword">char</span> key[<span class="tok-number">8</span>] = {   <span class="tok-comment">// 把鸡蛋框合并为一个变量，结合下面应该是key</span>
+        <span class="tok-number">0x13</span>, <span class="tok-number">0x37</span>, <span class="tok-number">0xDE</span>, <span class="tok-number">0xAD</span>, <span class="tok-number">0xBE</span>, <span class="tok-number">0xEF</span>, <span class="tok-number">0xC0</span>, <span class="tok-number">0xDE</span>
+    };
+
+    <span class="tok-keyword">unsigned</span> <span class="tok-keyword">char</span> key_flow[<span class="tok-number">256</span>];    <span class="tok-comment">// 256？还有8放一块？感觉像是RC4加密，这个变量应该是密钥流</span>
+    <span class="tok-fn">O00OO0O0000OOOO00O0O00O0OO00O00O00O0O0OOOOOO</span>(key_flow, key);
+
+    <span class="tok-keyword">unsigned</span> <span class="tok-keyword">char</span> buf_vaild[<span class="tok-number">64</span>];
+    <span class="tok-keyword">int</span> i;<span class="tok-comment">//重命名i</span>
+    <span class="tok-keyword">for</span> (i = <span class="tok-number">0</span>; i &lt; buf_len; i = ((i) - ((~(<span class="tok-number">0b1</span>)) + (<span class="tok-number">0b1</span>)))){
+        buf_vaild[i] = ((<span class="tok-keyword">unsigned</span> <span class="tok-keyword">char</span>)(buf[i]));
+    }
+
+    <span class="tok-fn">O0O00OOOO0O000000O00000OOO00O000</span>(key_flow, buf_vaild, buf_len);
+
+    <span class="tok-keyword">static</span> <span class="tok-keyword">const</span> <span class="tok-keyword">unsigned</span> <span class="tok-keyword">char</span> 密文[<span class="tok-number">40</span>] = {   <span class="tok-comment">//这么长，忙猜密文</span>
+        <span class="tok-number">0x5E</span>, <span class="tok-number">0x5D</span>,<span class="tok-number">0x7F</span>, <span class="tok-number">0xC7</span>, <span class="tok-number">0x21</span>, <span class="tok-number">0x26</span>, <span class="tok-number">0x94</span>, <span class="tok-number">0x07</span>, <span class="tok-number">0xE1</span>, <span class="tok-number">0x1A</span>,
+        <span class="tok-number">0xC0</span>, <span class="tok-number">0x9F</span>, <span class="tok-number">0xAB</span>, <span class="tok-number">0x64</span>, <span class="tok-number">0xFC</span>, <span class="tok-number">0x15</span>, <span class="tok-number">0x30</span>, <span class="tok-number">0xE3</span>, <span class="tok-number">0xBB</span>, <span class="tok-number">0x52</span>,
+        <span class="tok-number">0xD2</span>, <span class="tok-number">0xEC</span>, <span class="tok-number">0xB4</span>, <span class="tok-number">0x90</span>, <span class="tok-number">0x78</span>, <span class="tok-number">0x19</span>, <span class="tok-number">0x5F</span>, <span class="tok-number">0xFE</span>, <span class="tok-number">0x9B</span>, <span class="tok-number">0x1F</span>,
+        <span class="tok-number">0x43</span>, <span class="tok-number">0x86</span>, <span class="tok-number">0xD0</span>, <span class="tok-number">0x83</span>, <span class="tok-number">0x16</span>, <span class="tok-number">0x51</span>, <span class="tok-number">0x21</span>, <span class="tok-number">0x18</span>, <span class="tok-number">0xD7</span>, <span class="tok-number">0xCE</span>
+       };
+
+    <span class="tok-keyword">int</span> isCorrect = <span class="tok-number">1</span>;
+    <span class="tok-keyword">int</span> i2;  <span class="tok-comment">//重命名i</span>
+    <span class="tok-keyword">for</span> (i2 = <span class="tok-number">0</span>; i2 &lt; <span class="tok-number">40</span>; i2 = ((i2) - ((~(<span class="tok-number">0b1</span>)) + (<span class="tok-number">0b1</span>)))){
+        <span class="tok-keyword">if</span> (((buf_vaild[i2]) != (密文[i2]))){
+            isCorrect = <span class="tok-number">0</span>;
+            <span class="tok-keyword">break</span>;
+        }
+    }
+    <span class="tok-fn">puts</span>(isCorrect ? text_correct : text_wrong);     <span class="tok-comment">//？x:x的结构估计可以猜出第一个参数是isCorrect</span>
+    (<span class="tok-keyword">void</span>)(OOO00OO0O00O00OO0OO0OOOO0O000O0O0O000O0OO00O00O);
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+<p>看样子有点像<code>RC4</code>，不是标准 RC4。核心结构完全是 RC4 的 KSA + PRGA + 逐字节 XOR，但加了一些常量偏移、改了 PRGA 下标、并且丢弃前 8 字节密钥流。</p>
+<p>对比rc4算法，大概是</p>
+<pre><code class="language-c"><span class="tok-keyword">static</span> <span class="tok-keyword">inline</span> <span class="tok-keyword">void</span> <span class="tok-fn">swap</span>(uint8_t *a, uint8_t *b) {
+    uint8_t t = *a;
+    *a = *b;
+    *b = t;
+}
+
+<span class="tok-comment">// PRGA：生成一个密钥流字节</span>
+<span class="tok-keyword">static</span> <span class="tok-keyword">inline</span> uint8_t <span class="tok-fn">prga</span>(uint8_t S[<span class="tok-number">256</span>], <span class="tok-keyword">int</span> *i, <span class="tok-keyword">int</span> *j) {
+    *i = (*i + <span class="tok-number">1</span>) &amp; <span class="tok-number">0xff</span>;
+    *j = (*j + S[*i] + *i) &amp; <span class="tok-number">0xff</span>;
+    <span class="tok-fn">swap</span>(&amp;S[*i], &amp;S[*j]);
+    <span class="tok-keyword">return</span> S[(S[*i] + S[*j] + <span class="tok-number">0x37</span>) &amp; <span class="tok-number">0xff</span>];
+}
+
+<span class="tok-comment">// KSA：用 8 字节密钥初始化 S 盒</span>
+<span class="tok-keyword">static</span> <span class="tok-keyword">void</span> <span class="tok-fn">ksa</span>(uint8_t S[<span class="tok-number">256</span>], <span class="tok-keyword">const</span> uint8_t key[<span class="tok-number">8</span>]) {
+    <span class="tok-keyword">for</span> (<span class="tok-keyword">int</span> i = <span class="tok-number">0</span>; i &lt; <span class="tok-number">256</span>; i++) {
+        S[i] = (uint8_t)i;
+    }
+
+    <span class="tok-keyword">int</span> j = <span class="tok-number">0x42</span>;
+    <span class="tok-keyword">for</span> (<span class="tok-keyword">int</span> i = <span class="tok-number">0</span>; i &lt; <span class="tok-number">256</span>; i++) {
+        j = (j + S[i] + key[i &amp; <span class="tok-number">7</span>] + <span class="tok-number">0x9E</span>) &amp; <span class="tok-number">0xff</span>;
+        <span class="tok-fn">swap</span>(&amp;S[i], &amp;S[j]);
+    }
+}
+
+<span class="tok-comment">// 加密/解密的RC4 变种</span>
+<span class="tok-keyword">static</span> <span class="tok-keyword">void</span> <span class="tok-fn">crypt</span>(uint8_t S[<span class="tok-number">256</span>], uint8_t *buf, <span class="tok-keyword">int</span> len) {
+    <span class="tok-keyword">int</span> i = <span class="tok-number">0</span>;
+    <span class="tok-keyword">int</span> j = <span class="tok-number">0x1d</span>;
+
+    <span class="tok-comment">// 丢弃前 8 个密钥流字节</span>
+    <span class="tok-keyword">for</span> (<span class="tok-keyword">int</span> k = <span class="tok-number">0</span>; k &lt; <span class="tok-number">8</span>; k++) {
+        (<span class="tok-keyword">void</span>)<span class="tok-fn">prga</span>(S, &amp;i, &amp;j);
+    }
+
+    <span class="tok-keyword">for</span> (<span class="tok-keyword">int</span> k = <span class="tok-number">0</span>; k &lt; len; k++) {
+        buf[k] ^= <span class="tok-fn">prga</span>(S, &amp;i, &amp;j);
+    }
+}</code></pre>
+<h4 id="魔改点">魔改点：</h4>
+<p>KSA 中 j 额外加了常量 0x9E：</p>
+<pre><code class="language-c">j = j + S[i] + key[i % <span class="tok-number">8</span>] + <span class="tok-number">0x9E</span>;</code></pre>
+<p>PRGA 中 j 不是标准 RC4 的 j + S[i]，而是：</p>
+<pre><code class="language-c">j = j + S[i] + i;</code></pre>
+<p>输出下标不是标准 RC4 的 S[(S[i] + S[j]) &amp; 0xff]，而是：</p>
+<pre><code class="language-c">S[(S[i] + S[j] + <span class="tok-number">0x37</span>) &amp; <span class="tok-number">0xff</span>]</code></pre>
+<p>初始 j 固定：KSA 是 0x42，PRGA 是 0x1d。</p>
+<p>加密前丢弃前 8 个密钥流字节。</p>
+<p>密钥固定为 8 字节：13 37 DE AD BE EF C0 DE。</p>
+<p>main 里还有一个 OOO00OO0... 函数，看起来是计算某种校验值/混淆函数，但最后只是：</p>
+<pre><code class="language-c">(<span class="tok-keyword">void</span>)(OOO00OO0O00O00OO0OO0OOOO0O000O0O0O000O0OO00O00O);</code></pre>
+<p>这是取函数地址然后丢掉，并没有调用它，所以对算法没有影响，属于干扰/混淆代码。</p>
+<p>解密思路也很直接：这是 XOR 流密码，加密和解密用同一个 crypt 函数。把密文数组复制出来，用同一密钥初始化 S 盒，再跑一遍 crypt，就能得到明文 flag。因为：</p>
+<pre><code class="language-c">密文 = 明文 ^ keystream;
+明文  = 密文 ^ keystream;</code></pre>
+<h4 id="exp">exp
+</h4>
+<pre><code class="language-python">S = <span class="tok-type">list</span>(<span class="tok-fn">range</span>(<span class="tok-number">256</span>))
+key = [<span class="tok-number">0x13</span>, <span class="tok-number">0x37</span>, <span class="tok-number">0xDE</span>, <span class="tok-number">0xAD</span>, <span class="tok-number">0xBE</span>, <span class="tok-number">0xEF</span>, <span class="tok-number">0xC0</span>, <span class="tok-number">0xDE</span>]
+
+<span class="tok-comment"># KSA</span>
+j = <span class="tok-number">0x42</span>
+<span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">256</span>):
+    j = (j + S[i] + key[i % <span class="tok-number">8</span>] + <span class="tok-number">0x9E</span>) &amp; <span class="tok-number">0xFF</span>
+    S[i], S[j] = S[j], S[i]
+
+<span class="tok-comment"># 密文</span>
+密文 = [
+    <span class="tok-number">0x5E</span>, <span class="tok-number">0x5D</span>, <span class="tok-number">0x7F</span>, <span class="tok-number">0xC7</span>, <span class="tok-number">0x21</span>, <span class="tok-number">0x26</span>, <span class="tok-number">0x94</span>, <span class="tok-number">0x07</span>, <span class="tok-number">0xE1</span>, <span class="tok-number">0x1A</span>,
+    <span class="tok-number">0xC0</span>, <span class="tok-number">0x9F</span>, <span class="tok-number">0xAB</span>, <span class="tok-number">0x64</span>, <span class="tok-number">0xFC</span>, <span class="tok-number">0x15</span>, <span class="tok-number">0x30</span>, <span class="tok-number">0xE3</span>, <span class="tok-number">0xBB</span>, <span class="tok-number">0x52</span>,
+    <span class="tok-number">0xD2</span>, <span class="tok-number">0xEC</span>, <span class="tok-number">0xB4</span>, <span class="tok-number">0x90</span>, <span class="tok-number">0x78</span>, <span class="tok-number">0x19</span>, <span class="tok-number">0x5F</span>, <span class="tok-number">0xFE</span>, <span class="tok-number">0x9B</span>, <span class="tok-number">0x1F</span>,
+    <span class="tok-number">0x43</span>, <span class="tok-number">0x86</span>, <span class="tok-number">0xD0</span>, <span class="tok-number">0x83</span>, <span class="tok-number">0x16</span>, <span class="tok-number">0x51</span>, <span class="tok-number">0x21</span>, <span class="tok-number">0x18</span>, <span class="tok-number">0xD7</span>, <span class="tok-number">0xCE</span>
+]
+
+<span class="tok-comment"># PRGA</span>
+i = <span class="tok-number">0</span>
+j = <span class="tok-number">0x1D</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">prga_byte</span>():
+    <span class="tok-keyword">global</span> i, j
+    i = (i + <span class="tok-number">1</span>) &amp; <span class="tok-number">0xFF</span>
+    j = (j + S[i] + i) &amp; <span class="tok-number">0xFF</span>
+    S[i], S[j] = S[j], S[i]
+    <span class="tok-keyword">return</span> S[(S[i] + S[j] + <span class="tok-number">0x37</span>) &amp; <span class="tok-number">0xFF</span>]
+
+<span class="tok-comment"># 丢弃前 8 个输出</span>
+<span class="tok-keyword">for</span> _ <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">8</span>):
+    <span class="tok-fn">prga_byte</span>()
+
+flag = <span class="tok-type">bytes</span>(c ^ <span class="tok-fn">prga_byte</span>() <span class="tok-keyword">for</span> c <span class="tok-keyword">in</span> 密文)
+<span class="tok-fn">print</span>(flag.<span class="tok-fn">decode</span>())</code></pre>
+
+            </div>
+        </article>
+
+        <div class="blog-foot-actions">
+            <a class="HaloButton primary" href="./index.html">返回博客列表</a>
+            <a class="HaloButton" href="https://github.com/MoHanFox/MoHanFox.github.io/issues/47" target="_blank" rel="noopener">在 GitHub 查看原文</a>
+        </div>
+
+                <section class="blog-comments">
+            <h2 class="blog-comments-title">评论</h2>
+            <!-- giscus 会把评论 iframe 放进这个容器 -->
+            <div class="giscus"></div>
+        <script src="https://giscus.app/client.js"
+        data-repo="MoHanFox/MoHanFox.github.io"
+        data-repo-id="R_kgDOUaoChQ"
+        data-category="Blog Chat"
+        data-category-id="DIC_kwDOUaoChc4DGpxu"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light"
+        data-lang="zh-CN"
+        loading="lazy"
+        crossorigin="anonymous"
+        async>
+        </script>
+        </section>
+    </main>
+
+    <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
+    <script src="../../assets/js/mermaid.js" defer></script>
+    <!-- 章节导航：滚动高亮 -->
+    <script src="../../assets/js/toc.js"></script>
+    <script src="../../assets/js/code-tools.js"></script>
+    <script src="../../assets/js/reading-progress.js"></script>
+</body>
+</html>

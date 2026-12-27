@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rose · 漠寒 MOHAN</title>
+    <meta name="description" content="反编译main 并去花 c // positive sp value has been detected, the output may be wrong! int64 fastcall sub401518() { int64 v0; // rbp int v2; // ebx puts(&quot;petal gate on…">
+
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <!-- 与列表页共用同一份博客样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
+    <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/mermaid.css">
+    <!-- 章节导航样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/toc.css">
+    <!-- 评论区样式（与博客样式分开，未启用评论时不加载） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/giscus.css">
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
+</head>
+<body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">post-48.md</span>
+    </div>
+
+        <aside class="blog-toc" data-toc aria-label="文章目录">
+        <p class="blog-toc-title">目录</p>
+        <nav class="blog-toc-nav">
+            <ul class="blog-toc-list">
+        <li class="blog-toc-item blog-toc-item--2"><a class="blog-toc-link" href="#%E8%BF%99%E6%98%AF%E4%B8%80%E4%B8%AA-TEAXTEA-%E5%8F%98%E7%A7%8D%E8%A7%A3%E5%AF%86" title="这是一个 TEA/XTEA 变种解密：" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">这是一个 TEA/XTEA 变种解密：</span></a></li>
+        <li class="blog-toc-item blog-toc-item--2"><a class="blog-toc-link" href="#%E6%95%B0%E6%8D%AE%E6%8F%90%E5%8F%96" title="数据提取" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">数据提取</span></a></li>
+        <li class="blog-toc-item blog-toc-item--2"><a class="blog-toc-link" href="#%E8%84%9A%E6%9C%AC" title="脚本" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">脚本</span></a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="blog-wrap">
+        <article>
+            <header class="blog-article-head">
+                <span class="blog-badge">GitHub Issue #48</span>
+                <h1 class="blog-article-title">Rose</h1>
+                <p class="blog-article-meta">
+                    <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-27">2026-12-27</time></span>
+                    
+                </p>
+                                <div class="blog-tags"><span class="blog-tag">二进制/CTF/极客大挑战2026-Reverse/Week1</span></div>
+            </header>
+
+            <!-- 正文由 Markdown 在构建时渲染为 HTML -->
+            <div class="blog-article">
+<p>反编译<code>main</code> 并去花</p>
+<pre><code class="language-c"><span class="tok-comment">// positive sp value has been detected, the output may be wrong!</span>
+__int64 __fastcall <span class="tok-fn">sub_401518</span>()
+{
+  __int64 v0; <span class="tok-comment">// rbp</span>
+  <span class="tok-keyword">int</span> v2; <span class="tok-comment">// ebx</span>
+
+  <span class="tok-fn">puts</span>(<span class="tok-string">&quot;petal gate online&quot;</span>);
+  <span class="tok-fn">puts</span>(<span class="tok-string">&quot;the witch forest is quiet tonight&quot;</span>);
+  <span class="tok-fn">printf</span>(<span class="tok-string">&quot;input: &quot;</span>);
+  <span class="tok-keyword">if</span> ( <span class="tok-fn">__isoc99_scanf</span>(<span class="tok-string">&quot;%127s&quot;</span>, v0 - <span class="tok-number">160</span>) != <span class="tok-number">1</span> )
+    <span class="tok-keyword">return</span> <span class="tok-number">1</span>;
+  v2 = <span class="tok-fn">sub_401234</span>();
+  *(_DWORD *)(v0 - <span class="tok-number">164</span>) = v2 ^ <span class="tok-fn">sub_401264</span>();
+  <span class="tok-keyword">if</span> ( <span class="tok-fn">sub_40132F</span>(v0 - <span class="tok-number">160</span>, <span class="tok-number">48</span>) )
+    <span class="tok-fn">puts</span>(<span class="tok-string">&quot;the roses part and the exit opens&quot;</span>);
+  <span class="tok-keyword">else</span>
+    <span class="tok-fn">puts</span>(<span class="tok-string">&quot;wrong&quot;</span>);
+  <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+<ul>
+<li><p>scanf(&quot;%127s&quot;, buf)：输入缓冲区最多 127 字节，位于 rbp-160。</p>
+</li>
+<li><p>ssub_401234() 返回 17（0x11）。</p>
+</li>
+<li><p>sub_401264() 的返回值与 0x11 异或，结果写入 rbp-164（输入缓冲区前一个 DWORD）。</p>
+</li>
+</ul>
+<p>最终调用 sub_40132F(buf, 48) 做校验，第二参数 48 说明 flag 长度为 48 字节。</p>
+<p><code>sub_40132F</code> 应该是一个 <code>check</code> 函数</p>
+<pre><code class="language-c"><span class="tok-keyword">int</span> __fastcall <span class="tok-fn">sub_40132F</span>(__int64 a1, __int64 n48)
+{
+  ((<span class="tok-keyword">void</span> (__fastcall *)(__int64, __int64))loc_401362)(a1, n48);
+  <span class="tok-fn">JUMPOUT</span>(<span class="tok-number">0x401362</span>);
+}</code></pre>
+<p>从<code>loc_401362</code>一路筛查下去，发现只能执行或必然执行<code>loc_401373</code>即<code>sub_4013BD</code></p>
+<pre><code class="language-c"><span class="tok-comment">// positive sp value has been detected, the output may be wrong!</span>
+__int64 __fastcall <span class="tok-fn">sub_4013BD</span>()
+{
+  <span class="tok-keyword">char</span> v0; <span class="tok-comment">// al</span>
+  __int64 v1; <span class="tok-comment">// rbp</span>
+
+  <span class="tok-keyword">if</span> ( v0 == -<span class="tok-number">23</span> )
+    <span class="tok-fn">JUMPOUT</span>(0xFFFFFFFF87A556E6LL); <span class="tok-comment">// 不可能执行</span>
+  <span class="tok-keyword">do</span>
+  {
+    *(_DWORD *)(v1 - <span class="tok-number">16</span>) = dword_402040[*(_QWORD *)(v1 - <span class="tok-number">40</span>)];
+    *(_DWORD *)(v1 - <span class="tok-number">12</span>) = dword_402040[*(_QWORD *)(v1 - <span class="tok-number">40</span>) + <span class="tok-number">1</span>];
+    <span class="tok-fn">sub_401292</span>((_DWORD *)(v1 - <span class="tok-number">16</span>), (_DWORD *)(v1 - <span class="tok-number">12</span>));
+    <span class="tok-keyword">for</span> ( *(_QWORD *)(v1 - <span class="tok-number">32</span>) = <span class="tok-number">0</span>; *(_QWORD *)(v1 - <span class="tok-number">32</span>) &lt;= 7u; ++*(_QWORD *)(v1 - <span class="tok-number">32</span>) )
+    {
+      *(_BYTE *)(v1 - <span class="tok-number">45</span>) = *(_BYTE *)(v1 - <span class="tok-number">16</span> + *(_QWORD *)(v1 - <span class="tok-number">32</span>));
+      <span class="tok-keyword">if</span> ( !*(_BYTE *)(v1 - <span class="tok-number">45</span>) )
+      {
+        *(_DWORD *)(v1 - <span class="tok-number">44</span>) = *(_BYTE *)(*(_QWORD *)(v1 - <span class="tok-number">56</span>) + *(_QWORD *)(v1 - <span class="tok-number">24</span>)) == <span class="tok-number">0</span>;
+        <span class="tok-fn">sub_4011F6</span>((_BYTE *)(v1 - <span class="tok-number">16</span>), <span class="tok-number">8</span>);
+        <span class="tok-keyword">return</span> *(<span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> *)(v1 - <span class="tok-number">44</span>);
+      }
+      <span class="tok-keyword">if</span> ( *(_BYTE *)(v1 - <span class="tok-number">45</span>) != *(_BYTE *)(*(_QWORD *)(v1 - <span class="tok-number">56</span>) + *(_QWORD *)(v1 - <span class="tok-number">24</span>)) )
+      {
+        <span class="tok-fn">sub_4011F6</span>((_BYTE *)(v1 - <span class="tok-number">16</span>), <span class="tok-number">8</span>);
+        <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+      }
+      ++*(_QWORD *)(v1 - <span class="tok-number">24</span>);
+    }
+    <span class="tok-fn">sub_4011F6</span>((_BYTE *)(v1 - <span class="tok-number">16</span>), <span class="tok-number">8</span>);
+    *(_QWORD *)(v1 - <span class="tok-number">40</span>) += 2LL;
+  }
+  <span class="tok-keyword">while</span> ( *(_QWORD *)(v1 - <span class="tok-number">40</span>) &lt;= 0xBu );
+  <span class="tok-keyword">return</span> *(_BYTE *)(*(_QWORD *)(v1 - <span class="tok-number">56</span>) + *(_QWORD *)(v1 - <span class="tok-number">24</span>)) == <span class="tok-number">0</span>;
+}</code></pre>
+<p>上述逻辑等价于</p>
+<pre><code class="language-c"><span class="tok-keyword">int</span> <span class="tok-fn">check</span>(<span class="tok-keyword">char</span> *input)
+{
+    uint8_t tmp[<span class="tok-number">8</span>];
+    <span class="tok-type">size_t</span> pos = <span class="tok-number">0</span>;
+    <span class="tok-type">size_t</span> idx = <span class="tok-number">0</span>;
+
+    <span class="tok-keyword">do</span> {
+        *(uint32_t *)(tmp + <span class="tok-number">0</span>) = dword_402040[idx];
+        *(uint32_t *)(tmp + <span class="tok-number">4</span>) = dword_402040[idx + <span class="tok-number">1</span>];
+        <span class="tok-fn">sub_401292</span>((uint32_t *)tmp, (uint32_t *)(tmp + <span class="tok-number">4</span>));
+
+        <span class="tok-keyword">for</span> (<span class="tok-type">size_t</span> i = <span class="tok-number">0</span>; i &lt;= <span class="tok-number">7</span>; i++) {
+            uint8_t c = tmp[i];
+            <span class="tok-keyword">if</span> (c == <span class="tok-number">0</span>)
+                <span class="tok-keyword">return</span> input[pos] == <span class="tok-number">0</span>;
+            <span class="tok-keyword">if</span> (c != input[pos])
+                <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+            pos++;
+        }
+        idx += <span class="tok-number">2</span>;
+    } <span class="tok-keyword">while</span> (idx &lt;= <span class="tok-number">0xB</span>);
+
+    <span class="tok-keyword">return</span> input[pos] == <span class="tok-number">0</span>;
+}</code></pre>
+<pre><code class="language-c">__int64 __fastcall <span class="tok-fn">sub_401292</span>(_DWORD *a1, _DWORD *a2)
+{
+  <span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> v3 = -<span class="tok-number">922480543</span>;   <span class="tok-comment">// 0xC9041061</span>
+  <span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> n24 = <span class="tok-number">24</span>;
+
+  <span class="tok-keyword">while</span> (<span class="tok-number">1</span>)
+  {
+    result = n24--;
+    <span class="tok-keyword">if</span> (!(_DWORD)result)
+      <span class="tok-keyword">break</span>;
+
+    *a2 -= <span class="tok-fn">sub_4011C7</span>(*a1, v3, dword_402020[((_BYTE)n24 + <span class="tok-number">1</span>) &amp; <span class="tok-number">3</span>]);
+    *a1 -= <span class="tok-fn">sub_401196</span>(*a2, v3, dword_402020[n24 &amp; <span class="tok-number">3</span>]);
+    v3 -= <span class="tok-number">1640531527</span>;              <span class="tok-comment">// 0x61C88647</span>
+  }
+  <span class="tok-keyword">return</span> result;
+}
+
+__int64 __fastcall <span class="tok-fn">sub_4011C7</span>(<span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> a1, <span class="tok-keyword">int</span> a2, <span class="tok-keyword">int</span> a3)
+{
+  <span class="tok-keyword">return</span> (((a1 &gt;&gt; <span class="tok-number">4</span>) ^ (<span class="tok-number">32</span> * a1)) + a1) ^ (a2 + a3);
+}
+
+__int64 __fastcall <span class="tok-fn">sub_401196</span>(<span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> a1, <span class="tok-keyword">int</span> a2, <span class="tok-keyword">int</span> a3)
+{
+  <span class="tok-keyword">return</span> (((a1 &gt;&gt; <span class="tok-number">6</span>) ^ (<span class="tok-number">8</span> * a1)) + a1) ^ (a2 + a3);
+}</code></pre>
+<h4 id="这是一个-TEAXTEA-变种解密">这是一个 TEA/XTEA 变种解密：</h4>
+<ul>
+<li><p>轮数：24</p>
+</li>
+<li><p>sum 初值：0xC9041061</p>
+</li>
+<li><p>delta：0x61C88647</p>
+</li>
+<li><p>每轮顺序：先更新 a2，再更新 a1</p>
+</li>
+<li><p>sub_4011C7 使用 (x &gt;&gt; 4) ^ (x &lt;&lt; 5)</p>
+</li>
+<li><p>sub_401196 使用 (x &gt;&gt; 6) ^ (x &lt;&lt; 3)</p>
+</li>
+<li><p>与标准 XTEA 的移位方式不同，因此不能直接使用现成库，需自行实现。</p>
+</li>
+</ul>
+<h4 id="数据提取">数据提取
+</h4>
+<p>Key：dword_402020[0..3]</p>
+<pre><code class="language-text">0x402020: D8 E5 00 55  → 0x5500E5D8
+0x402024: F3 53 2C BC  → 0xBC2C53F3
+0x402028: 49 02 62 7B  → 0x7B620249
+0x40202C: 12 BE 96 41  → 0x4196BE12</code></pre>
+<p>密文</p>
+<pre><code class="language-text">dword_402040[0-&gt;11]
+data = [
+    0xEA40E7EB, 0x62DE5A6D, 0xDFDCC586, 0x84C98E4F,
+    0xE74F6C22, 0xE6A6B127, 0x811A5291, 0x08A86FD8,
+    0x60438B29, 0xBC572D0B, 0x12A4749E, 0xA05A52C1,
+]</code></pre>
+<h4 id="脚本">脚本
+</h4>
+<pre><code class="language-python"><span class="tok-keyword">import</span> struct
+
+M = <span class="tok-number">0xFFFFFFFF</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">f1</span>(x, s, k):
+    <span class="tok-comment"># sub_4011C7: ((x &gt;&gt; 4) ^ (x &lt;&lt; 5)) + x) ^ (s + k)</span>
+    <span class="tok-keyword">return</span> ((((x &gt;&gt; <span class="tok-number">4</span>) ^ ((x &lt;&lt; <span class="tok-number">5</span>) &amp; M)) + x) &amp; M) ^ ((s + k) &amp; M)
+
+<span class="tok-keyword">def</span> <span class="tok-fn">f2</span>(y, s, k):
+    <span class="tok-comment"># sub_401196: ((y &gt;&gt; 6) ^ (y &lt;&lt; 3)) + y) ^ (s + k)</span>
+    <span class="tok-keyword">return</span> ((((y &gt;&gt; <span class="tok-number">6</span>) ^ ((y &lt;&lt; <span class="tok-number">3</span>) &amp; M)) + y) &amp; M) ^ ((s + k) &amp; M)
+
+key = [<span class="tok-number">0x5500E5D8</span>, <span class="tok-number">0xBC2C53F3</span>, <span class="tok-number">0x7B620249</span>, <span class="tok-number">0x4196BE12</span>]
+delta = <span class="tok-number">1640531527</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">decrypt_pair</span>(a1, a2):
+    s = (-<span class="tok-number">922480543</span>) &amp; M          <span class="tok-comment"># 0xC9041061</span>
+    <span class="tok-keyword">for</span> n <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">23</span>, -<span class="tok-number">1</span>, -<span class="tok-number">1</span>):   <span class="tok-comment"># 24 轮</span>
+        a2 = (a2 - <span class="tok-fn">f1</span>(a1, s, key[(n + <span class="tok-number">1</span>) &amp; <span class="tok-number">3</span>])) &amp; M
+        a1 = (a1 - <span class="tok-fn">f2</span>(a2, s, key[n &amp; <span class="tok-number">3</span>])) &amp; M
+        s = (s - delta) &amp; M
+    <span class="tok-keyword">return</span> a1, a2
+
+data = [
+    <span class="tok-number">0xEA40E7EB</span>, <span class="tok-number">0x62DE5A6D</span>, <span class="tok-number">0xDFDCC586</span>, <span class="tok-number">0x84C98E4F</span>,
+    <span class="tok-number">0xE74F6C22</span>, <span class="tok-number">0xE6A6B127</span>, <span class="tok-number">0x811A5291</span>, <span class="tok-number">0x08A86FD8</span>,
+    <span class="tok-number">0x60438B29</span>, <span class="tok-number">0xBC572D0B</span>, <span class="tok-number">0x12A4749E</span>, <span class="tok-number">0xA05A52C1</span>,
+]
+
+flag = b<span class="tok-string">&quot;&quot;</span>
+<span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">0</span>, <span class="tok-number">12</span>, <span class="tok-number">2</span>):
+    a1, a2 = <span class="tok-fn">decrypt_pair</span>(data[i], data[i + <span class="tok-number">1</span>])
+    flag += struct.<span class="tok-fn">pack</span>(<span class="tok-string">&quot;&lt;II&quot;</span>, a1, a2)
+
+<span class="tok-fn">print</span>(flag.<span class="tok-fn">decode</span>())</code></pre>
+
+            </div>
+        </article>
+
+        <div class="blog-foot-actions">
+            <a class="HaloButton primary" href="./index.html">返回博客列表</a>
+            <a class="HaloButton" href="https://github.com/MoHanFox/MoHanFox.github.io/issues/48" target="_blank" rel="noopener">在 GitHub 查看原文</a>
+        </div>
+
+                <section class="blog-comments">
+            <h2 class="blog-comments-title">评论</h2>
+            <!-- giscus 会把评论 iframe 放进这个容器 -->
+            <div class="giscus"></div>
+        <script src="https://giscus.app/client.js"
+        data-repo="MoHanFox/MoHanFox.github.io"
+        data-repo-id="R_kgDOUaoChQ"
+        data-category="Blog Chat"
+        data-category-id="DIC_kwDOUaoChc4DGpxu"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light"
+        data-lang="zh-CN"
+        loading="lazy"
+        crossorigin="anonymous"
+        async>
+        </script>
+        </section>
+    </main>
+
+    <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
+    <script src="../../assets/js/mermaid.js" defer></script>
+    <!-- 章节导航：滚动高亮 -->
+    <script src="../../assets/js/toc.js"></script>
+    <script src="../../assets/js/code-tools.js"></script>
+    <script src="../../assets/js/reading-progress.js"></script>
+</body>
+</html>
