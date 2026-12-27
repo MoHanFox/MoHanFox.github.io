@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>王座之间 · 漠寒 MOHAN</title>
+    <meta name="description" content="王座之间 主程序 kingdom.exe 在运行后，打开子程序 prisor.exe --body，但是不会立即启用，而是在挂起后传入 48 字节，再运行 为 text byte14001B350 = [0x4C, 0xF5, 0xA4, 0xD9, 0x9E, 0xD4, 0xFD, 0xCD, 0x90, 0xC…">
+
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <!-- 与列表页共用同一份博客样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
+    <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/mermaid.css">
+
+    <!-- 评论区样式（与博客样式分开，未启用评论时不加载） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/giscus.css">
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
+</head>
+<body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">post-60.md</span>
+    </div>
+
+    
+
+    <main class="blog-wrap">
+        <article>
+            <header class="blog-article-head">
+                <span class="blog-badge">GitHub Issue #60</span>
+                <h1 class="blog-article-title">王座之间</h1>
+                <p class="blog-article-meta">
+                    <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-27">2026-12-27</time></span>
+                    
+                </p>
+                                <div class="blog-tags"><span class="blog-tag">二进制/CTF/极客大挑战2026-Reverse/Week3</span></div>
+            </header>
+
+            <!-- 正文由 Markdown 在构建时渲染为 HTML -->
+            <div class="blog-article">
+<h3 id="王座之间">王座之间</h3>
+<p>主程序 kingdom.exe 在运行后，打开子程序 prisor.exe --body，但是不会立即启用，而是在挂起后传入 48 字节，再运行</p>
+<p>为</p>
+<pre><code class="language-text">byte_14001B350 = [0x4C, 0xF5, 0xA4, 0xD9, 0x9E, 0xD4, 0xFD, 0xCD, 0x90, 0xCC, 0xB7, 0x59, 0x23, 0x42, 0x0B, 0xBB, 0x44, 0x3C, 0xAC, 0x07, 0xB8, 0xDF, 0x5A, 0x4F, 0x5B, 0x25, 0x43, 0x01, 0xCD, 0x31, 0xAD, 0x4B, 0x10, 0x37, 0x51, 0xE5, 0xF7, 0x79, 0x00, 0xCC, 0x99, 0xA6, 0x1C, 0xDE, 0xD1, 0x90, 0xCB, 0xF0]</code></pre>
+<p>以上数据写入的内存，子进程通过搜索内存，正好搜索到父进程开辟的虚拟内存，把上面的数据读了出来</p>
+<p>赋值</p>
+<pre><code class="language-c">v9 = *((_OWORD *)Buffer.BaseAddress + <span class="tok-number">1</span>);   [<span class="tok-number">16</span>-<span class="tok-number">31</span>]
+v29 = *(_OWORD *)Buffer.BaseAddress;        [<span class="tok-number">0</span>-<span class="tok-number">15</span>]
+v10 = *((_OWORD *)Buffer.BaseAddress + <span class="tok-number">2</span>);  [<span class="tok-number">32</span>-<span class="tok-number">48</span>]</code></pre>
+<p>接下来</p>
+<pre><code class="language-c">        <span class="tok-keyword">do</span>
+          <span class="tok-fn">sub_140001000</span>(a1: &amp;v29 + v8++, a2: <span class="tok-string">&quot;DeadCell-King&quot;</span>, a3: <span class="tok-number">1128614988</span>);
+        <span class="tok-keyword">while</span> ( v8 &lt; <span class="tok-number">3</span> );</code></pre>
+<p>密钥被 16 为单位分批加密，key 显示成 DeadCell-King，但函数实际取了 16 字节，多出来的滚木就越界往后读取了。</p>
+<pre><code class="language-text">.rdata:0000000140011348 aDeadcellKing   db &#39;DeadCell-King&#39;,0    ; DATA XREF: wmain+1A9↑o
+.rdata:0000000140011356                 db  17h
+.rdata:0000000140011357                 db  29h ; )</code></pre>
+<p>所以解密的 key 为 <code>4465616443656c6c2d4b696e67001729</code></p>
+<p>解密脚本可被还原为</p>
+<pre><code class="language-python"><span class="tok-keyword">def</span> <span class="tok-fn">rol</span>(x, n, bits=<span class="tok-number">32</span>):
+    n %= bits
+    mask = (<span class="tok-number">1</span> &lt;&lt; bits) - <span class="tok-number">1</span>
+    <span class="tok-keyword">return</span> ((x &lt;&lt; n) | ((x &amp; mask) &gt;&gt; ((bits-n) % bits))) &amp; mask
+
+<span class="tok-keyword">def</span> <span class="tok-fn">fnv</span>(data):
+    s=<span class="tok-number">0x811c9dc5</span>
+    <span class="tok-keyword">for</span> c <span class="tok-keyword">in</span> data: s=((s^c)*<span class="tok-number">16777619</span>)&amp;MASK
+    <span class="tok-keyword">return</span> s
+
+<span class="tok-keyword">def</span> <span class="tok-fn">decrypt</span>(block, key, seed):
+    keys=[x^seed^c <span class="tok-keyword">for</span> x,c <span class="tok-keyword">in</span> <span class="tok-fn">zip</span>(struct.<span class="tok-fn">unpack</span>(<span class="tok-string">&quot;&lt;4I&quot;</span>,key),b<span class="tok-string">&quot;KING&quot;</span>)]
+    <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>,<span class="tok-number">32</span>):
+        keys.<span class="tok-fn">append</span>((<span class="tok-fn">rol</span>(keys[i-<span class="tok-number">3</span>]^keys[i-<span class="tok-number">2</span>]^keys[i-<span class="tok-number">1</span>],<span class="tok-number">7</span>)^<span class="tok-number">4129</span>*i^<span class="tok-number">0x9e3779b9</span>)&amp;MASK)
+    v=<span class="tok-type">list</span>(struct.<span class="tok-fn">unpack</span>(<span class="tok-string">&quot;&lt;4I&quot;</span>,block))
+    <span class="tok-keyword">for</span> r <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">31</span>,-<span class="tok-number">1</span>,-<span class="tok-number">1</span>):
+        i=r&amp;<span class="tok-number">3</span>; x=keys[r]
+        <span class="tok-keyword">for</span> j <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>):
+            <span class="tok-keyword">if</span> j!=i: x^=v[j]
+        t=<span class="tok-fn">sum</span>(((((<span class="tok-number">29</span>*((x&gt;&gt;(<span class="tok-number">8</span>*j))&amp;<span class="tok-number">255</span>)+<span class="tok-number">99</span>)&amp;<span class="tok-number">255</span>)^<span class="tok-fn">rol</span>((x&gt;&gt;(<span class="tok-number">8</span>*j))&amp;<span class="tok-number">255</span>,<span class="tok-number">1</span>,<span class="tok-number">8</span>))&lt;&lt;(<span class="tok-number">8</span>*j)) <span class="tok-keyword">for</span> j <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>))
+        v[i]=(v[i]^t^<span class="tok-fn">rol</span>(t,-<span class="tok-number">5</span>)^<span class="tok-fn">rol</span>(t,-<span class="tok-number">13</span>)^<span class="tok-fn">rol</span>(t,-<span class="tok-number">21</span>)^<span class="tok-fn">rol</span>(t,-<span class="tok-number">29</span>)^(<span class="tok-number">19</span>*r))&amp;MASK
+    <span class="tok-keyword">return</span> struct.<span class="tok-fn">pack</span>(<span class="tok-string">&quot;&lt;4I&quot;</span>,*v)</code></pre>
+<p>程序有两大块校验</p>
+<p>第一大块是校验 key 和 seed 有没有问题，我没有对程序改动，牌没有问题</p>
+<p>主要是第二块</p>
+<p>伪代码可以看作</p>
+<pre><code class="language-python"><span class="tok-keyword">def</span> <span class="tok-fn">verify_input</span>(data):
+    <span class="tok-keyword">if</span> <span class="tok-fn">len</span>(data) != <span class="tok-number">39</span>:
+        <span class="tok-keyword">return</span> False
+
+    <span class="tok-keyword">return</span> <span class="tok-fn">fnv</span>(data) == <span class="tok-number">0x3823C792</span></code></pre>
+<p>解密</p>
+<pre><code class="language-python"><span class="tok-keyword">def</span> <span class="tok-fn">solve</span>(advanced=False):
+    ct = [<span class="tok-number">0x4C</span>, <span class="tok-number">0xF5</span>, <span class="tok-number">0xA4</span>, <span class="tok-number">0xD9</span>, <span class="tok-number">0x9E</span>, <span class="tok-number">0xD4</span>, <span class="tok-number">0xFD</span>, <span class="tok-number">0xCD</span>, <span class="tok-number">0x90</span>, <span class="tok-number">0xCC</span>, <span class="tok-number">0xB7</span>, <span class="tok-number">0x59</span>, <span class="tok-number">0x23</span>, <span class="tok-number">0x42</span>, <span class="tok-number">0x0B</span>, <span class="tok-number">0xBB</span>, <span class="tok-number">0x44</span>, <span class="tok-number">0x3C</span>, <span class="tok-number">0xAC</span>, <span class="tok-number">0x07</span>, <span class="tok-number">0xB8</span>, <span class="tok-number">0xDF</span>, <span class="tok-number">0x5A</span>, <span class="tok-number">0x4F</span>, <span class="tok-number">0x5B</span>, <span class="tok-number">0x25</span>, <span class="tok-number">0x43</span>, <span class="tok-number">0x01</span>, <span class="tok-number">0xCD</span>, <span class="tok-number">0x31</span>, <span class="tok-number">0xAD</span>, <span class="tok-number">0x4B</span>, <span class="tok-number">0x10</span>, <span class="tok-number">0x37</span>, <span class="tok-number">0x51</span>, <span class="tok-number">0xE5</span>, <span class="tok-number">0xF7</span>, <span class="tok-number">0x79</span>, <span class="tok-number">0x00</span>, <span class="tok-number">0xCC</span>, <span class="tok-number">0x99</span>, <span class="tok-number">0xA6</span>, <span class="tok-number">0x1C</span>, <span class="tok-number">0xDE</span>, <span class="tok-number">0xD1</span>, <span class="tok-number">0x90</span>, <span class="tok-number">0xCB</span>, <span class="tok-number">0xF0</span>]
+    
+    <span class="tok-comment"># The binary consumes 16 bytes, including bytes following the string terminator.</span>
+    key=<span class="tok-type">bytes</span>.<span class="tok-fn">fromhex</span>(<span class="tok-string">&quot;4465616443656c6c2d4b696e67001729&quot;</span>)
+    
+    plain=b<span class="tok-string">&quot;&quot;</span>.<span class="tok-fn">join</span>(<span class="tok-fn">decrypt</span>(ct[i:i+<span class="tok-number">16</span>],key,<span class="tok-number">0x43454c4c</span>) <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">0</span>,<span class="tok-number">48</span>,<span class="tok-number">16</span>))
+    
+    mask=<span class="tok-type">bytes</span>.<span class="tok-fn">fromhex</span>(<span class="tok-string">&quot;2154356be55714b4b9ecad834dff6c2c1104453bd587c484e99cfd53bd2f5c7c413495cb05b7b4&quot;</span>)
+    
+    flag=<span class="tok-type">bytes</span>(a^b <span class="tok-keyword">for</span> a,b <span class="tok-keyword">in</span> <span class="tok-fn">zip</span>(plain,mask))
+    <span class="tok-keyword">assert</span> <span class="tok-fn">len</span>(flag)==<span class="tok-number">39</span> <span class="tok-keyword">and</span> <span class="tok-fn">fnv</span>(flag)==<span class="tok-number">0x3823c792</span>
+    <span class="tok-fn">print</span>(flag.<span class="tok-fn">decode</span>(<span class="tok-string">&quot;ascii&quot;</span>))
+    <span class="tok-keyword">return</span> flag</code></pre>
+<p>其实省事情的话，key是可以 attach dump 出来的，不过程序有反调试和傀儡进程，需要自行 nop</p>
+
+            </div>
+        </article>
+
+        <div class="blog-foot-actions">
+            <a class="HaloButton primary" href="./index.html">返回博客列表</a>
+            <a class="HaloButton" href="https://github.com/MoHanFox/MoHanFox.github.io/issues/60" target="_blank" rel="noopener">在 GitHub 查看原文</a>
+        </div>
+
+                <section class="blog-comments">
+            <h2 class="blog-comments-title">评论</h2>
+            <!-- giscus 会把评论 iframe 放进这个容器 -->
+            <div class="giscus"></div>
+        <script src="https://giscus.app/client.js"
+        data-repo="MoHanFox/MoHanFox.github.io"
+        data-repo-id="R_kgDOUaoChQ"
+        data-category="Blog Chat"
+        data-category-id="DIC_kwDOUaoChc4DGpxu"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light"
+        data-lang="zh-CN"
+        loading="lazy"
+        crossorigin="anonymous"
+        async>
+        </script>
+        </section>
+    </main>
+
+    <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
+    <script src="../../assets/js/mermaid.js" defer></script>
+
+    <script src="../../assets/js/code-tools.js"></script>
+    <script src="../../assets/js/reading-progress.js"></script>
+</body>
+</html>

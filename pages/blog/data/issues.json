@@ -1,8 +1,26 @@
 {
-  "generatedAt": "2026-12-27T11:11:58.772Z",
+  "generatedAt": "2026-12-27T11:14:20.351Z",
   "repo": "MoHanFox/MoHanFox.github.io",
-  "count": 19,
+  "count": 20,
   "issues": [
+    {
+      "number": 60,
+      "title": "王座之间",
+      "author": "MoHanFox",
+      "url": "https://github.com/MoHanFox/MoHanFox.github.io/issues/60",
+      "state": "open",
+      "createdAt": "2026-12-27T11:14:00Z",
+      "updatedAt": "2026-12-27T11:14:00Z",
+      "labels": [
+        "blog",
+        "二进制/CTF/极客大挑战2026-Reverse/Week3"
+      ],
+      "tags": [
+        "二进制/CTF/极客大挑战2026-Reverse/Week3"
+      ],
+      "body": "### 王座之间\n\n主程序 kingdom.exe 在运行后，打开子程序 prisor.exe --body，但是不会立即启用，而是在挂起后传入 48 字节，再运行\n\n为\n\n```text\nbyte_14001B350 = [0x4C, 0xF5, 0xA4, 0xD9, 0x9E, 0xD4, 0xFD, 0xCD, 0x90, 0xCC, 0xB7, 0x59, 0x23, 0x42, 0x0B, 0xBB, 0x44, 0x3C, 0xAC, 0x07, 0xB8, 0xDF, 0x5A, 0x4F, 0x5B, 0x25, 0x43, 0x01, 0xCD, 0x31, 0xAD, 0x4B, 0x10, 0x37, 0x51, 0xE5, 0xF7, 0x79, 0x00, 0xCC, 0x99, 0xA6, 0x1C, 0xDE, 0xD1, 0x90, 0xCB, 0xF0]\n```\n\n以上数据写入的内存，子进程通过搜索内存，正好搜索到父进程开辟的虚拟内存，把上面的数据读了出来\n\n赋值\n\n```c\nv9 = *((_OWORD *)Buffer.BaseAddress + 1);   [16-31]\nv29 = *(_OWORD *)Buffer.BaseAddress;        [0-15]\nv10 = *((_OWORD *)Buffer.BaseAddress + 2);  [32-48]\n```\n\n接下来\n\n```c\n        do\n          sub_140001000(a1: &v29 + v8++, a2: \"DeadCell-King\", a3: 1128614988);\n        while ( v8 < 3 );\n```\n\n密钥被 16 为单位分批加密，key 显示成 DeadCell-King，但函数实际取了 16 字节，多出来的滚木就越界往后读取了。\n\n```text\n.rdata:0000000140011348 aDeadcellKing   db 'DeadCell-King',0    ; DATA XREF: wmain+1A9↑o\n.rdata:0000000140011356                 db  17h\n.rdata:0000000140011357                 db  29h ; )\n```\n\n所以解密的 key 为 `4465616443656c6c2d4b696e67001729`\n\n解密脚本可被还原为\n\n```python\ndef rol(x, n, bits=32):\n    n %= bits\n    mask = (1 << bits) - 1\n    return ((x << n) | ((x & mask) >> ((bits-n) % bits))) & mask\n\ndef fnv(data):\n    s=0x811c9dc5\n    for c in data: s=((s^c)*16777619)&MASK\n    return s\n\ndef decrypt(block, key, seed):\n    keys=[x^seed^c for x,c in zip(struct.unpack(\"<4I\",key),b\"KING\")]\n    for i in range(4,32):\n        keys.append((rol(keys[i-3]^keys[i-2]^keys[i-1],7)^4129*i^0x9e3779b9)&MASK)\n    v=list(struct.unpack(\"<4I\",block))\n    for r in range(31,-1,-1):\n        i=r&3; x=keys[r]\n        for j in range(4):\n            if j!=i: x^=v[j]\n        t=sum(((((29*((x>>(8*j))&255)+99)&255)^rol((x>>(8*j))&255,1,8))<<(8*j)) for j in range(4))\n        v[i]=(v[i]^t^rol(t,-5)^rol(t,-13)^rol(t,-21)^rol(t,-29)^(19*r))&MASK\n    return struct.pack(\"<4I\",*v)\n```\n\n程序有两大块校验\n\n第一大块是校验 key 和 seed 有没有问题，我没有对程序改动，牌没有问题\n\n主要是第二块\n\n伪代码可以看作\n\n```python\ndef verify_input(data):\n    if len(data) != 39:\n        return False\n\n    return fnv(data) == 0x3823C792\n```\n\n解密\n\n```python\ndef solve(advanced=False):\n    ct = [0x4C, 0xF5, 0xA4, 0xD9, 0x9E, 0xD4, 0xFD, 0xCD, 0x90, 0xCC, 0xB7, 0x59, 0x23, 0x42, 0x0B, 0xBB, 0x44, 0x3C, 0xAC, 0x07, 0xB8, 0xDF, 0x5A, 0x4F, 0x5B, 0x25, 0x43, 0x01, 0xCD, 0x31, 0xAD, 0x4B, 0x10, 0x37, 0x51, 0xE5, 0xF7, 0x79, 0x00, 0xCC, 0x99, 0xA6, 0x1C, 0xDE, 0xD1, 0x90, 0xCB, 0xF0]\n    \n    # The binary consumes 16 bytes, including bytes following the string terminator.\n    key=bytes.fromhex(\"4465616443656c6c2d4b696e67001729\")\n    \n    plain=b\"\".join(decrypt(ct[i:i+16],key,0x43454c4c) for i in range(0,48,16))\n    \n    mask=bytes.fromhex(\"2154356be55714b4b9ecad834dff6c2c1104453bd587c484e99cfd53bd2f5c7c413495cb05b7b4\")\n    \n    flag=bytes(a^b for a,b in zip(plain,mask))\n    assert len(flag)==39 and fnv(flag)==0x3823c792\n    print(flag.decode(\"ascii\"))\n    return flag\n```\n\n其实省事情的话，key是可以 attach dump 出来的，不过程序有反调试和傀儡进程，需要自行 nop",
+      "excerpt": "### 王座之间 主程序 kingdom.exe 在运行后，打开子程序 prisor.exe --body，但是不会立即启用，而是在挂起后传入 48 字节，再运行 为 ```text byte_14001B350 = [0x4C, 0xF5, 0xA4, 0xD9, 0x9E, 0xD4, 0xFD, 0xCD, 0x90, 0xCC, 0xB7, 0x59, 0x23, 0x42, 0x0"
+    },
     {
       "number": 59,
       "title": "Game of Flags",
