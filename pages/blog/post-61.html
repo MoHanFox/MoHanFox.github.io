@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三叶草少女的封存画册 · 漠寒 MOHAN</title>
+    <meta name="description" content="三叶草少女的封存画册 检查全文，看上去只有加密逻辑没有解密逻辑，而且存在反调试。 经过静态分析找到加密算法所在位置">
+
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <!-- 与列表页共用同一份博客样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
+    <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/mermaid.css">
+
+    <!-- 评论区样式（与博客样式分开，未启用评论时不加载） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/giscus.css">
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
+</head>
+<body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">post-61.md</span>
+    </div>
+
+    
+
+    <main class="blog-wrap">
+        <article>
+            <header class="blog-article-head">
+                <span class="blog-badge">GitHub Issue #61</span>
+                <h1 class="blog-article-title">三叶草少女的封存画册</h1>
+                <p class="blog-article-meta">
+                    <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-27">2026-12-27</time></span>
+                    
+                </p>
+                                <div class="blog-tags"><span class="blog-tag">二进制/CTF/极客大挑战2026-Reverse/Week4</span></div>
+            </header>
+
+            <!-- 正文由 Markdown 在构建时渲染为 HTML -->
+            <div class="blog-article">
+<h3 id="三叶草少女的封存画册">三叶草少女的封存画册</h3>
+&lt;img width=&quot;562&quot; height=&quot;105&quot; alt=&quot;img_11&quot; src=&quot;https://github.com/user-attachments/assets/e6992aee-b767-4591-a79a-1a8e00259446&quot; /&gt;
+<p>检查全文，看上去只有加密逻辑没有解密逻辑，而且存在反调试。</p>
+<p>经过静态分析找到加密算法所在位置</p>
+<pre><code class="language-text">sub_140001180()
+    |
+    +-- 参数合法性检查
+    |
+    +-- 计算填充后长度
+    |
+    +-- 检查输出缓冲区容量
+    |
+    +-- sub_140002A80()
+    |       |
+    |       +-- 检查调试状态
+    |       +-- 读取系统共享数据
+    |       +-- 生成环境参数
+    |
+    +-- sub_140001360()
+    |       |
+    |       +-- AES-256 风格密钥扩展
+    |       +-- 生成240字节轮密钥
+    |
+    +-- memcpy()
+    |       |
+    |       +-- 复制明文
+    |
+    +-- PKCS#7 Padding
+    |
+    +-- for (i = 0; i &lt; length; i += 16)
+    |       |
+    |       +-- sub_1400012D0()
+    |               |
+    |               +-- 初始 AddRoundKey
+    |               +-- 13轮完整变换
+    |               +-- 最后一轮变换
+    |
+    +-- 返回密文长度
+    |
+    +-- 清理240字节轮密钥
+    |
+    +-- return 1</code></pre>
+<p>其中 ASE 部分是被魔改了。修改了 AddRoundKey 操作的自定义分组加密算法。每一轮使用的轮密钥，都被额外 XOR 了一个重复 16 次的环境字节。</p>
+<p>继续查找发现 sub_140002A80 涉及到了反调试相关，一旦处于调试状态，其中的 0xA6 和 0x3D，就成 0xF1 和 0xAC，最后的返回值就有所不同。
+原本情况下的环境参数应该是 <code>0xA63D</code></p>
+<p>最后 sub_140002A80 的返回值 <code>0xA63D</code> 用作 AES 拓展算法(sub_140001360) 以及 轮密钥加里每个字节的异或</p>
+<p>由于 SHIBYTE 是 IDA Hex-Rays 反编译器提供的一个宏，作用是：从一个整数中提取最高有效字节，并将其作为有符号 8 位整数处理。 它和 HIBYTE 很像，但两者有一个重要区别：SHIBYTE 是有符号的，HIBYTE 通常是无符号的。</p>
+<p>所以等效于</p>
+<ul>
+<li>密钥扩展里每 32 字节异或 Rcon 的时候多异或一个 0xA6；</li>
+<li>轮密钥加里每个字节多异或一个 0x3D。</li>
+</ul>
+<p>加密部分算是分析完毕，接下来就是怎么获取 Key</p>
+<p>经过分析，key 来源于从 main 在调 PakUnpacker_KeyReady 之前，程序从一个全局对象偏移 0x48 处取出一个回调函数指针直接调用，用来生成 32 字节的 key。</p>
+<p>对这个全局对象按 X 查交叉引用，就能摸到给它赋回调指针的初始化函数；再对这个初始化函数往上追一层交叉引用，就能直接定位到 .CRT$XCU 节（CRT 全局初始化表，程序在进 main 之前就会按顺序先跑一遍）。</p>
+<p>实际上，程序获取 key 的 func 是 2950</p>
+<p>在 <code>.CRT$XCU</code> 里可以看到 3 个入口：</p>
+<ul>
+<li>第一个是单纯的调试器拦截（查 IsDebuggerPresent、CheckRemoteDebuggerPresent、PEB 和 DebugPort，命中直接断下退出）；</li>
+<li>第二个进到环境检查（查 PEB、NtGlobalFlag、进程堆标志，顺带扫了一圈模块和环境变量防 Frida），正常分支解出第一段 8 字节 key；</li>
+<li>第三个就是刚才追到的回调注册函数，拼接 key（没有加密）</li>
+</ul>
+<p>从 qword_140044D50 [n] 开始拼接</p>
+<p>不过太麻烦了不如直接过滤掉反调试在 key 好了的时候直接 dump</p>
+&lt;img width=&quot;1166&quot; height=&quot;428&quot; alt=&quot;img_12&quot; src=&quot;https://github.com/user-attachments/assets/7a7a88ec-d502-42fe-8447-a87cef237304&quot; /&gt;
+&lt;img width=&quot;899&quot; height=&quot;466&quot; alt=&quot;img_13&quot; src=&quot;https://github.com/user-attachments/assets/d50a2ba9-5ed8-4791-ae66-1a43f2374f41&quot; /&gt;
+<pre><code class="language-text">Buf2:
+41DFDA7983871F2F9C5E4D6496E0F14D9CB1498BD2FC372585853D7428B11EBA
+
+Buf1:
+8768E02D62D28687AB9AF97014DE93103F19A3A11EF6BA73099E1B161D87E022</code></pre>
+<p>测试几轮发现Buf2的值一直在变，追踪后发现</p>
+&lt;img width=&quot;1033&quot; height=&quot;659&quot; alt=&quot;img_14&quot; src=&quot;https://github.com/user-attachments/assets/f6922591-5c9b-4433-af26-85220c933800&quot; /&gt;
+<p>密钥生成过程中调用了一个反调试的方法 <code>sub_7FF66DA61E20</code> 采用了时间戳，应该是用来干扰密钥生成的，所以正常的 v8 应该是 0</p>
+&lt;img width=&quot;2560&quot; height=&quot;1392&quot; alt=&quot;img_15&quot; src=&quot;https://github.com/user-attachments/assets/24e58b41-8abf-471d-8bf0-82895840f9a3&quot; /&gt;
+<pre><code class="language-text">840696A89596F4442A540069686753219CB1498BD2FC372585853D7428B11EBA</code></pre>
+<p>结合以上信息得出 拓展key 方法</p>
+<pre><code class="language-python"><span class="tok-keyword">def</span> <span class="tok-fn">expand_key</span>(key):
+    w = <span class="tok-fn">bytearray</span>(key)
+    rcon_idx = <span class="tok-number">0</span>
+
+    <span class="tok-keyword">while</span> <span class="tok-fn">len</span>(w) &lt; <span class="tok-number">240</span>:
+        t = <span class="tok-type">list</span>(w[-<span class="tok-number">4</span>:])
+
+        <span class="tok-keyword">if</span> <span class="tok-fn">len</span>(w) % <span class="tok-number">32</span> == <span class="tok-number">0</span>:
+            t = [SBOX[t[<span class="tok-number">1</span>]], SBOX[t[<span class="tok-number">2</span>]],
+                 SBOX[t[<span class="tok-number">3</span>]], SBOX[t[<span class="tok-number">0</span>]]]
+
+            t[<span class="tok-number">0</span>] ^= RCON[rcon_idx] ^ <span class="tok-number">0xA6</span>
+            rcon_idx += <span class="tok-number">1</span>
+
+        <span class="tok-keyword">elif</span> <span class="tok-fn">len</span>(w) % <span class="tok-number">32</span> == <span class="tok-number">16</span>:
+            t = [SBOX[b] <span class="tok-keyword">for</span> b <span class="tok-keyword">in</span> t]
+
+        <span class="tok-keyword">for</span> b <span class="tok-keyword">in</span> t:
+            w.<span class="tok-fn">append</span>(w[-<span class="tok-number">32</span>] ^ b)
+
+    <span class="tok-keyword">return</span> <span class="tok-type">bytes</span>(w)</code></pre>
+<p>和 AddRoundKey</p>
+<pre><code class="language-python"><span class="tok-keyword">def</span> <span class="tok-fn">decrypt_block</span>(block: <span class="tok-type">bytes</span>, rk: <span class="tok-type">bytes</span>) -&gt; <span class="tok-type">bytes</span>:
+    state = [block[i] ^ rk[<span class="tok-number">14</span> * <span class="tok-number">16</span> + i] ^ <span class="tok-number">0x3D</span> <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">16</span>)]
+    <span class="tok-keyword">for</span> rnd <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">13</span>, <span class="tok-number">0</span>, -<span class="tok-number">1</span>):
+        state = <span class="tok-fn">inv_shift_rows</span>(state)
+        state = [INV_SBOX[x] <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> state]
+        state = [state[i] ^ rk[rnd * <span class="tok-number">16</span> + i] ^ <span class="tok-number">0x3D</span> <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">16</span>)]
+        state = <span class="tok-fn">inv_mix_columns</span>(state)
+    state = <span class="tok-fn">inv_shift_rows</span>(state)
+    state = [INV_SBOX[x] <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> state]
+    state = [state[i] ^ rk[i] ^ <span class="tok-number">0x3D</span> <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">16</span>)]
+    <span class="tok-keyword">return</span> <span class="tok-type">bytes</span>(state)</code></pre>
+<p>解密脚本</p>
+<pre><code class="language-python"><span class="tok-string">``</span>`python
+<span class="tok-keyword">import</span> sys
+<span class="tok-keyword">from</span> pathlib <span class="tok-keyword">import</span> Path
+
+
+<span class="tok-comment"># =========================</span>
+<span class="tok-comment"># AES 常量</span>
+<span class="tok-comment"># =========================</span>
+
+SBOX = <span class="tok-type">bytes</span>.<span class="tok-fn">fromhex</span>(
+    <span class="tok-string">&quot;637c777bf26b6fc53001672bfed7ab76ca82c97dfa5947f0add4a2af9ca472c0&quot;</span>
+    <span class="tok-string">&quot;b7fd9326363ff7cc34a5e5f171d8311504c723c31896059a071280e2eb27b275&quot;</span>
+    <span class="tok-string">&quot;09832c1a1b6e5aa0523bd6b329e32f8453d100ed20fcb15b6acbbe394a4c58cf&quot;</span>
+    <span class="tok-string">&quot;d0efaafb434d338545f9027f503c9fa851a3408f929d38f5bcb6da2110fff3d2&quot;</span>
+    <span class="tok-string">&quot;cd0c13ec5f974417c4a77e3d645d197360814fdc222a908846eeb814de5e0bdb&quot;</span>
+    <span class="tok-string">&quot;e0323a0a4906245cc2d3ac629195e479e7c8376d8dd54ea96c56f4ea657aae08&quot;</span>
+    <span class="tok-string">&quot;ba78252e1ca6b4c6e8dd741f4bbd8b8a703eb5664803f60e613557b986c11d9e&quot;</span>
+    <span class="tok-string">&quot;e1f8981169d98e949b1e87e9ce5528df8ca1890dbfe6426841992d0fb054bb16&quot;</span>
+)
+
+INV_SBOX = <span class="tok-type">bytes</span>(SBOX.<span class="tok-fn">index</span>(i) <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">256</span>))
+
+RCON = [
+    <span class="tok-number">0x01</span>, <span class="tok-number">0x02</span>, <span class="tok-number">0x04</span>, <span class="tok-number">0x08</span>, <span class="tok-number">0x10</span>,
+    <span class="tok-number">0x20</span>, <span class="tok-number">0x40</span>, <span class="tok-number">0x80</span>, <span class="tok-number">0x1B</span>, <span class="tok-number">0x36</span>
+]
+
+
+<span class="tok-comment"># =========================</span>
+<span class="tok-comment"># 魔改参数</span>
+<span class="tok-comment"># =========================</span>
+
+SCHEDULE_TWEAK = <span class="tok-number">0xA6</span>
+ROUND_TWEAK = <span class="tok-number">0x3D</span>
+
+
+<span class="tok-comment"># =========================</span>
+<span class="tok-comment"># AES-256 Key Expansion</span>
+<span class="tok-comment"># =========================</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">expand_key</span>(key: <span class="tok-type">bytes</span>) -&gt; <span class="tok-type">bytes</span>:
+    <span class="tok-keyword">if</span> <span class="tok-fn">len</span>(key) != <span class="tok-number">32</span>:
+        <span class="tok-keyword">raise</span> <span class="tok-fn">ValueError</span>(<span class="tok-string">&quot;AES-256 key must be 32 bytes&quot;</span>)
+
+    expanded = <span class="tok-fn">bytearray</span>(key)
+    rcon_index = <span class="tok-number">0</span>
+
+    <span class="tok-keyword">while</span> <span class="tok-fn">len</span>(expanded) &lt; <span class="tok-number">240</span>:
+        temp = <span class="tok-type">list</span>(expanded[-<span class="tok-number">4</span>:])
+
+        <span class="tok-keyword">if</span> <span class="tok-fn">len</span>(expanded) % <span class="tok-number">32</span> == <span class="tok-number">0</span>:
+            temp = temp[<span class="tok-number">1</span>:] + temp[:<span class="tok-number">1</span>]
+            temp = [SBOX[x] <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> temp]
+
+            temp[<span class="tok-number">0</span>] ^= RCON[rcon_index]
+            temp[<span class="tok-number">0</span>] ^= SCHEDULE_TWEAK
+
+            rcon_index += <span class="tok-number">1</span>
+
+        <span class="tok-keyword">elif</span> <span class="tok-fn">len</span>(expanded) % <span class="tok-number">32</span> == <span class="tok-number">16</span>:
+            temp = [SBOX[x] <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> temp]
+
+        <span class="tok-keyword">for</span> value <span class="tok-keyword">in</span> temp:
+            expanded.<span class="tok-fn">append</span>(expanded[-<span class="tok-number">32</span>] ^ value)
+
+    <span class="tok-keyword">return</span> <span class="tok-type">bytes</span>(expanded)
+
+
+<span class="tok-comment"># =========================</span>
+<span class="tok-comment"># GF(2^8) 运算</span>
+<span class="tok-comment"># =========================</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">gmul</span>(a: <span class="tok-type">int</span>, b: <span class="tok-type">int</span>) -&gt; <span class="tok-type">int</span>:
+    result = <span class="tok-number">0</span>
+
+    <span class="tok-keyword">for</span> _ <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">8</span>):
+        <span class="tok-keyword">if</span> b &amp; <span class="tok-number">1</span>:
+            result ^= a
+
+        high = a &amp; <span class="tok-number">0x80</span>
+        a = (a &lt;&lt; <span class="tok-number">1</span>) &amp; <span class="tok-number">0xFF</span>
+
+        <span class="tok-keyword">if</span> high:
+            a ^= <span class="tok-number">0x1B</span>
+
+        b &gt;&gt;= <span class="tok-number">1</span>
+
+    <span class="tok-keyword">return</span> result
+
+
+MUL9 = [<span class="tok-fn">gmul</span>(x, <span class="tok-number">9</span>) <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">256</span>)]
+MUL11 = [<span class="tok-fn">gmul</span>(x, <span class="tok-number">11</span>) <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">256</span>)]
+MUL13 = [<span class="tok-fn">gmul</span>(x, <span class="tok-number">13</span>) <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">256</span>)]
+MUL14 = [<span class="tok-fn">gmul</span>(x, <span class="tok-number">14</span>) <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">256</span>)]
+
+
+<span class="tok-comment"># =========================</span>
+<span class="tok-comment"># AES 逆变换</span>
+<span class="tok-comment"># =========================</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">inv_shift_rows</span>(state):
+    <span class="tok-keyword">return</span> [
+        state[<span class="tok-number">0</span>], state[<span class="tok-number">13</span>], state[<span class="tok-number">10</span>], state[<span class="tok-number">7</span>],
+        state[<span class="tok-number">4</span>], state[<span class="tok-number">1</span>], state[<span class="tok-number">14</span>], state[<span class="tok-number">11</span>],
+        state[<span class="tok-number">8</span>], state[<span class="tok-number">5</span>], state[<span class="tok-number">2</span>], state[<span class="tok-number">15</span>],
+        state[<span class="tok-number">12</span>], state[<span class="tok-number">9</span>], state[<span class="tok-number">6</span>], state[<span class="tok-number">3</span>]
+    ]
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">inv_mix_columns</span>(state):
+    result = [<span class="tok-number">0</span>] * <span class="tok-number">16</span>
+
+    <span class="tok-keyword">for</span> col <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>):
+        i = col * <span class="tok-number">4</span>
+
+        a, b, c, d = state[i:i + <span class="tok-number">4</span>]
+
+        result[i] = (
+            MUL14[a] ^ MUL11[b] ^
+            MUL13[c] ^ MUL9[d]
+        )
+
+        result[i + <span class="tok-number">1</span>] = (
+            MUL9[a] ^ MUL14[b] ^
+            MUL11[c] ^ MUL13[d]
+        )
+
+        result[i + <span class="tok-number">2</span>] = (
+            MUL13[a] ^ MUL9[b] ^
+            MUL14[c] ^ MUL11[d]
+        )
+
+        result[i + <span class="tok-number">3</span>] = (
+            MUL11[a] ^ MUL13[b] ^
+            MUL9[c] ^ MUL14[d]
+        )
+
+    <span class="tok-keyword">return</span> result
+
+
+<span class="tok-comment"># =========================</span>
+<span class="tok-comment"># 单块解密</span>
+<span class="tok-comment"># =========================</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">decrypt_block</span>(block: <span class="tok-type">bytes</span>, round_keys: <span class="tok-type">bytes</span>) -&gt; <span class="tok-type">bytes</span>:
+    <span class="tok-keyword">if</span> <span class="tok-fn">len</span>(block) != <span class="tok-number">16</span>:
+        <span class="tok-keyword">raise</span> <span class="tok-fn">ValueError</span>(<span class="tok-string">&quot;Block must be 16 bytes&quot;</span>)
+
+    state = [
+        block[i] ^ round_keys[<span class="tok-number">224</span> + i] ^ ROUND_TWEAK
+        <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">16</span>)
+    ]
+
+    <span class="tok-keyword">for</span> rnd <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">13</span>, <span class="tok-number">0</span>, -<span class="tok-number">1</span>):
+
+        state = <span class="tok-fn">inv_shift_rows</span>(state)
+
+        state = [INV_SBOX[x] <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> state]
+
+        state = [
+            state[i] ^ round_keys[rnd * <span class="tok-number">16</span> + i] ^ ROUND_TWEAK
+            <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">16</span>)
+        ]
+
+        state = <span class="tok-fn">inv_mix_columns</span>(state)
+
+    state = <span class="tok-fn">inv_shift_rows</span>(state)
+
+    state = [INV_SBOX[x] <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> state]
+
+    state = [
+        state[i] ^ round_keys[i] ^ ROUND_TWEAK
+        <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">16</span>)
+    ]
+
+    <span class="tok-keyword">return</span> <span class="tok-type">bytes</span>(state)
+
+
+<span class="tok-comment"># =========================</span>
+<span class="tok-comment"># PKCS#7 去填充</span>
+<span class="tok-comment"># =========================</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">unpad</span>(data: <span class="tok-type">bytes</span>) -&gt; <span class="tok-type">bytes</span>:
+    <span class="tok-keyword">if</span> <span class="tok-keyword">not</span> data:
+        <span class="tok-keyword">raise</span> <span class="tok-fn">ValueError</span>(<span class="tok-string">&quot;Empty plaintext&quot;</span>)
+
+    padding = data[-<span class="tok-number">1</span>]
+
+    <span class="tok-keyword">if</span> padding &lt; <span class="tok-number">1</span> <span class="tok-keyword">or</span> padding &gt; <span class="tok-number">16</span>:
+        <span class="tok-keyword">raise</span> <span class="tok-fn">ValueError</span>(<span class="tok-string">&quot;Invalid PKCS#7 padding&quot;</span>)
+
+    <span class="tok-keyword">if</span> data[-padding:] != <span class="tok-type">bytes</span>([padding]) * padding:
+        <span class="tok-keyword">raise</span> <span class="tok-fn">ValueError</span>(<span class="tok-string">&quot;Invalid PKCS#7 padding&quot;</span>)
+
+    <span class="tok-keyword">return</span> data[:-padding]
+
+
+<span class="tok-comment"># =========================</span>
+<span class="tok-comment"># 文件解密</span>
+<span class="tok-comment"># =========================</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">decrypt_file</span>(input_file, output_file, key_hex):
+
+    key = <span class="tok-type">bytes</span>.<span class="tok-fn">fromhex</span>(key_hex)
+
+    <span class="tok-keyword">if</span> <span class="tok-fn">len</span>(key) != <span class="tok-number">32</span>:
+        <span class="tok-keyword">raise</span> <span class="tok-fn">ValueError</span>(<span class="tok-string">&quot;Key must contain exactly 64 hex characters&quot;</span>)
+
+    ciphertext = <span class="tok-fn">Path</span>(input_file).<span class="tok-fn">read_bytes</span>()
+
+    <span class="tok-keyword">if</span> <span class="tok-fn">len</span>(ciphertext) == <span class="tok-number">0</span> <span class="tok-keyword">or</span> <span class="tok-fn">len</span>(ciphertext) % <span class="tok-number">16</span>:
+        <span class="tok-keyword">raise</span> <span class="tok-fn">ValueError</span>(<span class="tok-string">&quot;Invalid ciphertext length&quot;</span>)
+
+    round_keys = <span class="tok-fn">expand_key</span>(key)
+
+    plaintext = <span class="tok-fn">bytearray</span>()
+
+    <span class="tok-keyword">for</span> offset <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">0</span>, <span class="tok-fn">len</span>(ciphertext), <span class="tok-number">16</span>):
+        block = ciphertext[offset:offset + <span class="tok-number">16</span>]
+
+        plaintext.<span class="tok-fn">extend</span>(
+            <span class="tok-fn">decrypt_block</span>(block, round_keys)
+        )
+
+    plaintext = <span class="tok-fn">unpad</span>(<span class="tok-type">bytes</span>(plaintext))
+
+    <span class="tok-fn">Path</span>(output_file).<span class="tok-fn">write_bytes</span>(plaintext)
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] Decryption completed&quot;</span>)
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] Input size:&quot;</span>, <span class="tok-fn">len</span>(ciphertext))
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] Output size:&quot;</span>, <span class="tok-fn">len</span>(plaintext))
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] SHA256:&quot;</span>, <span class="tok-fn">__import__</span>(<span class="tok-string">&quot;hashlib&quot;</span>).<span class="tok-fn">sha256</span>(plaintext).<span class="tok-fn">hexdigest</span>())
+
+    <span class="tok-keyword">if</span> plaintext.<span class="tok-fn">startswith</span>(b<span class="tok-string">&quot;\x89PNG\r\n\x1a\n&quot;</span>):
+        <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] PNG signature verified&quot;</span>)
+    <span class="tok-keyword">else</span>:
+        <span class="tok-fn">print</span>(<span class="tok-string">&quot;[!] PNG signature mismatch&quot;</span>)
+
+
+<span class="tok-comment"># =========================</span>
+<span class="tok-comment"># Main</span>
+<span class="tok-comment"># =========================</span>
+
+<span class="tok-keyword">if</span> __name__ == <span class="tok-string">&quot;__main__&quot;</span>:
+
+    KEY = (
+        <span class="tok-string">&quot;840696A89596F4442A54006968675321&quot;</span>
+        <span class="tok-string">&quot;9CB1498BD2FC372585853D7428B11EBA&quot;</span>
+    )
+
+    <span class="tok-fn">decrypt_file</span>(
+        <span class="tok-string">&quot;flag.png.pak&quot;</span>,
+        <span class="tok-string">&quot;flag.png&quot;</span>,
+        KEY
+    )</code></pre>
+<p>运行</p>
+&lt;img width=&quot;1254&quot; height=&quot;1254&quot; alt=&quot;flag&quot; src=&quot;https://github.com/user-attachments/assets/2bfb8e23-3197-4f2b-bb56-e44aed3c9d5d&quot; /&gt;
+
+            </div>
+        </article>
+
+        <div class="blog-foot-actions">
+            <a class="HaloButton primary" href="./index.html">返回博客列表</a>
+            <a class="HaloButton" href="https://github.com/MoHanFox/MoHanFox.github.io/issues/61" target="_blank" rel="noopener">在 GitHub 查看原文</a>
+        </div>
+
+                <section class="blog-comments">
+            <h2 class="blog-comments-title">评论</h2>
+            <!-- giscus 会把评论 iframe 放进这个容器 -->
+            <div class="giscus"></div>
+        <script src="https://giscus.app/client.js"
+        data-repo="MoHanFox/MoHanFox.github.io"
+        data-repo-id="R_kgDOUaoChQ"
+        data-category="Blog Chat"
+        data-category-id="DIC_kwDOUaoChc4DGpxu"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light"
+        data-lang="zh-CN"
+        loading="lazy"
+        crossorigin="anonymous"
+        async>
+        </script>
+        </section>
+    </main>
+
+    <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
+    <script src="../../assets/js/mermaid.js" defer></script>
+
+    <script src="../../assets/js/code-tools.js"></script>
+    <script src="../../assets/js/reading-progress.js"></script>
+</body>
+</html>
