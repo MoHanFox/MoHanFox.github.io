@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>秘笈壹·飞九宫 · 漠寒 MOHAN</title>
+    <meta name="description" content="在运行程序之前可以看到 main 函数里有 RC4 特征的加密，最终会和一个密文比较，比较结果为 v5，但是，不管 v5 是真是假，该程序最终都会运行到 sub401950。 经过动态调试验证，发现这个方法里如果第一个参数是 0，则会输出 葬身竹林，说明只有第一个参数是 1 的时候才会成功。 当且仅当前面的 RC4 …">
+
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <!-- 与列表页共用同一份博客样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
+    <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/mermaid.css">
+
+    <!-- 评论区样式（与博客样式分开，未启用评论时不加载） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/giscus.css">
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
+</head>
+<body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">post-51.md</span>
+    </div>
+
+    
+
+    <main class="blog-wrap">
+        <article>
+            <header class="blog-article-head">
+                <span class="blog-badge">GitHub Issue #51</span>
+                <h1 class="blog-article-title">秘笈壹·飞九宫</h1>
+                <p class="blog-article-meta">
+                    <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-27">2026-12-27</time></span>
+                    
+                </p>
+                                <div class="blog-tags"><span class="blog-tag">二进制/CTF/极客大挑战2026-Reverse/Week1</span></div>
+            </header>
+
+            <!-- 正文由 Markdown 在构建时渲染为 HTML -->
+            <div class="blog-article">
+<p>在运行程序之前可以看到 main 函数里有 RC4 特征的加密，最终会和一个密文比较，比较结果为 v5，但是，不管 v5 是真是假，该程序最终都会运行到 <code>sub_401950</code>。</p>
+<p>经过动态调试验证，发现这个方法里如果第一个参数是 0 ，则会输出 <code>葬身竹林</code>，说明只有第一个参数是 1 的时候才会成功。</p>
+<p>当且仅当前面的 RC4 没通过的时候，才会有第一个参数是 1 的可能。</p>
+<p>那么，关键的校验函数就藏在 <code>sub_B21740(a1: (int)Src, a2: v4, a3: (int)v16, a4: 131) != 0</code> 了。</p>
+<p>在这个方法下断点，一路来到函数 <code>sub_B21450</code></p>
+&lt;img width=&quot;1186&quot; height=&quot;566&quot; alt=&quot;image&quot; src=&quot;https://github.com/user-attachments/assets/7858afbf-c5a6-4901-819e-e5182cb787d9&quot; /&gt;
+<p>这个函数有很鲜明的校验特征，比如 flag 必须是 47 的长度</p>
+<p>从参数看，*a3 应该是传回的值，对于 sub_401950 会运行一个方法（%s，a），也许是输出成功，也有可能是Flag，不过，只要看 sub_B21450 是 怎么返回 1 的。</p>
+<p>可见，只要我的输入满足</p>
+<pre><code class="language-c">  <span class="tok-keyword">for</span> ( i = <span class="tok-number">0</span>; i &lt; <span class="tok-number">0x2F</span>; ++i )                  <span class="tok-comment">// 47</span>
+  {
+    v5 = <span class="tok-fn">sub_B21090</span>(a1: (<span class="tok-number">61</span> * i) ^ v9[i % <span class="tok-number">0x10</span>] ^ context[i], a2: i % <span class="tok-number">7</span> + <span class="tok-number">1</span>);
+    <span class="tok-keyword">for</span> ( j = <span class="tok-number">0</span>; j &lt; <span class="tok-number">4</span>; ++j )
+    {
+      <span class="tok-keyword">if</span> ( <span class="tok-fn">sub_B212C0</span>(a1: v7, a2: ((<span class="tok-keyword">int</span>)(<span class="tok-keyword">unsigned</span> __int8)v8[i] &gt;&gt; (<span class="tok-number">2</span> * j)) &amp; <span class="tok-number">3</span> ^ ((<span class="tok-keyword">int</span>)v5 &gt;&gt; (<span class="tok-number">2</span> * j)) &amp; <span class="tok-number">3</span>) == <span class="tok-number">0</span> )
+        <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+    }
+  }
+  <span class="tok-keyword">if</span> ( <span class="tok-fn">LOBYTE</span>(v7[<span class="tok-number">1</span>]) != <span class="tok-number">4</span> || v7[<span class="tok-number">0</span>] != <span class="tok-number">188</span> )
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;</code></pre>
+<p>先看这个方法如何运行</p>
+<p>它先通过</p>
+<pre><code class="language-c">  <span class="tok-fn">sub_B21120</span>(a1: (<span class="tok-keyword">int</span>)&amp;v7[<span class="tok-number">1</span>] + <span class="tok-number">1</span>, a2: (<span class="tok-keyword">int</span>)v8, a3: (<span class="tok-keyword">int</span>)v9);
+  <span class="tok-fn">LOBYTE</span>(v7[<span class="tok-number">1</span>]) = -<span class="tok-number">18</span>;
+  <span class="tok-fn">sub_B21280</span>(a1: v7, a2: <span class="tok-number">238</span>);</code></pre>
+<p>初始化值</p>
+<p>修复 sub_B21120 的参数得到</p>
+<pre><code class="language-c"><span class="tok-keyword">void</span> __cdecl <span class="tok-fn">initValue</span>(<span class="tok-keyword">char</span> *a1, <span class="tok-keyword">char</span> *a2, <span class="tok-keyword">char</span> *a3)
+{
+  <span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> v3; <span class="tok-comment">// [esp+4h] [ebp-Ch]</span>
+  <span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> v4; <span class="tok-comment">// [esp+4h] [ebp-Ch]</span>
+  <span class="tok-keyword">int</span> i; <span class="tok-comment">// [esp+8h] [ebp-8h]</span>
+  <span class="tok-keyword">int</span> j; <span class="tok-comment">// [esp+8h] [ebp-8h]</span>
+  <span class="tok-keyword">int</span> k; <span class="tok-comment">// [esp+8h] [ebp-8h]</span>
+
+  v3 = <span class="tok-number">1779033703</span>;
+  <span class="tok-keyword">for</span> ( i = <span class="tok-number">0</span>; i &lt; <span class="tok-number">256</span>; ++i )
+  {
+    v3 = <span class="tok-fn">xorshift32</span>(a1: v3);
+    a1[i] = <span class="tok-fn">ror8</span>(a1: v3 ^ byte_B373D8[i], a2: <span class="tok-number">3</span>) &amp; <span class="tok-number">0xF</span>;
+  }
+  v4 = <span class="tok-number">0xBB67AE85</span>;
+  <span class="tok-keyword">for</span> ( j = <span class="tok-number">0</span>; j &lt; <span class="tok-number">47</span>; ++j )
+  {
+    v4 = <span class="tok-fn">xorshift32</span>(a1: v4);
+    a2[j] = <span class="tok-fn">BYTE1</span>(v4) ^ byte_B374D8[j];
+  }
+  <span class="tok-keyword">for</span> ( k = <span class="tok-number">0</span>; k &lt; <span class="tok-number">16</span>; ++k )
+    a3[k] = <span class="tok-fn">ror8</span>(a1: (<span class="tok-number">19</span> * k - <span class="tok-number">91</span>) ^ byte_B373C8[k], a2: k % <span class="tok-number">7</span> + <span class="tok-number">1</span>);
+}</code></pre>
+<p>往下 sub_B21280 还是对 v7 有了一个加密。</p>
+<p>实际上下面的比较都是通过初始化后的值产生的，所以不如通过动态调试获得初始化好的值</p>
+<p>如下</p>
+<pre><code class="language-c"><span class="tok-keyword">unsigned</span> <span class="tok-keyword">char</span> v7[<span class="tok-number">296</span>] = {<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0xEE</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">3</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">3</span>,<span class="tok-number">0xD</span>,<span class="tok-number">1</span>,<span class="tok-number">1</span>,<span class="tok-number">5</span>,<span class="tok-number">3</span>,<span class="tok-number">0xB</span>,<span class="tok-number">0xC</span>,<span class="tok-number">3</span>,<span class="tok-number">0xB</span>,<span class="tok-number">0xD</span>,<span class="tok-number">6</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xD</span>,<span class="tok-number">1</span>,<span class="tok-number">7</span>,<span class="tok-number">0xC</span>,<span class="tok-number">3</span>,<span class="tok-number">0xE</span>,<span class="tok-number">0xC</span>,<span class="tok-number">3</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xB</span>,<span class="tok-number">0xA</span>,<span class="tok-number">8</span>,<span class="tok-number">3</span>,<span class="tok-number">0xD</span>,
+    <span class="tok-number">4</span>,<span class="tok-number">3</span>,<span class="tok-number">8</span>,<span class="tok-number">5</span>,<span class="tok-number">3</span>,<span class="tok-number">0xA</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">8</span>,<span class="tok-number">6</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xC</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">3</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">9</span>,<span class="tok-number">3</span>,<span class="tok-number">0xC</span>,<span class="tok-number">2</span>,<span class="tok-number">0xC</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xD</span>,<span class="tok-number">1</span>,<span class="tok-number">5</span>,<span class="tok-number">7</span>,<span class="tok-number">9</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xC</span>,<span class="tok-number">3</span>,<span class="tok-number">0xA</span>,<span class="tok-number">9</span>,<span class="tok-number">3</span>,<span class="tok-number">9</span>,<span class="tok-number">3</span>,<span class="tok-number">0xA</span>,
+    <span class="tok-number">9</span>,<span class="tok-number">3</span>,<span class="tok-number">0xC</span>,<span class="tok-number">3</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">3</span>,<span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">2</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xC</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xA</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">7</span>,<span class="tok-number">0xC</span>,<span class="tok-number">3</span>,<span class="tok-number">0xB</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xD</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xD</span>,<span class="tok-number">5</span>,<span class="tok-number">1</span>,<span class="tok-number">6</span>,<span class="tok-number">8</span>,<span class="tok-number">5</span>,<span class="tok-number">1</span>,<span class="tok-number">3</span>,<span class="tok-number">0xC</span>,
+    <span class="tok-number">2</span>,<span class="tok-number">0xA</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xB</span>,<span class="tok-number">0xA</span>,<span class="tok-number">9</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">7</span>,<span class="tok-number">0xA</span>,<span class="tok-number">8</span>,<span class="tok-number">6</span>,<span class="tok-number">0xD</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">1</span>,<span class="tok-number">6</span>,<span class="tok-number">9</span>,<span class="tok-number">3</span>,<span class="tok-number">8</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">3</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xB</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">9</span>,<span class="tok-number">3</span>,<span class="tok-number">9</span>,<span class="tok-number">7</span>,
+    <span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">7</span>,<span class="tok-number">9</span>,<span class="tok-number">2</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">0xA</span>,<span class="tok-number">8</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">3</span>,<span class="tok-number">0xB</span>,<span class="tok-number">9</span>,<span class="tok-number">2</span>,<span class="tok-number">9</span>,<span class="tok-number">3</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">7</span>,<span class="tok-number">9</span>,<span class="tok-number">2</span>,<span class="tok-number">8</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">0xB</span>,<span class="tok-number">9</span>,<span class="tok-number">1</span>,<span class="tok-number">3</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>
+    ,<span class="tok-number">6</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xC</span>,<span class="tok-number">5</span>,<span class="tok-number">3</span>,<span class="tok-number">0xD</span>,<span class="tok-number">1</span>,<span class="tok-number">3</span>,<span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">7</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xD</span>,<span class="tok-number">5</span>,<span class="tok-number">4</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0x40</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>};
+
+<span class="tok-keyword">unsigned</span> <span class="tok-keyword">char</span> v8[<span class="tok-number">48</span>] = {<span class="tok-number">0x56</span>,<span class="tok-number">0</span>,<span class="tok-number">0x2F</span>,<span class="tok-number">0xD7</span>,<span class="tok-number">0x2D</span>,<span class="tok-number">0x2A</span>,<span class="tok-number">0x11</span>,<span class="tok-number">0x47</span>,<span class="tok-number">0xB1</span>,<span class="tok-number">0x44</span>,<span class="tok-number">0x98</span>,<span class="tok-number">0x7E</span>,<span class="tok-number">0x80</span>,<span class="tok-number">3</span>,<span class="tok-number">0x36</span>,<span class="tok-number">0x81</span>,<span class="tok-number">0xE</span>,<span class="tok-number">0x77</span>,<span class="tok-number">0xC5</span>,<span class="tok-number">0xBA</span>,<span class="tok-number">0x85</span>,
+    <span class="tok-number">0x49</span>,<span class="tok-number">0x79</span>,<span class="tok-number">0x16</span>,<span class="tok-number">0x68</span>,<span class="tok-number">0xAD</span>,<span class="tok-number">0xD</span>,<span class="tok-number">0x36</span>,<span class="tok-number">0xCF</span>,<span class="tok-number">0x94</span>,<span class="tok-number">0xAD</span>,<span class="tok-number">0x81</span>,<span class="tok-number">0xC5</span>,<span class="tok-number">0x72</span>,<span class="tok-number">0xC1</span>,<span class="tok-number">0xAD</span>,<span class="tok-number">0xF5</span>,<span class="tok-number">0x18</span>,<span class="tok-number">0x53</span>,<span class="tok-number">0x8D</span>,<span class="tok-number">0x14</span>,<span class="tok-number">0x1B</span>,<span class="tok-number">0x1D</span>,<span class="tok-number">0x21</span>,<span class="tok-number">0x88</span>,<span class="tok-number">0x99</span>,<span class="tok-number">0x25</span>,<span class="tok-number">0</span>};
+
+<span class="tok-keyword">unsigned</span> <span class="tok-keyword">char</span> v9[<span class="tok-number">16</span>] = {<span class="tok-number">0xA7</span>,<span class="tok-number">0x31</span>,<span class="tok-number">0xC4</span>,<span class="tok-number">0x5E</span>,<span class="tok-number">0x92</span>,<span class="tok-number">0x6B</span>,<span class="tok-number">0xD8</span>,<span class="tok-number">0x10</span>,<span class="tok-number">0x4F</span>,<span class="tok-number">0x7A</span>,<span class="tok-number">0xC2</span>,<span class="tok-number">0x39</span>,<span class="tok-number">0xE5</span>,<span class="tok-number">0x6D</span>,<span class="tok-number">8</span>,<span class="tok-number">0xB3</span>};</code></pre>
+<p>通过下面校验</p>
+<pre><code class="language-c">  <span class="tok-keyword">for</span> ( i = <span class="tok-number">0</span>; i &lt; <span class="tok-number">0x2F</span>; ++i )                  <span class="tok-comment">// 47</span>
+  {
+    v5 = <span class="tok-fn">ror8_2</span>(a1: (<span class="tok-number">61</span> * i) ^ v9[i % <span class="tok-number">0x10</span>] ^ context[i], a2: i % <span class="tok-number">7</span> + <span class="tok-number">1</span>);
+    <span class="tok-keyword">for</span> ( j = <span class="tok-number">0</span>; j &lt; <span class="tok-number">4</span>; ++j )
+    {
+      <span class="tok-keyword">if</span> ( <span class="tok-fn">migong</span>(a1: (<span class="tok-keyword">int</span>)v7, a2: ((<span class="tok-keyword">int</span>)(<span class="tok-keyword">unsigned</span> __int8)v8[i] &gt;&gt; (<span class="tok-number">2</span> * j)) &amp; <span class="tok-number">3</span> ^ ((<span class="tok-keyword">int</span>)v5 &gt;&gt; (<span class="tok-number">2</span> * j)) &amp; <span class="tok-number">3</span>) == <span class="tok-number">0</span> )
+        <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+    }
+  }
+  <span class="tok-keyword">if</span> ( v7[<span class="tok-number">4</span>] != <span class="tok-number">4</span> || *(_DWORD *)v7 != <span class="tok-number">188</span> )</code></pre>
+<p>直接写反向求解脚本是比较困难的事情，这里又是逐字节比较，不如直接写 BFS 推测喽</p>
+<pre><code class="language-python"><span class="tok-keyword">import</span> sys
+
+V7 = <span class="tok-type">bytes</span>([
+    <span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0xEE</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">3</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">3</span>,<span class="tok-number">0xD</span>,<span class="tok-number">1</span>,<span class="tok-number">1</span>,<span class="tok-number">5</span>,<span class="tok-number">3</span>,<span class="tok-number">0xB</span>,<span class="tok-number">0xC</span>,<span class="tok-number">3</span>,<span class="tok-number">0xB</span>,<span class="tok-number">0xD</span>,<span class="tok-number">6</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xD</span>,<span class="tok-number">1</span>,<span class="tok-number">7</span>,<span class="tok-number">0xC</span>,<span class="tok-number">3</span>,<span class="tok-number">0xE</span>,<span class="tok-number">0xC</span>,<span class="tok-number">3</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xB</span>,<span class="tok-number">0xA</span>,<span class="tok-number">8</span>,<span class="tok-number">3</span>,<span class="tok-number">0xD</span>,
+    <span class="tok-number">4</span>,<span class="tok-number">3</span>,<span class="tok-number">8</span>,<span class="tok-number">5</span>,<span class="tok-number">3</span>,<span class="tok-number">0xA</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">8</span>,<span class="tok-number">6</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xC</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">3</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">9</span>,<span class="tok-number">3</span>,<span class="tok-number">0xC</span>,<span class="tok-number">2</span>,<span class="tok-number">0xC</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xD</span>,<span class="tok-number">1</span>,<span class="tok-number">5</span>,<span class="tok-number">7</span>,<span class="tok-number">9</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xC</span>,<span class="tok-number">3</span>,<span class="tok-number">0xA</span>,<span class="tok-number">9</span>,<span class="tok-number">3</span>,<span class="tok-number">9</span>,<span class="tok-number">3</span>,<span class="tok-number">0xA</span>,
+    <span class="tok-number">9</span>,<span class="tok-number">3</span>,<span class="tok-number">0xC</span>,<span class="tok-number">3</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">3</span>,<span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">2</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xC</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xA</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">7</span>,<span class="tok-number">0xC</span>,<span class="tok-number">3</span>,<span class="tok-number">0xB</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xD</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xD</span>,<span class="tok-number">5</span>,<span class="tok-number">1</span>,<span class="tok-number">6</span>,<span class="tok-number">8</span>,<span class="tok-number">5</span>,<span class="tok-number">1</span>,<span class="tok-number">3</span>,<span class="tok-number">0xC</span>,
+    <span class="tok-number">2</span>,<span class="tok-number">0xA</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xB</span>,<span class="tok-number">0xA</span>,<span class="tok-number">9</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">7</span>,<span class="tok-number">0xA</span>,<span class="tok-number">8</span>,<span class="tok-number">6</span>,<span class="tok-number">0xD</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">1</span>,<span class="tok-number">6</span>,<span class="tok-number">9</span>,<span class="tok-number">3</span>,<span class="tok-number">8</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">3</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xB</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">9</span>,<span class="tok-number">3</span>,<span class="tok-number">9</span>,<span class="tok-number">7</span>,
+    <span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">7</span>,<span class="tok-number">9</span>,<span class="tok-number">2</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">0xA</span>,<span class="tok-number">8</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">3</span>,<span class="tok-number">0xB</span>,<span class="tok-number">9</span>,<span class="tok-number">2</span>,<span class="tok-number">9</span>,<span class="tok-number">3</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">7</span>,<span class="tok-number">9</span>,<span class="tok-number">2</span>,<span class="tok-number">8</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">0xB</span>,<span class="tok-number">9</span>,<span class="tok-number">1</span>,<span class="tok-number">3</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,
+    <span class="tok-number">6</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xC</span>,<span class="tok-number">5</span>,<span class="tok-number">3</span>,<span class="tok-number">0xD</span>,<span class="tok-number">1</span>,<span class="tok-number">3</span>,<span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xA</span>,<span class="tok-number">9</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">7</span>,<span class="tok-number">0xA</span>,<span class="tok-number">0xD</span>,<span class="tok-number">5</span>,<span class="tok-number">4</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">6</span>,<span class="tok-number">0xC</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">5</span>,<span class="tok-number">6</span>,
+    <span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0x40</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>,<span class="tok-number">0</span>
+])
+
+V8 = <span class="tok-type">bytes</span>([
+    <span class="tok-number">0x56</span>,<span class="tok-number">0</span>,<span class="tok-number">0x2F</span>,<span class="tok-number">0xD7</span>,<span class="tok-number">0x2D</span>,<span class="tok-number">0x2A</span>,<span class="tok-number">0x11</span>,<span class="tok-number">0x47</span>,<span class="tok-number">0xB1</span>,<span class="tok-number">0x44</span>,<span class="tok-number">0x98</span>,<span class="tok-number">0x7E</span>,<span class="tok-number">0x80</span>,<span class="tok-number">3</span>,<span class="tok-number">0x36</span>,<span class="tok-number">0x81</span>,
+    <span class="tok-number">0xE</span>,<span class="tok-number">0x77</span>,<span class="tok-number">0xC5</span>,<span class="tok-number">0xBA</span>,<span class="tok-number">0x85</span>,<span class="tok-number">0x49</span>,<span class="tok-number">0x79</span>,<span class="tok-number">0x16</span>,<span class="tok-number">0x68</span>,<span class="tok-number">0xAD</span>,<span class="tok-number">0xD</span>,<span class="tok-number">0x36</span>,<span class="tok-number">0xCF</span>,<span class="tok-number">0x94</span>,<span class="tok-number">0xAD</span>,<span class="tok-number">0x81</span>,
+    <span class="tok-number">0xC5</span>,<span class="tok-number">0x72</span>,<span class="tok-number">0xC1</span>,<span class="tok-number">0xAD</span>,<span class="tok-number">0xF5</span>,<span class="tok-number">0x18</span>,<span class="tok-number">0x53</span>,<span class="tok-number">0x8D</span>,<span class="tok-number">0x14</span>,<span class="tok-number">0x1B</span>,<span class="tok-number">0x1D</span>,<span class="tok-number">0x21</span>,<span class="tok-number">0x88</span>,<span class="tok-number">0x99</span>,<span class="tok-number">0x25</span>,<span class="tok-number">0</span>
+])
+
+V9 = <span class="tok-type">bytes</span>([
+    <span class="tok-number">0xA7</span>,<span class="tok-number">0x31</span>,<span class="tok-number">0xC4</span>,<span class="tok-number">0x5E</span>,<span class="tok-number">0x92</span>,<span class="tok-number">0x6B</span>,<span class="tok-number">0xD8</span>,<span class="tok-number">0x10</span>,
+    <span class="tok-number">0x4F</span>,<span class="tok-number">0x7A</span>,<span class="tok-number">0xC2</span>,<span class="tok-number">0x39</span>,<span class="tok-number">0xE5</span>,<span class="tok-number">0x6D</span>,<span class="tok-number">8</span>,<span class="tok-number">0xB3</span>
+])
+
+<span class="tok-keyword">assert</span> <span class="tok-fn">len</span>(V7) == <span class="tok-number">296</span>, <span class="tok-fn">len</span>(V7)
+
+WALLS = V7[<span class="tok-number">5</span>:<span class="tok-number">261</span>]       <span class="tok-comment"># 256 个墙字节</span>
+START = V7[<span class="tok-number">4</span>]           <span class="tok-comment"># 0xEE</span>
+TOTAL_STEPS = <span class="tok-number">47</span> * <span class="tok-number">4</span>    <span class="tok-comment"># 188</span>
+
+<span class="tok-comment"># dir -&gt; (dx, dy)</span>
+<span class="tok-comment"># 0 上, 1 右, 2 下, 3 左</span>
+DIRS = [
+    (<span class="tok-number">0</span>, -<span class="tok-number">1</span>),
+    (<span class="tok-number">1</span>, <span class="tok-number">0</span>),
+    (<span class="tok-number">0</span>, <span class="tok-number">1</span>),
+    (-<span class="tok-number">1</span>, <span class="tok-number">0</span>),
+]
+
+<span class="tok-keyword">def</span> <span class="tok-fn">can_move</span>(pos, d, visited):
+    x = pos &amp; <span class="tok-number">0xF</span>
+    y = (pos &gt;&gt; <span class="tok-number">4</span>) &amp; <span class="tok-number">0xF</span>
+    wall = WALLS[pos]
+
+    <span class="tok-comment"># 当前格该方向有墙</span>
+    <span class="tok-keyword">if</span> wall &amp; (<span class="tok-number">1</span> &lt;&lt; d):
+        <span class="tok-keyword">return</span> None
+
+    dx, dy = DIRS[d]
+    nx = x + dx
+    ny = y + dy
+
+    <span class="tok-keyword">if</span> <span class="tok-keyword">not</span> (<span class="tok-number">0</span> &lt;= nx &lt; <span class="tok-number">16</span> <span class="tok-keyword">and</span> <span class="tok-number">0</span> &lt;= ny &lt; <span class="tok-number">16</span>):
+        <span class="tok-keyword">return</span> None
+
+    npos = (ny &lt;&lt; <span class="tok-number">4</span>) | nx
+    <span class="tok-keyword">if</span> visited &amp; (<span class="tok-number">1</span> &lt;&lt; npos):
+        <span class="tok-keyword">return</span> None
+
+    <span class="tok-keyword">return</span> npos
+
+<span class="tok-keyword">def</span> <span class="tok-fn">reachable_unvisited_count</span>(pos, visited):
+    <span class="tok-string">&quot;&quot;</span>&quot;
+    从当前 pos 出发，在未访问格中最多能到达多少个格子。
+    用来剪枝：剩余步数不能超过当前连通未访问格数量。
+    <span class="tok-string">&quot;&quot;</span>&quot;
+    x = pos &amp; <span class="tok-number">0xF</span>
+    y = (pos &gt;&gt; <span class="tok-number">4</span>) &amp; <span class="tok-number">0xF</span>
+    wall = WALLS[pos]
+
+    stack = []
+    seen = <span class="tok-number">0</span>
+
+    <span class="tok-keyword">for</span> d, (dx, dy) <span class="tok-keyword">in</span> <span class="tok-fn">enumerate</span>(DIRS):
+        <span class="tok-keyword">if</span> wall &amp; (<span class="tok-number">1</span> &lt;&lt; d):
+            <span class="tok-keyword">continue</span>
+        nx = x + dx
+        ny = y + dy
+        <span class="tok-keyword">if</span> <span class="tok-keyword">not</span> (<span class="tok-number">0</span> &lt;= nx &lt; <span class="tok-number">16</span> <span class="tok-keyword">and</span> <span class="tok-number">0</span> &lt;= ny &lt; <span class="tok-number">16</span>):
+            <span class="tok-keyword">continue</span>
+        npos = (ny &lt;&lt; <span class="tok-number">4</span>) | nx
+        bit = <span class="tok-number">1</span> &lt;&lt; npos
+        <span class="tok-keyword">if</span> visited &amp; bit:
+            <span class="tok-keyword">continue</span>
+        <span class="tok-keyword">if</span> seen &amp; bit:
+            <span class="tok-keyword">continue</span>
+        seen |= bit
+        stack.<span class="tok-fn">append</span>(npos)
+
+    cnt = <span class="tok-number">0</span>
+    <span class="tok-keyword">while</span> stack:
+        p = stack.<span class="tok-fn">pop</span>()
+        cnt += <span class="tok-number">1</span>
+        x = p &amp; <span class="tok-number">0xF</span>
+        y = (p &gt;&gt; <span class="tok-number">4</span>) &amp; <span class="tok-number">0xF</span>
+        wall = WALLS[p]
+
+        <span class="tok-keyword">for</span> d, (dx, dy) <span class="tok-keyword">in</span> <span class="tok-fn">enumerate</span>(DIRS):
+            <span class="tok-keyword">if</span> wall &amp; (<span class="tok-number">1</span> &lt;&lt; d):
+                <span class="tok-keyword">continue</span>
+            nx = x + dx
+            ny = y + dy
+            <span class="tok-keyword">if</span> <span class="tok-keyword">not</span> (<span class="tok-number">0</span> &lt;= nx &lt; <span class="tok-number">16</span> <span class="tok-keyword">and</span> <span class="tok-number">0</span> &lt;= ny &lt; <span class="tok-number">16</span>):
+                <span class="tok-keyword">continue</span>
+            npos = (ny &lt;&lt; <span class="tok-number">4</span>) | nx
+            bit = <span class="tok-number">1</span> &lt;&lt; npos
+            <span class="tok-keyword">if</span> visited &amp; bit:
+                <span class="tok-keyword">continue</span>
+            <span class="tok-keyword">if</span> seen &amp; bit:
+                <span class="tok-keyword">continue</span>
+            seen |= bit
+            stack.<span class="tok-fn">append</span>(npos)
+
+    <span class="tok-keyword">return</span> cnt
+
+<span class="tok-keyword">def</span> <span class="tok-fn">find_path</span>():
+    sys.<span class="tok-fn">setrecursionlimit</span>(<span class="tok-number">10000</span>)
+
+    start_visited = <span class="tok-number">1</span> &lt;&lt; START
+    path = []
+
+    <span class="tok-keyword">def</span> <span class="tok-fn">dfs</span>(pos, visited, depth):
+        <span class="tok-keyword">if</span> depth == TOTAL_STEPS:
+            <span class="tok-keyword">return</span> True
+
+        remain = TOTAL_STEPS - depth
+
+        <span class="tok-comment"># 剪枝：剩余可到达的未访问格必须至少等于剩余步数</span>
+        <span class="tok-keyword">if</span> <span class="tok-fn">reachable_unvisited_count</span>(pos, visited) &lt; remain:
+            <span class="tok-keyword">return</span> False
+
+        <span class="tok-keyword">for</span> d <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>):
+            npos = <span class="tok-fn">can_move</span>(pos, d, visited)
+            <span class="tok-keyword">if</span> npos <span class="tok-keyword">is</span> None:
+                <span class="tok-keyword">continue</span>
+
+            path.<span class="tok-fn">append</span>(d)
+            <span class="tok-keyword">if</span> <span class="tok-fn">dfs</span>(npos, visited | (<span class="tok-number">1</span> &lt;&lt; npos), depth + <span class="tok-number">1</span>):
+                <span class="tok-keyword">return</span> True
+            path.<span class="tok-fn">pop</span>()
+
+        <span class="tok-keyword">return</span> False
+
+    ok = <span class="tok-fn">dfs</span>(START, start_visited, <span class="tok-number">0</span>)
+    <span class="tok-keyword">if</span> <span class="tok-keyword">not</span> ok:
+        <span class="tok-keyword">raise</span> <span class="tok-fn">RuntimeError</span>(<span class="tok-string">&quot;没有找到长度为 188 的合法路径&quot;</span>)
+
+    <span class="tok-keyword">return</span> path
+
+<span class="tok-keyword">def</span> <span class="tok-fn">rol8</span>(x, r):
+    <span class="tok-string">&quot;&quot;</span>&quot;
+    ror8_2 实际实现：
+        ((x &gt;&gt; (<span class="tok-number">8</span>-r)) | (x &lt;&lt; r)) &amp; <span class="tok-number">0xFF</span>
+    这是 <span class="tok-number">8</span>-bit 循环左移 r 位。
+    这里保留名字 rol8。
+    <span class="tok-string">&quot;&quot;</span>&quot;
+    x &amp;= <span class="tok-number">0xFF</span>
+    r &amp;= <span class="tok-number">7</span>
+    <span class="tok-keyword">if</span> r == <span class="tok-number">0</span>:
+        <span class="tok-keyword">return</span> x
+    <span class="tok-keyword">return</span> ((x &gt;&gt; (<span class="tok-number">8</span> - r)) | (x &lt;&lt; r)) &amp; <span class="tok-number">0xFF</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">inv_rol8</span>(y, r):
+    <span class="tok-string">&quot;&quot;</span>&quot;
+    求 x，使 <span class="tok-fn">rol8</span>(x, r) == y。
+    即循环右移 r 位。
+    <span class="tok-string">&quot;&quot;</span>&quot;
+    y &amp;= <span class="tok-number">0xFF</span>
+    r &amp;= <span class="tok-number">7</span>
+    <span class="tok-keyword">if</span> r == <span class="tok-number">0</span>:
+        <span class="tok-keyword">return</span> y
+    <span class="tok-keyword">return</span> ((y &lt;&lt; (<span class="tok-number">8</span> - r)) | (y &gt;&gt; r)) &amp; <span class="tok-number">0xFF</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">recover_input</span>(path_dirs):
+    <span class="tok-keyword">assert</span> <span class="tok-fn">len</span>(path_dirs) == TOTAL_STEPS
+
+    inp = <span class="tok-fn">bytearray</span>()
+
+    <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">47</span>):
+        dirs4 = path_dirs[<span class="tok-number">4</span> * i: <span class="tok-number">4</span> * i + <span class="tok-number">4</span>]
+        v5 = <span class="tok-number">0</span>
+
+        <span class="tok-keyword">for</span> j <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>):
+            v8_part = (V8[i] &gt;&gt; (<span class="tok-number">2</span> * j)) &amp; <span class="tok-number">3</span>
+            d = dirs4[j] &amp; <span class="tok-number">3</span>
+            v5_part = d ^ v8_part
+            v5 |= v5_part &lt;&lt; (<span class="tok-number">2</span> * j)
+
+        v5 &amp;= <span class="tok-number">0xFF</span>
+        r = i % <span class="tok-number">7</span> + <span class="tok-number">1</span>
+
+        <span class="tok-comment"># v5 = rol8(x, r)</span>
+        x = <span class="tok-fn">inv_rol8</span>(v5, r)
+
+        <span class="tok-comment"># x = ((61*i) ^ V9[i%16] ^ context[i]) &amp; 0xFF</span>
+        context = x ^ ((<span class="tok-number">61</span> * i) &amp; <span class="tok-number">0xFF</span>) ^ V9[i % <span class="tok-number">16</span>]
+        inp.<span class="tok-fn">append</span>(context &amp; <span class="tok-number">0xFF</span>)
+
+    <span class="tok-keyword">return</span> <span class="tok-type">bytes</span>(inp)
+
+<span class="tok-keyword">def</span> <span class="tok-fn">main</span>():
+    path = <span class="tok-fn">find_path</span>()
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] path length:&quot;</span>, <span class="tok-fn">len</span>(path))
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] dirs:&quot;</span>, path)
+
+    inp = <span class="tok-fn">recover_input</span>(path)
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] input hex:&quot;</span>)
+    <span class="tok-fn">print</span>(inp.<span class="tok-fn">hex</span>())
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] input bytes:&quot;</span>)
+    <span class="tok-fn">print</span>(<span class="tok-type">list</span>(inp))
+
+    <span class="tok-keyword">try</span>:
+        <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] input ascii:&quot;</span>)
+        <span class="tok-fn">print</span>(inp.<span class="tok-fn">decode</span>(<span class="tok-string">&quot;latin1&quot;</span>))
+    <span class="tok-keyword">except</span> Exception:
+        <span class="tok-keyword">pass</span>
+
+<span class="tok-keyword">if</span> __name__ == <span class="tok-string">&quot;__main__&quot;</span>:
+    <span class="tok-fn">main</span>()</code></pre>
+<pre><code class="language-text">[+] path length: 188
+[+] dirs: [3, 3, 3, 2, 1, 1, 1, 1, 0, 0, 0, 3, 2, 3, 3, 3, 3, 2, 2, 3, 0, 0, 3, 2, 2, 3, 3, 3, 0, 3, 2, 3, 3, 0, 3, 3, 0, 1, 0, 1, 2, 1, 0, 1, 2, 1, 0, 0, 1, 2, 1, 0, 0, 0, 1, 2, 2, 2, 1, 1, 1, 0, 0, 3, 2, 3, 0, 0, 1, 0, 0, 1, 1, 2, 3, 2, 1, 1, 1, 2, 1, 0, 0, 0, 3, 0, 3, 0, 3, 0, 0, 1, 2, 1, 2, 1, 0, 0, 3, 0, 0, 0, 3, 3, 2, 1, 2, 3, 3, 2, 2, 2, 3, 3, 2, 2, 3, 2, 3, 3, 2, 3, 2, 3, 3, 3, 3, 2, 3, 0, 0, 1, 0, 1, 1, 1, 1, 0, 0, 0, 1, 2, 1, 1, 0, 3, 0, 1, 0, 3, 0, 1, 1, 2, 2, 1, 0, 0, 0, 3, 0, 3, 3, 3, 3, 2, 2, 1, 2, 3, 3, 3, 0, 3, 2, 2, 3, 3, 0, 1, 0, 0, 3, 0, 1, 1, 1, 1]
+[+] input hex:
+5359437b5030696e375f4d655f536830775f6d655f57686572655f6d795f463333745f7368307531645f3165614e7d
+[+] input bytes:
+[83, 89, 67, 123, 80, 48, 105, 110, 55, 95, 77, 101, 95, 83, 104, 48, 119, 95, 109, 101, 95, 87, 104, 101, 114, 101, 95, 109, 121, 95, 70, 51, 51, 116, 95, 115, 104, 48, 117, 49, 100, 95, 49, 101, 97, 78, 125]
+[+] input ascii:
+SYC{P0in7_Me_Sh0w_me_Where_my_F33t_sh0u1d_1eaN}</code></pre>
+
+            </div>
+        </article>
+
+        <div class="blog-foot-actions">
+            <a class="HaloButton primary" href="./index.html">返回博客列表</a>
+            <a class="HaloButton" href="https://github.com/MoHanFox/MoHanFox.github.io/issues/51" target="_blank" rel="noopener">在 GitHub 查看原文</a>
+        </div>
+
+                <section class="blog-comments">
+            <h2 class="blog-comments-title">评论</h2>
+            <!-- giscus 会把评论 iframe 放进这个容器 -->
+            <div class="giscus"></div>
+        <script src="https://giscus.app/client.js"
+        data-repo="MoHanFox/MoHanFox.github.io"
+        data-repo-id="R_kgDOUaoChQ"
+        data-category="Blog Chat"
+        data-category-id="DIC_kwDOUaoChc4DGpxu"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light"
+        data-lang="zh-CN"
+        loading="lazy"
+        crossorigin="anonymous"
+        async>
+        </script>
+        </section>
+    </main>
+
+    <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
+    <script src="../../assets/js/mermaid.js" defer></script>
+
+    <script src="../../assets/js/code-tools.js"></script>
+    <script src="../../assets/js/reading-progress.js"></script>
+</body>
+</html>
