@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>needy_streamer · 漠寒 MOHAN</title>
+    <meta name="description" content="needystreamer D810失效，换种思路直接硬分析 观察代码不妨猜测执行到 puts(&quot;ENDING UNLOCKED: Do You Love Me?&quot;); 算成功，问题是怎么走到这个地方 观察 v18 = memcmp(Buf1,&amp;Buf2,0x2Cu); 0x2C = 44，大胆猜输入 44 字节的内…">
+
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <!-- 与列表页共用同一份博客样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
+    <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/mermaid.css">
+    <!-- 章节导航样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/toc.css">
+    <!-- 评论区样式（与博客样式分开，未启用评论时不加载） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/giscus.css">
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
+</head>
+<body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">post-54.md</span>
+    </div>
+
+        <aside class="blog-toc" data-toc aria-label="文章目录">
+        <p class="blog-toc-title">目录</p>
+        <nav class="blog-toc-nav">
+            <ul class="blog-toc-list">
+        <li class="blog-toc-item blog-toc-item--4"><a class="blog-toc-link" href="#needystreamer" title="needy_streamer" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">needy_streamer</span></a></li>
+        <li class="blog-toc-item blog-toc-item--5"><a class="blog-toc-link" href="#D810%E5%A4%B1%E6%95%88%E6%8D%A2%E7%A7%8D%E6%80%9D%E8%B7%AF%E7%9B%B4%E6%8E%A5%E7%A1%AC%E5%88%86%E6%9E%90" title="D810失效，换种思路直接硬分析" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">D810失效，换种思路直接硬分析</span></a></li>
+        <li class="blog-toc-item blog-toc-item--2"><a class="blog-toc-link" href="#%E5%8A%A8%E6%80%81%E8%B0%83%E8%AF%95" title="动态调试" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">动态调试</span></a></li>
+        <li class="blog-toc-item blog-toc-item--5"><a class="blog-toc-link" href="#%E6%B3%A8%E6%84%8F%E5%88%B0" title="注意到" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">注意到</span></a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="blog-wrap">
+        <article>
+            <header class="blog-article-head">
+                <span class="blog-badge">GitHub Issue #54</span>
+                <h1 class="blog-article-title">needy_streamer</h1>
+                <p class="blog-article-meta">
+                    <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-27">2026-12-27</time></span>
+                    
+                </p>
+                                <div class="blog-tags"><span class="blog-tag">二进制/CTF/极客大挑战2026-Reverse/Week2</span></div>
+            </header>
+
+            <!-- 正文由 Markdown 在构建时渲染为 HTML -->
+            <div class="blog-article">
+<h3 id="needystreamer">needy_streamer
+</h3>
+<h4 id="D810失效换种思路直接硬分析">D810失效，换种思路直接硬分析</h4>
+<p>观察代码不妨猜测执行到 <code>puts(&quot;ENDING UNLOCKED: Do You Love Me?&quot;);</code> 算成功，问题是怎么走到这个地方</p>
+<p>观察 <code>v18 = memcmp(Buf1,&amp;Buf2,0x2Cu);</code> <code>0x2C = 44</code>，大胆猜输入 44 字节的内容直接上 <code>memcmp</code> 比较Buf1, Buf2</p>
+<p>在 <code>v18 = memcmp(...</code> 处打上断点，输入 <code>b&#39;A&#39;*44</code> 确实停下来了，但是 <code>sub_7FF7C3312710</code> 被传入了 <code>Buf1</code>，<code>Buf1</code>在方法里被修改，现在就是看如何解密了</p>
+<p>但是 <code>sub_7FF7C3312710</code>简直无法阅读!!!</p>
+<p>只能采用动态调试了</p>
+<h1 id="动态调试">动态调试
+</h1>
+<pre><code class="language-asm">.text:0000000140001AB3                 mov     rcx, [rbp+30h+Buf1] ; Buf1   //B1
+.text:0000000140001AB7                 mov     edx, 2Ch ; &#39;,&#39;  ; n44        //B2
+.text:0000000140001ABC                 sub     rsp, 20h
+.text:0000000140001AC0                 call    sub_140002710
+.text:0000000140001AC5                 mov     rcx, [rbp+30h+Buf1] ; Buf1   //B3
+.text:0000000140001AC9                 lea     rdx, Buf2_      ; Buf2       //B4
+.text:0000000140001AD0                 mov     r8d, 2Ch ; &#39;,&#39;  ; Size       //B5
+.text:0000000140001AD6                 call    memcmp                       //B6</code></pre>
+<p>上断点 <code>B12345</code></p>
+<ul>
+<li>在 <code>B2</code> 前往 <code>rcx</code> dump 出 rcx[+44]得到输入已知文本</li>
+<li>在 <code>B4</code> 前往 <code>rcx</code> dump 出 rcx[+44]得到加密后已知文本</li>
+<li>在 <code>B5</code> 前往 <code>rdx</code> dump 出 rcx[+44]得到flag密文</li>
+</ul>
+<p>当输入 b&#39;0&#39;*44时得到00000..000的加密文本</p>
+<pre><code class="language-python">ks0 = [<span class="tok-number">0x48</span>, <span class="tok-number">0xC4</span>, <span class="tok-number">0xEC</span>, <span class="tok-number">0x7F</span>, <span class="tok-number">0x2D</span>, <span class="tok-number">0x98</span>, <span class="tok-number">0x19</span>, <span class="tok-number">0xB6</span>, <span class="tok-number">0x6F</span>, <span class="tok-number">0xC8</span>, <span class="tok-number">0x28</span>,
+      <span class="tok-number">0xB5</span>, <span class="tok-number">0x66</span>, <span class="tok-number">0x21</span>, <span class="tok-number">0xF7</span>, <span class="tok-number">0xD3</span>, <span class="tok-number">0xD6</span>, <span class="tok-number">0xE1</span>, <span class="tok-number">0x19</span>, <span class="tok-number">0x62</span>, <span class="tok-number">0x53</span>, <span class="tok-number">0xBF</span>,
+      <span class="tok-number">0xBC</span>, <span class="tok-number">0xE2</span>, <span class="tok-number">0x73</span>, <span class="tok-number">0x7C</span>, <span class="tok-number">0x8A</span>, <span class="tok-number">0xA8</span>, <span class="tok-number">0x81</span>, <span class="tok-number">0x07</span>, <span class="tok-number">0x29</span>, <span class="tok-number">0x61</span>, <span class="tok-number">0xB7</span>,
+      <span class="tok-number">0x34</span>, <span class="tok-number">0xFD</span>, <span class="tok-number">0x0B</span>, <span class="tok-number">0x68</span>, <span class="tok-number">0xD0</span>, <span class="tok-number">0xCC</span>, <span class="tok-number">0x56</span>, <span class="tok-number">0x4C</span>, <span class="tok-number">0x34</span>, <span class="tok-number">0xCC</span>, <span class="tok-number">0x1D</span>,
+      <span class="tok-number">0x00</span>]</code></pre>
+<p>当输入 b&#39;A&#39;*44时得到AAA...AAAA的加密文本</p>
+<pre><code class="language-python">my_c = [<span class="tok-number">0x59</span>, <span class="tok-number">0xD5</span>, <span class="tok-number">0xFD</span>, <span class="tok-number">0x90</span>, <span class="tok-number">0x3E</span>, <span class="tok-number">0xA9</span>, <span class="tok-number">0x2A</span>, <span class="tok-number">0xC7</span>, <span class="tok-number">0x80</span>, <span class="tok-number">0xD9</span>, <span class="tok-number">0x39</span>,
+        <span class="tok-number">0xC6</span>, <span class="tok-number">0x77</span>, <span class="tok-number">0x32</span>, <span class="tok-number">0x08</span>, <span class="tok-number">0xE4</span>, <span class="tok-number">0xE7</span>, <span class="tok-number">0xF2</span>, <span class="tok-number">0x2A</span>, <span class="tok-number">0x73</span>, <span class="tok-number">0x64</span>, <span class="tok-number">0xD0</span>,
+        <span class="tok-number">0xCD</span>, <span class="tok-number">0xF3</span>, <span class="tok-number">0x84</span>, <span class="tok-number">0x8D</span>, <span class="tok-number">0x9B</span>, <span class="tok-number">0xB9</span>, <span class="tok-number">0x92</span>, <span class="tok-number">0x18</span>, <span class="tok-number">0x3A</span>, <span class="tok-number">0x72</span>, <span class="tok-number">0xC8</span>,
+        <span class="tok-number">0x45</span>, <span class="tok-number">0x0E</span>, <span class="tok-number">0x1C</span>, <span class="tok-number">0x79</span>, <span class="tok-number">0xE1</span>, <span class="tok-number">0xDD</span>, <span class="tok-number">0x67</span>, <span class="tok-number">0x5D</span>, <span class="tok-number">0x45</span>, <span class="tok-number">0xDD</span>, <span class="tok-number">0x2E</span>]</code></pre>
+<h4 id="注意到">注意到
+</h4>
+<p>my_c 和 ks0 每一项差值为 <code>17</code>，为什么有这么巧的事情？</p>
+<pre><code class="language-text">按 ASCII 编码：
+&#39;0&#39; 的码值是 48
+&#39;A&#39; 的码值是 65
+所以码值差是：
+65 − 48 = 17</code></pre>
+<p>啊？！两个密文每个字节差了17，明文单个字节也是17！说明最后密钥流是<code>加</code>在明文上的，他们相减抵消了密钥流的影响！！！</p>
+<pre><code class="language-python">ks0 = [<span class="tok-number">0x48</span>, <span class="tok-number">0xC4</span>, <span class="tok-number">0xEC</span>, <span class="tok-number">0x7F</span>, <span class="tok-number">0x2D</span>, <span class="tok-number">0x98</span>, <span class="tok-number">0x19</span>, <span class="tok-number">0xB6</span>, <span class="tok-number">0x6F</span>, <span class="tok-number">0xC8</span>, <span class="tok-number">0x28</span>,
+      <span class="tok-number">0xB5</span>, <span class="tok-number">0x66</span>, <span class="tok-number">0x21</span>, <span class="tok-number">0xF7</span>, <span class="tok-number">0xD3</span>, <span class="tok-number">0xD6</span>, <span class="tok-number">0xE1</span>, <span class="tok-number">0x19</span>, <span class="tok-number">0x62</span>, <span class="tok-number">0x53</span>, <span class="tok-number">0xBF</span>,
+      <span class="tok-number">0xBC</span>, <span class="tok-number">0xE2</span>, <span class="tok-number">0x73</span>, <span class="tok-number">0x7C</span>, <span class="tok-number">0x8A</span>, <span class="tok-number">0xA8</span>, <span class="tok-number">0x81</span>, <span class="tok-number">0x07</span>, <span class="tok-number">0x29</span>, <span class="tok-number">0x61</span>, <span class="tok-number">0xB7</span>,
+      <span class="tok-number">0x34</span>, <span class="tok-number">0xFD</span>, <span class="tok-number">0x0B</span>, <span class="tok-number">0x68</span>, <span class="tok-number">0xD0</span>, <span class="tok-number">0xCC</span>, <span class="tok-number">0x56</span>, <span class="tok-number">0x4C</span>, <span class="tok-number">0x34</span>, <span class="tok-number">0xCC</span>, <span class="tok-number">0x1D</span>,
+      <span class="tok-number">0x00</span>]
+
+ks = [(a - <span class="tok-number">0x30</span>) &amp; <span class="tok-number">0xFF</span> <span class="tok-keyword">for</span> a <span class="tok-keyword">in</span> ks0] <span class="tok-comment"># 0的ASCII是 0x30</span></code></pre>
+<p>有了ks结合刚才的猜测</p>
+<pre><code class="language-python">flag_c = [<span class="tok-number">0x8B</span>, <span class="tok-number">0x0D</span>, <span class="tok-number">0x1F</span>, <span class="tok-number">0xCA</span>, <span class="tok-number">0x31</span>, <span class="tok-number">0xD0</span>, <span class="tok-number">0x4E</span>, <span class="tok-number">0xF4</span>, <span class="tok-number">0x9E</span>, <span class="tok-number">0x11</span>, <span class="tok-number">0x28</span>,
+          <span class="tok-number">0xFA</span>, <span class="tok-number">0x95</span>, <span class="tok-number">0x58</span>, <span class="tok-number">0xFA</span>, <span class="tok-number">0x17</span>, <span class="tok-number">0x05</span>, <span class="tok-number">0x25</span>, <span class="tok-number">0x51</span>, <span class="tok-number">0x62</span>, <span class="tok-number">0x82</span>, <span class="tok-number">0xFB</span>,
+          <span class="tok-number">0xC0</span>, <span class="tok-number">0x25</span>, <span class="tok-number">0xB7</span>, <span class="tok-number">0xAB</span>, <span class="tok-number">0xBF</span>, <span class="tok-number">0xE6</span>, <span class="tok-number">0xB5</span>, <span class="tok-number">0x40</span>, <span class="tok-number">0x67</span>, <span class="tok-number">0x98</span>, <span class="tok-number">0xE6</span>,
+          <span class="tok-number">0x66</span>, <span class="tok-number">0x42</span>, <span class="tok-number">0x4F</span>, <span class="tok-number">0x97</span>, <span class="tok-number">0x12</span>, <span class="tok-number">0x01</span>, <span class="tok-number">0x87</span>, <span class="tok-number">0x88</span>, <span class="tok-number">0x35</span>, <span class="tok-number">0xDB</span>, <span class="tok-number">0x6A</span>,
+          <span class="tok-number">0x00</span>]
+
+ks0 = [<span class="tok-number">0x48</span>, <span class="tok-number">0xC4</span>, <span class="tok-number">0xEC</span>, <span class="tok-number">0x7F</span>, <span class="tok-number">0x2D</span>, <span class="tok-number">0x98</span>, <span class="tok-number">0x19</span>, <span class="tok-number">0xB6</span>, <span class="tok-number">0x6F</span>, <span class="tok-number">0xC8</span>, <span class="tok-number">0x28</span>,
+      <span class="tok-number">0xB5</span>, <span class="tok-number">0x66</span>, <span class="tok-number">0x21</span>, <span class="tok-number">0xF7</span>, <span class="tok-number">0xD3</span>, <span class="tok-number">0xD6</span>, <span class="tok-number">0xE1</span>, <span class="tok-number">0x19</span>, <span class="tok-number">0x62</span>, <span class="tok-number">0x53</span>, <span class="tok-number">0xBF</span>,
+      <span class="tok-number">0xBC</span>, <span class="tok-number">0xE2</span>, <span class="tok-number">0x73</span>, <span class="tok-number">0x7C</span>, <span class="tok-number">0x8A</span>, <span class="tok-number">0xA8</span>, <span class="tok-number">0x81</span>, <span class="tok-number">0x07</span>, <span class="tok-number">0x29</span>, <span class="tok-number">0x61</span>, <span class="tok-number">0xB7</span>,
+      <span class="tok-number">0x34</span>, <span class="tok-number">0xFD</span>, <span class="tok-number">0x0B</span>, <span class="tok-number">0x68</span>, <span class="tok-number">0xD0</span>, <span class="tok-number">0xCC</span>, <span class="tok-number">0x56</span>, <span class="tok-number">0x4C</span>, <span class="tok-number">0x34</span>, <span class="tok-number">0xCC</span>, <span class="tok-number">0x1D</span>,
+      <span class="tok-number">0x00</span>]
+
+ks = [(a - <span class="tok-number">0x30</span>) &amp; <span class="tok-number">0xFF</span> <span class="tok-keyword">for</span> a <span class="tok-keyword">in</span> ks0]
+
+plain = []
+<span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">44</span>):
+    p = (flag_c[i] - ks[i]) &amp; <span class="tok-number">0xFF</span>
+    plain.<span class="tok-fn">append</span>(p)
+
+<span class="tok-fn">print</span>(<span class="tok-string">&quot;flag:&quot;</span>, <span class="tok-string">&quot;&quot;</span>.<span class="tok-fn">join</span>(<span class="tok-fn">chr</span>(b) <span class="tok-keyword">if</span> <span class="tok-number">32</span> &lt;= b &lt; <span class="tok-number">127</span> <span class="tok-keyword">else</span> <span class="tok-string">&quot;.&quot;</span> <span class="tok-keyword">for</span> b <span class="tok-keyword">in</span> plain))</code></pre>
+<p>运行得到</p>
+<pre><code class="language-text">flag: syc{4hen_y0u_g3t_th0_l4st_ending_but_real1?}</code></pre>
+
+            </div>
+        </article>
+
+        <div class="blog-foot-actions">
+            <a class="HaloButton primary" href="./index.html">返回博客列表</a>
+            <a class="HaloButton" href="https://github.com/MoHanFox/MoHanFox.github.io/issues/54" target="_blank" rel="noopener">在 GitHub 查看原文</a>
+        </div>
+
+                <section class="blog-comments">
+            <h2 class="blog-comments-title">评论</h2>
+            <!-- giscus 会把评论 iframe 放进这个容器 -->
+            <div class="giscus"></div>
+        <script src="https://giscus.app/client.js"
+        data-repo="MoHanFox/MoHanFox.github.io"
+        data-repo-id="R_kgDOUaoChQ"
+        data-category="Blog Chat"
+        data-category-id="DIC_kwDOUaoChc4DGpxu"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light"
+        data-lang="zh-CN"
+        loading="lazy"
+        crossorigin="anonymous"
+        async>
+        </script>
+        </section>
+    </main>
+
+    <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
+    <script src="../../assets/js/mermaid.js" defer></script>
+    <!-- 章节导航：滚动高亮 -->
+    <script src="../../assets/js/toc.js"></script>
+    <script src="../../assets/js/code-tools.js"></script>
+    <script src="../../assets/js/reading-progress.js"></script>
+</body>
+</html>
