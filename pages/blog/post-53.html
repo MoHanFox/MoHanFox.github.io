@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>秘笈贰·乾坤小挪移 · 漠寒 MOHAN</title>
+    <meta name="description" content="秘笈贰·乾坤小挪移 从前端看如何运行 使用 pyc 从 index 启动前端，发现要输入什么东西，从 app.js 看，校验是这些 javascript async function practice() { if (!wasm || busy) return; busy = true; button.disable…">
+
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <!-- 与列表页共用同一份博客样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
+    <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/mermaid.css">
+    <!-- 章节导航样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/toc.css">
+    <!-- 评论区样式（与博客样式分开，未启用评论时不加载） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/giscus.css">
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
+</head>
+<body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">post-53.md</span>
+    </div>
+
+        <aside class="blog-toc" data-toc aria-label="文章目录">
+        <p class="blog-toc-title">目录</p>
+        <nav class="blog-toc-nav">
+            <ul class="blog-toc-list">
+        <li class="blog-toc-item blog-toc-item--2"><a class="blog-toc-link" href="#%E7%A7%98%E7%AC%88%E8%B4%B0%E4%B9%BE%E5%9D%A4%E5%B0%8F%E6%8C%AA%E7%A7%BB" title="秘笈贰·乾坤小挪移" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">秘笈贰·乾坤小挪移</span></a></li>
+        <li class="blog-toc-item blog-toc-item--3"><a class="blog-toc-link" href="#%E4%BB%8E%E5%89%8D%E7%AB%AF%E7%9C%8B%E5%A6%82%E4%BD%95%E8%BF%90%E8%A1%8C" title="从前端看如何运行" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">从前端看如何运行</span></a></li>
+        <li class="blog-toc-item blog-toc-item--3"><a class="blog-toc-link" href="#%E5%8F%8D%E7%BC%96%E8%AF%91-wasm" title="反编译 wasm" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">反编译 wasm</span></a></li>
+        <li class="blog-toc-item blog-toc-item--3"><a class="blog-toc-link" href="#tool" title="tool" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">tool</span></a></li>
+        <li class="blog-toc-item blog-toc-item--3"><a class="blog-toc-link" href="#%E8%A7%82%E5%AF%9F%E5%8F%8D%E7%BC%96%E8%AF%91" title="观察反编译" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">观察反编译</span></a></li>
+        <li class="blog-toc-item blog-toc-item--3"><a class="blog-toc-link" href="#%E8%84%9A%E6%9C%AC%E7%8E%AF%E8%8A%82" title="脚本环节" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">脚本环节</span></a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="blog-wrap">
+        <article>
+            <header class="blog-article-head">
+                <span class="blog-badge">GitHub Issue #53</span>
+                <h1 class="blog-article-title">秘笈贰·乾坤小挪移</h1>
+                <p class="blog-article-meta">
+                    <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-27">2026-12-27</time></span>
+                    
+                </p>
+                                <div class="blog-tags"><span class="blog-tag">二进制/CTF/极客大挑战2026-Reverse/Week2</span></div>
+            </header>
+
+            <!-- 正文由 Markdown 在构建时渲染为 HTML -->
+            <div class="blog-article">
+<h3 id="秘笈贰乾坤小挪移">秘笈贰·乾坤小挪移
+</h3>
+<h4 id="从前端看如何运行">从前端看如何运行
+</h4>
+<p>使用 pyc 从 <code>index</code> 启动前端，发现要输入什么东西，从 <code>app.js</code> 看，校验是这些</p>
+<pre><code class="language-javascript"><span class="tok-keyword">async</span> <span class="tok-keyword">function</span> <span class="tok-fn">practice</span>() {
+  <span class="tok-keyword">if</span> (!wasm || busy) <span class="tok-keyword">return</span>;
+
+  busy = true;
+  button.disabled = true;
+  input.disabled = true;
+  qiSea.classList.<span class="tok-fn">remove</span>(<span class="tok-string">&quot;active&quot;</span>);
+  <span class="tok-fn">clearFlow</span>();
+  <span class="tok-fn">clearEnergy</span>();
+
+  <span class="tok-keyword">const</span> bytes = encoder.<span class="tok-fn">encode</span>(input.value);
+  <span class="tok-keyword">const</span> seed = ((points.length &lt;&lt; <span class="tok-number">1</span>) ^ <span class="tok-number">0x1a</span>) &amp; <span class="tok-number">0xff</span>;
+  <span class="tok-keyword">const</span> ptr = wasm.<span class="tok-fn">input_ptr</span>();
+  <span class="tok-keyword">const</span> memory = <span class="tok-keyword">new</span> <span class="tok-fn">Uint8Array</span>(wasm.memory.buffer);
+
+  memory.<span class="tok-fn">fill</span>(<span class="tok-number">0</span>, ptr, ptr + <span class="tok-number">64</span>);
+  memory.<span class="tok-fn">set</span>(bytes.<span class="tok-fn">slice</span>(<span class="tok-number">0</span>, <span class="tok-number">64</span>), ptr); <span class="tok-comment">//让ptr指向bytes的切片</span>
+  traceEvents = [];
+
+  <span class="tok-keyword">const</span> result = wasm.<span class="tok-fn">verify</span>(ptr, bytes.length, seed);
+
+  <span class="tok-comment">// 之后加的</span>
+  <span class="tok-comment">// console.log(&quot;result: &quot; + result,&quot;ptr: &quot; + ptr,&quot;bytes.length: &quot; +  bytes.length,&quot;seed: &quot; +  seed);</span>
+  <span class="tok-comment">// 观察代码和log得知seed为固定值90</span>
+
+  <span class="tok-keyword">const</span> events = [...traceEvents];
+  <span class="tok-keyword">await</span> <span class="tok-fn">animateResult</span>(result, events, seed);
+
+  busy = false;
+  input.disabled = false;
+  button.disabled = false;
+  input.<span class="tok-fn">focus</span>();
+}</code></pre>
+<p>浏览代码，实际上 <code>wasm.verify(ptr, bytes.length, seed);</code> 就是把前端输入让 <code>事先写好的wasm二进制文件</code> 做验证，得到结果运行 <code>animateResult</code> 播放动画</p>
+<pre><code class="language-javascript">  <span class="tok-keyword">if</span> (result === <span class="tok-number">1</span>) {
+    <span class="tok-fn">setStatus</span>(<span class="tok-string">&quot;乾坤小挪移　初窥门径&quot;</span>, <span class="tok-string">&quot;success&quot;</span>);
+  } </code></pre>
+<p>如果是输入正确，那么返回 <code>success</code></p>
+<p>接下来就看 wasm 具体怎么实现</p>
+<h4 id="反编译-wasm">反编译 wasm
+</h4>
+<p>因为直接看 wasm 是十分困难的，不妨直接反编译 wasm</p>
+<h4 id="tool">tool
+</h4>
+<p>虽然ida自带webassembly的处理器模块。wasm文件可以直接被反汇编。但是不是C语言，看着还是太吃操作了。于是我找到了：<a href="https://www.52pojie.cn/thread-1438499-1-1.html" target="_blank" rel="noopener noreferrer">wasm一键转c</a></p>
+<h4 id="观察反编译">观察反编译
+</h4>
+<p>使用工具反编译 <code>checker.wasm</code> 为 <code>chekcer.o</code>，使用ida分析<code>checker.wasm</code> 和 <code>chekcer.o</code></p>
+<pre><code class="language-checker.wasm">checker.wasm反编译出了好几个方法，和verity相关的function有：
+verity
+input_ptr
+$f5/6/7</code></pre>
+<pre><code class="language-c"><span class="tok-comment">// chekcer.o</span>
+
+BOOL __cdecl <span class="tok-fn">w2c_wasm_verify</span>(_DWORD *a1, <span class="tok-keyword">int</span> n32_1, <span class="tok-keyword">int</span> n32)
+{
+    <span class="tok-comment">// 我们知道js是如何调用的方法，所以知道这些参数对应什么</span>
+    <span class="tok-comment">// a1 = ptr; n32_1 = length ; n32 = seed</span>
+  <span class="tok-keyword">return</span> <span class="tok-fn">w2c_wasm_verify_0</span>(a1, n32_1, n32);
+}
+
+<span class="tok-comment">// 刚反编译出来可能长这样</span>
+<span class="tok-comment">// BOOL __cdecl w2c_wasm_verify_0(_DWORD *a1, int a2, int n32, int a4)</span>
+<span class="tok-comment">// 根据 w2c_wasm_verify的传参修复代码参数得到其调用的function的修正伪代码</span>
+<span class="tok-comment">// * wasm2c 的函数签名约定:</span>
+<span class="tok-comment">// wasm2c 把一个 wasm 模块编译成一个 C 结构体 w2c_wasm，并且给每个导出的 wasm 函数偷偷加上一个 instance 指针作为第 0 个参数</span>
+<span class="tok-comment">// instance指的是运行时状态，从i32_load8_u((int)(instance + 4), ptr + 便宜量)大概可以猜测</span>
+BOOL __cdecl <span class="tok-fn">w2c_wasm_verify_0</span>(_DWORD *instance, <span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> ptr, <span class="tok-keyword">int</span> length, <span class="tok-keyword">int</span> seed)
+{
+  _DWORD *address; <span class="tok-comment">// eax</span>
+  <span class="tok-keyword">int</span> v5; <span class="tok-comment">// eax</span>
+  _DWORD *address_1; <span class="tok-comment">// eax</span>
+  <span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> j; <span class="tok-comment">// [esp+18h] [ebp-20h]</span>
+  <span class="tok-keyword">int</span> v9; <span class="tok-comment">// [esp+20h] [ebp-18h]</span>
+  BOOL v10; <span class="tok-comment">// [esp+24h] [ebp-14h]</span>
+  BOOL v11; <span class="tok-comment">// [esp+24h] [ebp-14h]</span>
+  <span class="tok-keyword">int</span> v12; <span class="tok-comment">// [esp+24h] [ebp-14h]</span>
+  <span class="tok-keyword">int</span> v13; <span class="tok-comment">// [esp+24h] [ebp-14h]</span>
+  <span class="tok-keyword">int</span> v14; <span class="tok-comment">// [esp+24h] [ebp-14h]</span>
+  <span class="tok-keyword">int</span> v15; <span class="tok-comment">// [esp+24h] [ebp-14h]</span>
+  <span class="tok-keyword">int</span> v16; <span class="tok-comment">// [esp+28h] [ebp-10h]</span>
+  <span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> i; <span class="tok-comment">// [esp+2Ch] [ebp-Ch]</span>
+  <span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> k; <span class="tok-comment">// [esp+2Ch] [ebp-Ch]</span>
+  <span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> m; <span class="tok-comment">// [esp+2Ch] [ebp-Ch]</span>
+  <span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> n0x1B; <span class="tok-comment">// [esp+2Ch] [ebp-Ch]</span>
+
+  address = (_DWORD *)<span class="tok-fn">__emutls_get_address</span>(&amp;__emutls_v_wasm_rt_call_stack_depth);
+  <span class="tok-keyword">if</span> ( ++*address &gt; 0x1F4u )
+    <span class="tok-fn">wasm_rt_trap</span>(<span class="tok-number">9</span>);
+  <span class="tok-keyword">if</span> ( length != <span class="tok-number">32</span>   <span class="tok-comment">//输入32个字符是前端UI的穴位全部点亮，可能是长度</span>
+    || (v11 = <span class="tok-fn">i32_load8_u</span>((<span class="tok-keyword">int</span>)(instance + <span class="tok-number">4</span>), ptr) != <span class="tok-number">83</span>,<span class="tok-comment">//S</span>
+        v12 = <span class="tok-fn">i32_load8_u</span>((<span class="tok-keyword">int</span>)(instance + <span class="tok-number">4</span>), ptr + <span class="tok-number">1</span>) != <span class="tok-number">89</span> || v11, <span class="tok-comment">//Y</span>
+        v13 = (<span class="tok-fn">i32_load8_u</span>((<span class="tok-keyword">int</span>)(instance + <span class="tok-number">4</span>), ptr + <span class="tok-number">2</span>) != <span class="tok-number">67</span>) | v12, <span class="tok-comment">//C</span>
+        v14 = (<span class="tok-fn">i32_load8_u</span>((<span class="tok-keyword">int</span>)(instance + <span class="tok-number">4</span>), ptr + <span class="tok-number">3</span>) != <span class="tok-number">123</span>) | v13, <span class="tok-comment">//{</span>
+        (<span class="tok-fn">i32_load8_u</span>((<span class="tok-keyword">int</span>)(instance + <span class="tok-number">4</span>), ptr + <span class="tok-number">31</span>) != <span class="tok-number">125</span>) | v14) ) <span class="tok-comment">//}</span>
+  {
+    <span class="tok-fn">w2c_env_trace</span>(*instance, <span class="tok-number">5</span>, <span class="tok-number">0</span>, <span class="tok-number">0</span>);
+    v10 = <span class="tok-number">0</span>;
+  }
+  <span class="tok-keyword">else</span>
+  {
+    <span class="tok-fn">w2c_env_trace</span>(*instance, <span class="tok-number">1</span>, ptr, <span class="tok-number">32</span>);
+    <span class="tok-keyword">for</span> ( i = <span class="tok-number">0</span>; i &lt; <span class="tok-number">0x1B</span>; ++i )
+    {
+      v5 = <span class="tok-fn">i32_load8_u</span>((<span class="tok-keyword">int</span>)(instance + <span class="tok-number">4</span>), i + ptr + <span class="tok-number">4</span>);
+      <span class="tok-fn">i32_store8</span>(instance + <span class="tok-number">4</span>, i + <span class="tok-number">4352</span>, <span class="tok-number">0</span>, v5);
+    }
+    <span class="tok-fn">w2c_wasm_f5</span>(instance, seed);
+    <span class="tok-fn">w2c_wasm_f6</span>(instance, seed);
+    <span class="tok-fn">w2c_env_trace</span>(*instance, <span class="tok-number">2</span>, <span class="tok-number">0</span>, <span class="tok-number">0</span>);
+    <span class="tok-keyword">for</span> ( k = <span class="tok-number">0</span>; k &lt; <span class="tok-number">0x300</span>; ++k )
+    {
+      <span class="tok-fn">w2c_wasm_f7</span>(instance, seed, k);
+      <span class="tok-keyword">if</span> ( (_BYTE)k == <span class="tok-number">0xFF</span> )
+        <span class="tok-fn">w2c_env_trace</span>(*instance, <span class="tok-number">3</span>, (k + <span class="tok-number">1</span>) / <span class="tok-number">0x100</span>, <span class="tok-number">0</span>);
+    }
+    <span class="tok-keyword">for</span> ( m = <span class="tok-number">0</span>; m &lt; <span class="tok-number">0x1B</span>; ++m )
+    {
+      v15 = <span class="tok-fn">i32_load8_u</span>((<span class="tok-keyword">int</span>)(instance + <span class="tok-number">4</span>), m + <span class="tok-number">4352</span>);
+      v9 = <span class="tok-fn">w2c_wasm_f7</span>(instance, seed, m + <span class="tok-number">768</span>) ^ v15;
+      <span class="tok-fn">i32_store8</span>(instance + <span class="tok-number">4</span>, m + <span class="tok-number">4352</span>, <span class="tok-number">0</span>, v9);
+    }
+    n0x1B = <span class="tok-number">0</span>;
+    v16 = <span class="tok-number">0</span>;
+    <span class="tok-keyword">while</span> ( n0x1B &lt; <span class="tok-number">0x1B</span> )
+    {
+      j = <span class="tok-fn">i32_load8_u</span>((<span class="tok-keyword">int</span>)(instance + <span class="tok-number">4</span>), n0x1B + <span class="tok-number">4352</span>);
+      v16 |= <span class="tok-fn">i32_load8_u</span>((<span class="tok-keyword">int</span>)(instance + <span class="tok-number">4</span>), n0x1B + <span class="tok-number">5120</span>) ^ j;
+      ++n0x1B;
+    }
+    <span class="tok-fn">w2c_env_trace</span>(*instance, <span class="tok-number">5</span>, v16 == <span class="tok-number">0</span>, <span class="tok-number">0</span>);
+    v10 = v16 == <span class="tok-number">0</span>;   <span class="tok-comment">//result = v16</span>
+  }
+  address_1 = (_DWORD *)<span class="tok-fn">__emutls_get_address</span>(&amp;__emutls_v_wasm_rt_call_stack_depth);
+  --*address_1;
+  <span class="tok-keyword">return</span> v10;   <span class="tok-comment">//result</span>
+}</code></pre>
+<p>剔除掉没有用的代码(指的是不参与最后的result形成)</p>
+<pre><code class="language-text">我有话说
+(int)(instance + 4)频繁出现在i32_load8_u中，不难揣测其是内存的基址</code></pre>
+<pre><code class="language-c">BOOL <span class="tok-fn">w2c_wasm_verify_0</span>(_DWORD *instance, <span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> ptr, <span class="tok-keyword">int</span> length, <span class="tok-keyword">int</span> seed)
+{
+    <span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> i, k, m, n;
+    <span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> diff = <span class="tok-number">0</span>;
+    <span class="tok-keyword">int</span> *pie_ptr = (<span class="tok-keyword">int</span> *)(instance + <span class="tok-number">4</span>);  <span class="tok-comment">// 内存基址</span>
+    <span class="tok-keyword">int</span> pie_base = instance + <span class="tok-number">4</span>;
+
+    <span class="tok-comment">//判断 flag 格式</span>
+    <span class="tok-keyword">if</span> (length != <span class="tok-number">32</span>
+        || <span class="tok-fn">i32_load8_u</span>(pie_base, ptr)      != <span class="tok-string">&#39;S&#39;</span>
+        || <span class="tok-fn">i32_load8_u</span>(pie_base, ptr + <span class="tok-number">1</span>)  != <span class="tok-string">&#39;Y&#39;</span>
+        || <span class="tok-fn">i32_load8_u</span>(pie_base, ptr + <span class="tok-number">2</span>)  != <span class="tok-string">&#39;C&#39;</span>
+        || <span class="tok-fn">i32_load8_u</span>(pie_base, ptr + <span class="tok-number">3</span>)  != <span class="tok-string">&#39;{&#39;</span>
+        || <span class="tok-fn">i32_load8_u</span>(pie_base, ptr + <span class="tok-number">31</span>) != <span class="tok-string">&#39;}&#39;</span>)
+        <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+
+    <span class="tok-comment">// --- 拷贝输入负载 27 字节到 scratch@4352 ---</span>
+    <span class="tok-keyword">for</span> (i = <span class="tok-number">0</span>; i &lt; <span class="tok-number">0x1B</span>; ++i)
+        <span class="tok-fn">i32_store8</span>(pie_ptr, i + <span class="tok-number">4352</span>, <span class="tok-number">0</span>,
+                   <span class="tok-fn">i32_load8_u</span>(pie_base, i + ptr + <span class="tok-number">4</span>));
+
+    <span class="tok-comment">// 不知道什么东西，先留着</span>
+    <span class="tok-fn">w2c_wasm_f5</span>(instance, seed);
+    <span class="tok-fn">w2c_wasm_f6</span>(instance, seed);
+
+    <span class="tok-comment">// 执行 w2c_wasm_f7 300次</span>
+    <span class="tok-keyword">for</span> (k = <span class="tok-number">0</span>; k &lt; <span class="tok-number">0x300</span>; ++k)
+        <span class="tok-fn">w2c_wasm_f7</span>(instance, seed, k);
+
+    <span class="tok-comment">// 从 4352 写入 4352[+m] ^ 768[+m]</span>
+    <span class="tok-keyword">for</span> (m = <span class="tok-number">0</span>; m &lt; <span class="tok-number">0x1B</span>; ++m)
+        <span class="tok-fn">i32_store8</span>(pie_ptr, m + <span class="tok-number">4352</span>, <span class="tok-number">0</span>,
+                   <span class="tok-fn">w2c_wasm_f7</span>(instance, seed, m + <span class="tok-number">768</span>)
+                   ^ <span class="tok-fn">i32_load8_u</span>(pie_base, m + <span class="tok-number">4352</span>));
+
+    <span class="tok-comment">// 与目标*5120 ^ *4352 逐字比较，那5120是什么，好难猜啊？</span>
+    <span class="tok-keyword">for</span> (n = <span class="tok-number">0</span>; n &lt; <span class="tok-number">0x1B</span>; ++n)
+        diff |= <span class="tok-fn">i32_load8_u</span>(pie_base, n + <span class="tok-number">5120</span>)
+              ^ <span class="tok-fn">i32_load8_u</span>(pie_base, n + <span class="tok-number">4352</span>);
+    
+    <span class="tok-comment">// * a ^ b 在 a = b 时 = 0</span>
+
+    <span class="tok-keyword">return</span> diff == <span class="tok-number">0</span>;
+}</code></pre>
+<p>查看 f567片段</p>
+<pre><code class="language-c"><span class="tok-comment">//f5</span>
+  <span class="tok-keyword">for</span> ( i = <span class="tok-number">0</span>; i &lt; <span class="tok-number">8</span>; ++i )
+  {
+    v5 = <span class="tok-fn">w2c_wasm_f1</span>(ptr, (<span class="tok-keyword">unsigned</span> __int8)(<span class="tok-number">7</span> * i + seed), i &amp; <span class="tok-number">3</span>);
+    v3 = <span class="tok-fn">i32_load8_u</span>((<span class="tok-keyword">int</span>)(ptr + <span class="tok-number">4</span>), i + <span class="tok-number">4864</span>);
+    <span class="tok-fn">i32_store8</span>(ptr + <span class="tok-number">4</span>, i + <span class="tok-number">4880</span>, <span class="tok-number">0</span>, v5 ^ v3); <span class="tok-comment">//用seed算出当前对应的数从pie_base 4880 + i 生成什么东西</span>
+  }
+
+<span class="tok-comment">//f6</span>
+  <span class="tok-keyword">while</span> ( n0x100 &lt; <span class="tok-number">0x100</span> ) <span class="tok-comment">//循环256</span>
+  {
+    v5 = <span class="tok-fn">i32_load8_u</span>((<span class="tok-keyword">int</span>)(ptr + <span class="tok-number">4</span>), n0x100 + <span class="tok-number">4608</span>);
+    v6 = (<span class="tok-keyword">unsigned</span> __int8)(<span class="tok-number">3</span> * n0x100 + seed + <span class="tok-fn">i32_load8_u</span>((<span class="tok-keyword">int</span>)(ptr + <span class="tok-number">4</span>), (n0x100 &amp; <span class="tok-number">7</span>) + <span class="tok-number">4880</span>) + v5 + v6);
+    v4 = <span class="tok-fn">i32_load8_u</span>((<span class="tok-keyword">int</span>)(ptr + <span class="tok-number">4</span>), (<span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span>)(v6 + <span class="tok-number">4608</span>));
+    <span class="tok-fn">i32_store8</span>(ptr + <span class="tok-number">4</span>, n0x100 + <span class="tok-number">4608</span>, <span class="tok-number">0</span>, v4);
+    <span class="tok-fn">i32_store8</span>(ptr + <span class="tok-number">4</span>, v6 + <span class="tok-number">4608</span>, <span class="tok-number">0</span>, v5);
+    ++n0x100;
+  }
+<span class="tok-comment">//f7</span>
+v13 = (u8)(ptr[<span class="tok-number">1</span>] + <span class="tok-number">1</span>);
+ptr[<span class="tok-number">1</span>] = v13;
+
+v6  = ptr[<span class="tok-number">2</span>];                                              <span class="tok-comment">// 旧 j</span>
+v12 = (u8)(<span class="tok-fn">i32_load8_u</span>(mem, v13 + <span class="tok-number">4608</span>) + v6);             <span class="tok-comment">// j = (j + S[i]) &amp; 0xFF</span>
+ptr[<span class="tok-number">2</span>] = v12;
+
+<span class="tok-comment">// swap(S[i], S[j])</span>
+v11 = <span class="tok-fn">i32_load8_u</span>(mem, v13 + <span class="tok-number">4608</span>);   <span class="tok-comment">// v11 = S[i]</span>
+v10 = <span class="tok-fn">i32_load8_u</span>(mem, v12 + <span class="tok-number">4608</span>);   <span class="tok-comment">// v10 = S[j]</span>
+<span class="tok-fn">i32_store8</span>(mem, v13 + <span class="tok-number">4608</span>, <span class="tok-number">0</span>, v10);  <span class="tok-comment">// S[i] = S[j]</span>
+<span class="tok-fn">i32_store8</span>(mem, v12 + <span class="tok-number">4608</span>, <span class="tok-number">0</span>, v11);  <span class="tok-comment">// S[j] = S[i]</span>
+
+<span class="tok-comment">//8/256/一个看上去很像swap的部分，不是RC4吗?</span></code></pre>
+<pre><code class="language-text">对应:
+f5 -&gt; 生成key(seed)
+f6 -&gt; 生成密钥流(seed)
+f7 -&gt; PRGA</code></pre>
+<p>这样的画整个流程就清除了</p>
+<pre><code class="language-text">input -&gt; 魔改RC4 -&gt; 逐字异或 -&gt; 和flag密文逐字比较</code></pre>
+<p>这样就可以构建出进攻路线，至于魔改了什么，就不关我们事了</p>
+<pre><code class="language-text">input 已知:SYC{len(32-5)text}
+input在4096段
+input加密段在4352
+调用f5/f6/f7获得密文
+因为 明文 = 密文 ^ 密钥流
+所以 密钥流 = 明文 ^ 密文
+
+flag密文在: 5120[5120 + 0x1B]
+ks在: 4608[4608 + 256]</code></pre>
+<h4 id="脚本环节">脚本环节
+</h4>
+<pre><code class="language-python"><span class="tok-keyword">import</span> wasmtime
+
+WASM_PATH = <span class="tok-string">&quot;checker.wasm&quot;</span>
+SEED      = <span class="tok-number">90</span>
+
+<span class="tok-comment"># ---------- 加载 wasm ----------</span>
+store  = wasmtime.<span class="tok-fn">Store</span>()
+engine = store.engine
+module = wasmtime.Module.<span class="tok-fn">from_file</span>(engine, WASM_PATH)
+linker = wasmtime.<span class="tok-fn">Linker</span>(engine)
+
+<span class="tok-comment"># 需要 wasi 就挂上</span>
+<span class="tok-keyword">if</span> <span class="tok-fn">any</span>(imp.module.<span class="tok-fn">startswith</span>(<span class="tok-string">&quot;wasi&quot;</span>) <span class="tok-keyword">for</span> imp <span class="tok-keyword">in</span> module.imports):
+    linker.<span class="tok-fn">define_wasi</span>()
+    store.<span class="tok-fn">set_wasi</span>(wasmtime.<span class="tok-fn">WasiConfig</span>())
+
+<span class="tok-comment"># 其他 import 一律用返回 0 的 stub 顶上</span>
+<span class="tok-keyword">for</span> imp <span class="tok-keyword">in</span> module.imports:
+    <span class="tok-keyword">if</span> imp.module.<span class="tok-fn">startswith</span>(<span class="tok-string">&quot;wasi&quot;</span>):
+        <span class="tok-keyword">continue</span>
+    t = imp.<span class="tok-type">type</span>
+    <span class="tok-keyword">try</span>:
+        <span class="tok-keyword">if</span> <span class="tok-fn">isinstance</span>(t, wasmtime.FuncType):
+            results = <span class="tok-type">list</span>(t.results)
+            <span class="tok-keyword">def</span> <span class="tok-fn">stub</span>(*_a, _r=results):
+                <span class="tok-keyword">return</span> <span class="tok-type">tuple</span>(<span class="tok-number">0</span> <span class="tok-keyword">for</span> _ <span class="tok-keyword">in</span> _r) <span class="tok-keyword">if</span> _r <span class="tok-keyword">else</span> None
+            f = wasmtime.<span class="tok-fn">Func</span>(store, t, stub)
+            linker.<span class="tok-fn">define</span>(store, imp.module, imp.name, f)
+        <span class="tok-keyword">elif</span> <span class="tok-fn">isinstance</span>(t, wasmtime.MemoryType):
+            m = wasmtime.<span class="tok-fn">Memory</span>(store, t)
+            linker.<span class="tok-fn">define</span>(store, imp.module, imp.name, m)
+        <span class="tok-keyword">elif</span> <span class="tok-fn">isinstance</span>(t, wasmtime.GlobalType):
+            v = wasmtime.Val.<span class="tok-fn">i32</span>(<span class="tok-number">0</span>) <span class="tok-keyword">if</span> t.content == wasmtime.ValType.<span class="tok-fn">i32</span>() <span class="tok-keyword">else</span> wasmtime.Val.<span class="tok-fn">i64</span>(<span class="tok-number">0</span>)
+            g = wasmtime.<span class="tok-fn">Global</span>(store, t, v)
+            linker.<span class="tok-fn">define</span>(store, imp.module, imp.name, g)
+    <span class="tok-keyword">except</span> Exception <span class="tok-keyword">as</span> e:
+        <span class="tok-fn">print</span>(f<span class="tok-string">&quot;[warn] import {imp.module}.{imp.name}: {e}&quot;</span>)
+
+instance = linker.<span class="tok-fn">instantiate</span>(store, module)
+exports  = instance.<span class="tok-fn">exports</span>(store)
+
+<span class="tok-comment"># ---------- 找 memory 和 verify ----------</span>
+memory = <span class="tok-fn">next</span>((exports[k] <span class="tok-keyword">for</span> k <span class="tok-keyword">in</span> exports <span class="tok-keyword">if</span> <span class="tok-fn">isinstance</span>(exports[k], wasmtime.Memory)), None)
+<span class="tok-keyword">assert</span> memory <span class="tok-keyword">is</span> <span class="tok-keyword">not</span> None, <span class="tok-string">&quot;no memory export&quot;</span>
+
+verify = None
+<span class="tok-keyword">for</span> name <span class="tok-keyword">in</span> (<span class="tok-string">&quot;verify&quot;</span>):
+    <span class="tok-keyword">if</span> name <span class="tok-keyword">in</span> exports <span class="tok-keyword">and</span> <span class="tok-fn">isinstance</span>(exports[name], wasmtime.Func):
+        verify = exports[name]; <span class="tok-keyword">break</span>
+<span class="tok-keyword">if</span> verify <span class="tok-keyword">is</span> None:
+    verify = <span class="tok-fn">next</span>(exports[k] <span class="tok-keyword">for</span> k <span class="tok-keyword">in</span> exports
+                  <span class="tok-keyword">if</span> <span class="tok-string">&quot;verify&quot;</span> <span class="tok-keyword">in</span> k.<span class="tok-fn">lower</span>() <span class="tok-keyword">and</span> <span class="tok-fn">isinstance</span>(exports[k], wasmtime.Func))
+
+<span class="tok-keyword">def</span> <span class="tok-fn">read</span>(addr, n):  <span class="tok-keyword">return</span> <span class="tok-type">bytes</span>(memory.<span class="tok-fn">read</span>(store, addr, addr + n))
+<span class="tok-keyword">def</span> <span class="tok-fn">write</span>(addr, data): memory.<span class="tok-fn">write</span>(store, data, addr)
+
+<span class="tok-comment">#EXP</span>
+
+INPUT_PTR = <span class="tok-number">4096</span> <span class="tok-comment">#input_ptr固定返回</span>
+MID_ADDR = <span class="tok-number">4352</span>  <span class="tok-comment">#密钥流没有写入内存，只能用INPUT(RC4)的密文反推</span>
+FLAG_C_ADDR = <span class="tok-number">5120</span> <span class="tok-comment">#flag密文</span>
+KS_ADDR = <span class="tok-number">4608</span> <span class="tok-comment">#被异或的密钥流，利用这个有些麻烦</span>
+
+PROBE = <span class="tok-fn">ord</span>(<span class="tok-string">&#39;A&#39;</span>)
+<span class="tok-fn">write</span>(INPUT_PTR, b<span class="tok-string">&#39;SYC{&#39;</span> + <span class="tok-type">bytes</span>([PROBE]) * <span class="tok-number">27</span> + b<span class="tok-string">&#39;}&#39;</span>)
+<span class="tok-fn">print</span>(<span class="tok-string">&quot;verify(&#39;A&#39;):&quot;</span>, <span class="tok-fn">verify</span>(store, INPUT_PTR, <span class="tok-number">32</span>, SEED)) <span class="tok-comment">#先跑一顿，东西都在内存</span>
+
+transformed = <span class="tok-fn">read</span>(MID_ADDR, <span class="tok-number">27</span>)
+keystream   = <span class="tok-type">bytes</span>(b ^ PROBE <span class="tok-keyword">for</span> b <span class="tok-keyword">in</span> transformed)
+<span class="tok-fn">print</span>(<span class="tok-string">&quot;keystream :&quot;</span>, keystream.<span class="tok-fn">hex</span>())
+
+middle = <span class="tok-type">bytes</span>(t ^ k <span class="tok-keyword">for</span> t, k <span class="tok-keyword">in</span> <span class="tok-fn">zip</span>(<span class="tok-fn">read</span>(FLAG_C_ADDR,<span class="tok-number">27</span>), keystream))
+<span class="tok-fn">print</span>(<span class="tok-string">&quot;middle    :&quot;</span>, middle)
+
+flag = b<span class="tok-string">&#39;SYC{&#39;</span> + middle + b<span class="tok-string">&#39;}&#39;</span>
+<span class="tok-fn">print</span>(<span class="tok-string">&quot;FLAG      :&quot;</span>, flag)</code></pre>
+
+            </div>
+        </article>
+
+        <div class="blog-foot-actions">
+            <a class="HaloButton primary" href="./index.html">返回博客列表</a>
+            <a class="HaloButton" href="https://github.com/MoHanFox/MoHanFox.github.io/issues/53" target="_blank" rel="noopener">在 GitHub 查看原文</a>
+        </div>
+
+                <section class="blog-comments">
+            <h2 class="blog-comments-title">评论</h2>
+            <!-- giscus 会把评论 iframe 放进这个容器 -->
+            <div class="giscus"></div>
+        <script src="https://giscus.app/client.js"
+        data-repo="MoHanFox/MoHanFox.github.io"
+        data-repo-id="R_kgDOUaoChQ"
+        data-category="Blog Chat"
+        data-category-id="DIC_kwDOUaoChc4DGpxu"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light"
+        data-lang="zh-CN"
+        loading="lazy"
+        crossorigin="anonymous"
+        async>
+        </script>
+        </section>
+    </main>
+
+    <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
+    <script src="../../assets/js/mermaid.js" defer></script>
+    <!-- 章节导航：滚动高亮 -->
+    <script src="../../assets/js/toc.js"></script>
+    <script src="../../assets/js/code-tools.js"></script>
+    <script src="../../assets/js/reading-progress.js"></script>
+</body>
+</html>
