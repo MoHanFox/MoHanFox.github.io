@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>告白发生在异常之后 · 漠寒 MOHAN</title>
+    <meta name="description" content="告白发生在异常之后 打开非常卡，发现是有 反IDA 的垃圾代码，从 ANTICODE:00007FF774AA3000 到 ANTICODE:00007FF774CADFFF 这里 DEFINE 一下 img16.png 这里大概是循环了三次，每次都抛出了不一样的异常，步骤也清晰明了 生成 AES 密钥 加密输入 比…">
+
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <!-- 与列表页共用同一份博客样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
+    <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/mermaid.css">
+    <!-- 章节导航样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/toc.css">
+    <!-- 评论区样式（与博客样式分开，未启用评论时不加载） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/giscus.css">
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
+</head>
+<body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">post-62.md</span>
+    </div>
+
+        <aside class="blog-toc" data-toc aria-label="文章目录">
+        <p class="blog-toc-title">目录</p>
+        <nav class="blog-toc-nav">
+            <ul class="blog-toc-list">
+        <li class="blog-toc-item blog-toc-item--2"><a class="blog-toc-link" href="#%E5%91%8A%E7%99%BD%E5%8F%91%E7%94%9F%E5%9C%A8%E5%BC%82%E5%B8%B8%E4%B9%8B%E5%90%8E" title="告白发生在异常之后" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">告白发生在异常之后</span></a></li>
+        <li class="blog-toc-item blog-toc-item--2"><a class="blog-toc-link" href="#%E5%AF%86%E9%92%A5%E7%94%9F%E6%88%90%E9%98%B6%E6%AE%B5" title="密钥生成阶段" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">密钥生成阶段</span></a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="blog-wrap">
+        <article>
+            <header class="blog-article-head">
+                <span class="blog-badge">GitHub Issue #62</span>
+                <h1 class="blog-article-title">告白发生在异常之后</h1>
+                <p class="blog-article-meta">
+                    <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-27">2026-12-27</time></span>
+                    
+                </p>
+                                <div class="blog-tags"><span class="blog-tag">二进制/CTF/极客大挑战2026-Reverse/Week4</span></div>
+            </header>
+
+            <!-- 正文由 Markdown 在构建时渲染为 HTML -->
+            <div class="blog-article">
+<h3 id="告白发生在异常之后">告白发生在异常之后
+</h3>
+<p>打开非常卡，发现是有 反IDA 的垃圾代码，从 ANTICODE:00007FF774AA3000 到 ANTICODE:00007FF774CADFFF</p>
+<p>这里 DEFINE 一下</p>
+<p><img src="img_16.png" alt="img16.png"></p>
+<p>这里大概是循环了三次，每次都抛出了不一样的异常，步骤也清晰明了</p>
+<ul>
+<li>生成 AES 密钥 </li>
+<li>加密输入</li>
+<li>比较</li>
+</ul>
+<h3 id="密钥生成阶段">密钥生成阶段
+</h3>
+<pre><code class="language-c++">((<span class="tok-keyword">void</span> (__fastcall *)(<span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> *, _QWORD))loc_7FF774AA3000[<span class="tok-number">0</span>])(a1: v5 + <span class="tok-number">84</span>, a2: <span class="tok-number">0</span>);</code></pre>
+<p>这里实际访问的方法是</p>
+<pre><code class="language-c++"><span class="tok-keyword">void</span> __fastcall <span class="tok-fn">sub_7FF774CADD30</span>(_QWORD *a1)
+{
+    *a1 ^= 0x595E767A2E1D1D24uLL;
+    a1[<span class="tok-number">1</span>] ^= 0x4253554010uLL;
+}</code></pre>
+<p>对文本 <code>geek2026great!!!</code> 的前八个字节异或 <code>0x595E767A2E1D1D24</code> 后八个字节异或 <code>4253554010</code></p>
+<p>经过计算，真正的 AES 密钥是 <code>CxxEHFlow2026!!!</code></p>
+<p>往的 IV 也是一个套路，变换后是 <code>IDA94UnwindMask!</code></p>
+<p>最后拿 RVA 0x20E390 的 32 字节密文直接 AES-128-CBC 解密即可</p>
+<p>密文:</p>
+<pre><code class="language-text">F4E6E5CA41C849CE564B2D6B78876BD1
+66210E892649ADCF225EA96268D1F0AF</code></pre>
+<p>脚本</p>
+<pre><code class="language-python"><span class="tok-keyword">from</span> Crypto.Cipher <span class="tok-keyword">import</span> AES
+<span class="tok-keyword">from</span> Crypto.Util.Padding <span class="tok-keyword">import</span> pad, unpad
+
+key = b<span class="tok-string">&quot;CxxEHFlow2026!!!&quot;</span>
+iv = b<span class="tok-string">&quot;IDA94UnwindMask!&quot;</span>
+
+ciphertext = <span class="tok-type">bytes</span>.<span class="tok-fn">fromhex</span>(
+    <span class="tok-string">&quot;F4E6E5CA41C849CE564B2D6B78876BD1&quot;</span>
+    <span class="tok-string">&quot;66210E892649ADCF225EA96268D1F0AF&quot;</span>
+)
+
+cipher = AES.<span class="tok-fn">new</span>(key, AES.MODE_CBC, iv)
+plaintext = <span class="tok-fn">unpad</span>(cipher.<span class="tok-fn">decrypt</span>(ciphertext), AES.block_size)
+
+<span class="tok-fn">print</span>(plaintext)</code></pre>
+<p>输出</p>
+<pre><code class="language-text">b&#39;SYC{unw1nd_th3_h1dd3n_p4th}&#39;</code></pre>
+
+            </div>
+        </article>
+
+        <div class="blog-foot-actions">
+            <a class="HaloButton primary" href="./index.html">返回博客列表</a>
+            <a class="HaloButton" href="https://github.com/MoHanFox/MoHanFox.github.io/issues/62" target="_blank" rel="noopener">在 GitHub 查看原文</a>
+        </div>
+
+                <section class="blog-comments">
+            <h2 class="blog-comments-title">评论</h2>
+            <!-- giscus 会把评论 iframe 放进这个容器 -->
+            <div class="giscus"></div>
+        <script src="https://giscus.app/client.js"
+        data-repo="MoHanFox/MoHanFox.github.io"
+        data-repo-id="R_kgDOUaoChQ"
+        data-category="Blog Chat"
+        data-category-id="DIC_kwDOUaoChc4DGpxu"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light"
+        data-lang="zh-CN"
+        loading="lazy"
+        crossorigin="anonymous"
+        async>
+        </script>
+        </section>
+    </main>
+
+    <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
+    <script src="../../assets/js/mermaid.js" defer></script>
+    <!-- 章节导航：滚动高亮 -->
+    <script src="../../assets/js/toc.js"></script>
+    <script src="../../assets/js/code-tools.js"></script>
+    <script src="../../assets/js/reading-progress.js"></script>
+</body>
+</html>

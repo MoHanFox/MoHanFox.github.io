@@ -1,8 +1,26 @@
 {
-  "generatedAt": "2026-12-27T11:20:45.726Z",
+  "generatedAt": "2026-12-27T11:21:20.864Z",
   "repo": "MoHanFox/MoHanFox.github.io",
-  "count": 21,
+  "count": 22,
   "issues": [
+    {
+      "number": 62,
+      "title": "告白发生在异常之后",
+      "author": "MoHanFox",
+      "url": "https://github.com/MoHanFox/MoHanFox.github.io/issues/62",
+      "state": "open",
+      "createdAt": "2026-12-27T11:21:00Z",
+      "updatedAt": "2026-12-27T11:21:00Z",
+      "labels": [
+        "blog",
+        "二进制/CTF/极客大挑战2026-Reverse/Week4"
+      ],
+      "tags": [
+        "二进制/CTF/极客大挑战2026-Reverse/Week4"
+      ],
+      "body": "### 告白发生在异常之后\n打开非常卡，发现是有 反IDA 的垃圾代码，从 ANTICODE:00007FF774AA3000 到 ANTICODE:00007FF774CADFFF\n\n这里 DEFINE 一下\n\n![img_16.png](img_16.png)\n\n这里大概是循环了三次，每次都抛出了不一样的异常，步骤也清晰明了\n- 生成 AES 密钥 \n- 加密输入\n- 比较\n\n### 密钥生成阶段\n```c++\n((void (__fastcall *)(unsigned int *, _QWORD))loc_7FF774AA3000[0])(a1: v5 + 84, a2: 0);\n```\n这里实际访问的方法是\n```c++\nvoid __fastcall sub_7FF774CADD30(_QWORD *a1)\n{\n    *a1 ^= 0x595E767A2E1D1D24uLL;\n    a1[1] ^= 0x4253554010uLL;\n}\n```\n\n对文本 `geek2026great!!!` 的前八个字节异或 `0x595E767A2E1D1D24` 后八个字节异或 `4253554010`\n\n经过计算，真正的 AES 密钥是 `CxxEHFlow2026!!!`\n\n往的 IV 也是一个套路，变换后是 `IDA94UnwindMask!`\n\n最后拿 RVA 0x20E390 的 32 字节密文直接 AES-128-CBC 解密即可\n\n密文:\n\n```text\nF4E6E5CA41C849CE564B2D6B78876BD1\n66210E892649ADCF225EA96268D1F0AF\n```\n\n脚本\n\n```python\nfrom Crypto.Cipher import AES\nfrom Crypto.Util.Padding import pad, unpad\n\nkey = b\"CxxEHFlow2026!!!\"\niv = b\"IDA94UnwindMask!\"\n\nciphertext = bytes.fromhex(\n    \"F4E6E5CA41C849CE564B2D6B78876BD1\"\n    \"66210E892649ADCF225EA96268D1F0AF\"\n)\n\ncipher = AES.new(key, AES.MODE_CBC, iv)\nplaintext = unpad(cipher.decrypt(ciphertext), AES.block_size)\n\nprint(plaintext)\n```\n\n输出\n\n```text\nb'SYC{unw1nd_th3_h1dd3n_p4th}'\n```",
+      "excerpt": "### 告白发生在异常之后 打开非常卡，发现是有 反IDA 的垃圾代码，从 ANTICODE:00007FF774AA3000 到 ANTICODE:00007FF774CADFFF 这里 DEFINE 一下 img_16.png 这里大概是循环了三次，每次都抛出了不一样的异常，步骤也清晰明了 - 生成 AES 密钥 - 加密输入 - 比较 ### 密钥生成"
+    },
     {
       "number": 61,
       "title": "三叶草少女的封存画册",
