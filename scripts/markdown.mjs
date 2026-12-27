@@ -8,8 +8,8 @@
  * 设计约束：
  *   - 纯 Node ESM，唯一第三方依赖是 `marked`（GFM：表格 / 删除线 / 任务列表 / 自动链接）。
  *   - marked 是 Markdown 编译器，**不是** HTML 消毒器：默认会把 md 里的原始 HTML
- *     原样吐出来。所以这里在 renderer 层把 html token 统一转义成纯文本，
- *     确保 `<script>`、`<img onerror=...>` 之类只会以字面文本出现在页面上。
+ *     原样吐出来。所以这里在 renderer 层把 html token 除白名单图片外转义成纯文本，
+ *     确保 `<script>`、`<iframe>` 之类只会以字面文本出现在页面上。
  *   - 面向构建管线：任何输入都必须返回字符串，绝不抛异常（脏数据不能炸掉整个构建）。
  *
  * 用法：
@@ -24,7 +24,7 @@ import path from 'node:path';
 
 import { Marked, Renderer } from 'marked';
 
-import { highlightCode } from './highlight.mjs';
+import { highlightCode, normalizeLang } from './highlight.mjs';
 
 const require = createRequire(import.meta.url);
 
@@ -131,11 +131,11 @@ function decodeEntities(text) {
   return text
     .replace(/&#x([0-9a-f]+);?/gi, (whole, hex) => {
       const code = parseInt(hex, 16);
-      return Number.isFinite(code) && code > 0 ? String.fromCodePoint(code) : whole;
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
     })
     .replace(/&#(\d+);?/g, (whole, dec) => {
       const code = parseInt(dec, 10);
-      return Number.isFinite(code) && code > 0 ? String.fromCodePoint(code) : whole;
+      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
     })
     .replace(/&amp;/gi, '&')
     .replace(/&lt;/gi, '<')
@@ -175,19 +175,40 @@ function sanitizeUrl(raw) {
   return SAFE_URL_SCHEMES.has(scheme[1].toLowerCase()) ? trimmed : null;
 }
 
+// GitHub Issues 粘贴的图片可能连续出现。只重建图片，不透传原始属性。
+function renderImageHtml(text) {
+  const tag = /<img\s+((?:[^>"']|"[^"]*"|'[^']*')*)>/iy;
+  const attr = /([a-z][\w-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>]+))\s*/iy;
+  let rest = text.trim();
+  const images = [];
+  while (rest) {
+    tag.lastIndex = 0;
+    const match = tag.exec(rest);
+    if (!match) return escapeHtml(text);
+    const fields = new Map();
+    const attrs = match[1].replace(/\/\s*$/, '').trim();
+    attr.lastIndex = 0;
+    while (attr.lastIndex < attrs.length) {
+      const part = attr.exec(attrs);
+      if (!part) return escapeHtml(text);
+      fields.set(part[1].toLowerCase(), decodeEntities(part[2] ?? part[3] ?? part[4]));
+    }
+    const src = sanitizeUrl(fields.get('src'));
+    if (!src || /^(mailto|tel):/i.test(src)) return escapeHtml(text);
+    const size = ['width', 'height'].map(key => {
+      const value = fields.get(key);
+      return /^[1-9]\d{0,4}$/.test(value) ? ` ${key}="${value}"` : '';
+    }).join('');
+    images.push(`<img src="${escapeHtml(src)}" alt="${escapeHtml(fields.get('alt') || '')}"${size} loading="lazy">`);
+    rest = rest.slice(tag.lastIndex).trimStart();
+  }
+  return images.length ? images.join('\n') : escapeHtml(text);
+}
+
 marked.use({
   renderer: {
-    /**
-     * 默认实现是 `return text`，也就是把用户写的原始 HTML 原样输出（block 与
-     * inline 的 html token 都会走到这里）。改为转义后，`<script>alert(1)</script>`
-     * 只会以字面文本出现在页面上，不会被浏览器当标签执行。
-     *
-     * block 级 token 之间原本靠 raw 里的换行分隔（tokenizer 把换行切进了 space
-     * token），转义后要把换行补回来，否则相邻的块会被粘成一行；inline token 则
-     * 绝不能加换行，会污染段落文本。
-     */
     html({ text, block }) {
-      const escaped = escapeHtml(text);
+      const escaped = renderImageHtml(text);
       return block === true ? `${escaped}\n` : escaped;
     },
 
@@ -546,7 +567,9 @@ function renderMarkdownCore(md, options) {
        * 形如 "go"、"java"；可能带额外参数（```go title=x），只取第一段。
        */
       code(token) {
-        const lang = String(token.lang || '').trim().split(/\s+/)[0] || '';
+        const hint = String(token.lang || '').trim().split(/\s+/)[0] || '';
+
+        const lang = normalizeLang(hint) === 'csharp' ? 'csharp' : hint;
 
         // Mermaid 先分流：```mermaid 交给浏览器的 mermaid 运行时画图。
         // token.text 是否已被 marked 转义在不同版本间不稳定（本仓库实测 18.0.14 给的是
