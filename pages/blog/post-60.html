@@ -121,7 +121,7 @@ v10 = *((_OWORD *)Buffer.BaseAddress + <span class="tok-number">2</span>);  [<sp
                       * (<span class="tok-fn">BYTE1</span>(v21)
                        ^ <span class="tok-number">0x34</span>
                        ^ (<span class="tok-number">16777619</span></code></pre>
-<p>可见，在给 v11 赋值的时候，给 v13 赋值上了被解密的主程序给的密文，然后异或处理，在赋值 v11 的时候，等式右边部分地方也在异或解密后的单个字符。而且 v11 特别像是在进行 FNV 哈希，不过不太像，可是却对于上了下文的对输入的 hash 校验。</p>
+<p>可见，在给 v11 赋值的时候，给 v13 赋值上了被解密的主程序给的密文，然后异或处理，在赋值 v11 的时候，等式右边部分地方也在异或解密后的单个字符。而且 v11 特别像是在进行 FNV 哈希，不过不太像，可是却等于下文的输入 hash 值。</p>
 <p>假设两者都是在做 FNV，而且他们的字符数量也对的上，假设他们都在做FNV，P为被解密的父进程输入，故他们的表达式可以简化为 FNV(P^MASK) = FNV(INPUT)，那么一看，确实对的上这个假设，全都对上了。</p>
 <pre><code class="language-text">P[38] ^ 0xB4 = Str[38]
 P[37] ^ 0xB7 = Str[37]
