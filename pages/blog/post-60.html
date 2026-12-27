@@ -53,7 +53,7 @@ v10 = *((_OWORD *)Buffer.BaseAddress + <span class="tok-number">2</span>);  [<sp
 <pre><code class="language-c">        <span class="tok-keyword">do</span>
           <span class="tok-fn">sub_140001000</span>(a1: &amp;v29 + v8++, a2: <span class="tok-string">&quot;DeadCell-King&quot;</span>, a3: <span class="tok-number">1128614988</span>);
         <span class="tok-keyword">while</span> ( v8 &lt; <span class="tok-number">3</span> );</code></pre>
-<p>密钥被 16 为单位分批加密，key 显示成 DeadCell-King，但函数实际取了 16 字节，多出来的滚木就越界往后读取了。</p>
+<p>密钥被 16 为单位分批解密，key 显示成 DeadCell-King，但函数实际取了 16 字节，多出来的滚木就越界往后读取了。</p>
 <pre><code class="language-text">.rdata:0000000140011348 aDeadcellKing   db &#39;DeadCell-King&#39;,0    ; DATA XREF: wmain+1A9↑o
 .rdata:0000000140011356                 db  17h
 .rdata:0000000140011357                 db  29h ; )</code></pre>
