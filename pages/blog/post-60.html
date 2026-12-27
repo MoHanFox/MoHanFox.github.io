@@ -64,11 +64,6 @@ v10 = *((_OWORD *)Buffer.BaseAddress + <span class="tok-number">2</span>);  [<sp
     mask = (<span class="tok-number">1</span> &lt;&lt; bits) - <span class="tok-number">1</span>
     <span class="tok-keyword">return</span> ((x &lt;&lt; n) | ((x &amp; mask) &gt;&gt; ((bits-n) % bits))) &amp; mask
 
-<span class="tok-keyword">def</span> <span class="tok-fn">fnv</span>(data):
-    s=<span class="tok-number">0x811c9dc5</span>
-    <span class="tok-keyword">for</span> c <span class="tok-keyword">in</span> data: s=((s^c)*<span class="tok-number">16777619</span>)&amp;MASK
-    <span class="tok-keyword">return</span> s
-
 <span class="tok-keyword">def</span> <span class="tok-fn">decrypt</span>(block, key, seed):
     keys=[x^seed^c <span class="tok-keyword">for</span> x,c <span class="tok-keyword">in</span> <span class="tok-fn">zip</span>(struct.<span class="tok-fn">unpack</span>(<span class="tok-string">&quot;&lt;4I&quot;</span>,key),b<span class="tok-string">&quot;KING&quot;</span>)]
     <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>,<span class="tok-number">32</span>):
@@ -90,8 +85,57 @@ v10 = *((_OWORD *)Buffer.BaseAddress + <span class="tok-number">2</span>);  [<sp
         <span class="tok-keyword">return</span> False
 
     <span class="tok-keyword">return</span> <span class="tok-fn">fnv</span>(data) == <span class="tok-number">0x3823C792</span></code></pre>
+<p>从源代码上看 v11 经过一番操作变成 0x3823c792，而 fnv(input_data) == 0x3823C792，可能其实上面那个算 v11 的那一番操作，没准也是和下面算 Input hash 的同款函数，否则，就要进行哈希爆破解题。这样的解题效率是非常低的（可能？</p>
+<p>所以不妨把目光放在以下伪代码</p>
+<pre><code class="language-c">        v19 = *(_OWORD *)Buffer.BaseAddress;
+        v13[<span class="tok-number">0</span>] = <span class="tok-fn">BYTE2</span>(v19) ^ <span class="tok-number">0x35</span>;
+        v13[<span class="tok-number">1</span>] = <span class="tok-fn">BYTE3</span>(v19) ^ <span class="tok-number">0x6B</span>;
+        v13[<span class="tok-number">2</span>] = <span class="tok-fn">BYTE4</span>(v19) ^ <span class="tok-number">0xE5</span>;
+        v13[<span class="tok-number">3</span>] = <span class="tok-fn">BYTE5</span>(v19) ^ <span class="tok-number">0x57</span>;
+        v13[<span class="tok-number">4</span>] = <span class="tok-fn">BYTE6</span>(v19) ^ <span class="tok-number">0x14</span>;
+        v13[<span class="tok-number">5</span>] = <span class="tok-fn">BYTE7</span>(v19) ^ <span class="tok-number">0xB4</span>;
+        v13[<span class="tok-number">6</span>] = <span class="tok-fn">BYTE8</span>(v19) ^ <span class="tok-number">0xB9</span>;
+        v13[<span class="tok-number">7</span>] = <span class="tok-fn">BYTE9</span>(v19) ^ <span class="tok-number">0xEC</span>;
+        v13[<span class="tok-number">8</span>] = <span class="tok-fn">BYTE10</span>(v19) ^ <span class="tok-number">0xAD</span>;
+        v13[<span class="tok-number">9</span>] = <span class="tok-fn">BYTE11</span>(v19) ^ <span class="tok-number">0x83</span>;
+        v13[<span class="tok-number">10</span>] = <span class="tok-fn">BYTE12</span>(v19) ^ <span class="tok-number">0x4D</span>;
+        <span class="tok-comment">// 由于在栈上连续，我就统一为数组了，反正就是对 v19 的部分字节异或处理</span>
+.....
+
+       v11 = <span class="tok-number">16777619</span>
+            * (<span class="tok-fn">BYTE6</span>(v21)
+             ^ <span class="tok-number">0xB4</span>
+             ^ (<span class="tok-number">16777619</span>
+              * (<span class="tok-fn">BYTE5</span>(v21)
+               ^ <span class="tok-number">0xB7</span>
+               ^ (<span class="tok-number">16777619</span>
+                * (<span class="tok-fn">BYTE4</span>(v21)
+                 ^ <span class="tok-number">5</span>
+                 ^ (<span class="tok-number">16777619</span>
+                  * (<span class="tok-fn">BYTE3</span>(v21)
+                   ^ <span class="tok-number">0xCB</span>
+                   ^ (<span class="tok-number">16777619</span>
+                    * (<span class="tok-fn">BYTE2</span>(v21)
+                     ^ <span class="tok-number">0x95</span>
+                     ^ (<span class="tok-number">16777619</span>
+                      * (<span class="tok-fn">BYTE1</span>(v21)
+                       ^ <span class="tok-number">0x34</span>
+                       ^ (<span class="tok-number">16777619</span></code></pre>
+<p>可见，在给 v11 赋值的时候，给 v13 赋值上了被解密的主程序给的密文，然后异或处理，在赋值 v11 的时候，等式右边部分地方也在异或解密后的单个字符。而且 v11 特别像是在进行 FNV 哈希，不过不太像，可是却对于上了下文的对输入的 hash 校验。</p>
+<p>假设两者都是在做 FNV，而且他们的字符数量也对的上，假设他们都在做FNV，P为被解密的父进程输入，故他们的表达式可以简化为 FNV(P^MASK) = FNV(INPUT)，那么一看，确实对的上这个假设，全都对上了。</p>
+<pre><code class="language-text">P[38] ^ 0xB4 = Str[38]
+P[37] ^ 0xB7 = Str[37]
+P[36] ^ 5 = Str[36]
+P[35] ^ 0xCB = Str[35]
+.......</code></pre>
+<p>收集所有 P[N] ^ M 的 M，组成 Mask <code>2154356be55714b4b9ecad834dff6c2c1104453bd587c484e99cfd53bd2f5c7c413495cb05b7b4</code></p>
 <p>解密</p>
-<pre><code class="language-python"><span class="tok-keyword">def</span> <span class="tok-fn">solve</span>(advanced=False):
+<pre><code class="language-python"><span class="tok-keyword">def</span> <span class="tok-fn">fnv</span>(data):
+    s=<span class="tok-number">0x811c9dc5</span>
+    <span class="tok-keyword">for</span> c <span class="tok-keyword">in</span> data: s=((s^c)*<span class="tok-number">16777619</span>)&amp;MASK
+    <span class="tok-keyword">return</span> s
+
+<span class="tok-keyword">def</span> <span class="tok-fn">solve</span>(advanced=False):
     ct = [<span class="tok-number">0x4C</span>, <span class="tok-number">0xF5</span>, <span class="tok-number">0xA4</span>, <span class="tok-number">0xD9</span>, <span class="tok-number">0x9E</span>, <span class="tok-number">0xD4</span>, <span class="tok-number">0xFD</span>, <span class="tok-number">0xCD</span>, <span class="tok-number">0x90</span>, <span class="tok-number">0xCC</span>, <span class="tok-number">0xB7</span>, <span class="tok-number">0x59</span>, <span class="tok-number">0x23</span>, <span class="tok-number">0x42</span>, <span class="tok-number">0x0B</span>, <span class="tok-number">0xBB</span>, <span class="tok-number">0x44</span>, <span class="tok-number">0x3C</span>, <span class="tok-number">0xAC</span>, <span class="tok-number">0x07</span>, <span class="tok-number">0xB8</span>, <span class="tok-number">0xDF</span>, <span class="tok-number">0x5A</span>, <span class="tok-number">0x4F</span>, <span class="tok-number">0x5B</span>, <span class="tok-number">0x25</span>, <span class="tok-number">0x43</span>, <span class="tok-number">0x01</span>, <span class="tok-number">0xCD</span>, <span class="tok-number">0x31</span>, <span class="tok-number">0xAD</span>, <span class="tok-number">0x4B</span>, <span class="tok-number">0x10</span>, <span class="tok-number">0x37</span>, <span class="tok-number">0x51</span>, <span class="tok-number">0xE5</span>, <span class="tok-number">0xF7</span>, <span class="tok-number">0x79</span>, <span class="tok-number">0x00</span>, <span class="tok-number">0xCC</span>, <span class="tok-number">0x99</span>, <span class="tok-number">0xA6</span>, <span class="tok-number">0x1C</span>, <span class="tok-number">0xDE</span>, <span class="tok-number">0xD1</span>, <span class="tok-number">0x90</span>, <span class="tok-number">0xCB</span>, <span class="tok-number">0xF0</span>]
     
     <span class="tok-comment"># The binary consumes 16 bytes, including bytes following the string terminator.</span>
