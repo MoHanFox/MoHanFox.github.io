@@ -1,8 +1,26 @@
 {
-  "generatedAt": "2026-12-27T10:58:15.118Z",
+  "generatedAt": "2026-12-27T11:01:20.465Z",
   "repo": "MoHanFox/MoHanFox.github.io",
-  "count": 17,
+  "count": 18,
   "issues": [
+    {
+      "number": 58,
+      "title": "蝉蜕之后，仍是长夜",
+      "author": "MoHanFox",
+      "url": "https://github.com/MoHanFox/MoHanFox.github.io/issues/58",
+      "state": "open",
+      "createdAt": "2026-12-27T11:01:02Z",
+      "updatedAt": "2026-12-27T11:01:02Z",
+      "labels": [
+        "blog",
+        "二进制/CTF/极客大挑战2026-Reverse/Week3"
+      ],
+      "tags": [
+        "二进制/CTF/极客大挑战2026-Reverse/Week3"
+      ],
+      "body": "写到这里的时候，参考官方的 WP 的说法，机脱的 密文 和手脱的 密文 不一样，说明题目使用的 UPX 是被魔改的，这里就不试错，直接手脱\n\n官方的小巧思是在 UPX 脱壳之前，魔改的 UPX 会把一个字段进行解密，如果直接机器脱壳，则不会执行这个程序，导致后续求解出现解不出来的问题。\n\n<img width=\"748\" height=\"76\" alt=\"img\" src=\"https://github.com/user-attachments/assets/e7ea23d6-68dc-4d2c-a329-afe449c14e78\" />\n\n直接 F9 到入口，步进后根据 ESP 定理给ESP下两字节访问断点。\n\nF9 后在EIP 附件发现一个大跳转\n\n<img width=\"769\" height=\"142\" alt=\"img_2\" src=\"https://github.com/user-attachments/assets/d19d295c-b287-4ef0-82c9-82743ebf039b\" />\n\n发现关键字 sub esp,1C。应该是在创建栈帧，锁定真正入口\n\n<img width=\"956\" height=\"287\" alt=\"img_1\" src=\"https://github.com/user-attachments/assets/9c19e457-e129-4845-8211-93ff72b2d271\" />\n\nDump\n\n<img width=\"587\" height=\"643\" alt=\"img_3\" src=\"https://github.com/user-attachments/assets/81e00b7d-799d-4540-aacd-7ed0b3bbf7c6\" />\n> 断在 `sub esp,1C` 应该 F7 步进一步，不然没办法运行程序，大概是因为栈平衡的问题\nIDA 分析\n\n直接搜索 text 找到函数\n\n<img width=\"2560\" height=\"1392\" alt=\"img_4\" src=\"https://github.com/user-attachments/assets/738b30ea-7deb-45f7-a2fe-91f989ff6e09\" />\n\n网上翻阅代码，发现只要 Lib 加载不成功就会导致输入值无效，实际上，这些代码干了以下的事情\n\n1. 输入一个 4 位十六进制 stage key，解析成 16 位整数 \n2. 用这个 v9 和几个全局常量生成 32 位伪随机密钥流 v15\n3. 每 4 个字节更新一次密钥流，类似 xorshift\n4. 对密文 byte_405038 逐字节解密\n5. 解密后计算 CRC32\n6. CRC 通过后，把解密结果当作 PE 文件加载\n7. 最后在导出表中查找名为 checkFlag 的函数，把用户输入的 flag 传进去\n\n既然最终运行的是 checkFlag，不如 dll 导出来，但是在这之前，我们需要程序自己加载 dll\n\n不过，这就需要输入正确的 stageKey，尝试爆破，只要尝试 0 - 65535\n\n爆破之后得到 key：0721\n\n不难发现上面的地方调用了 dll 方法，我们只要下断点然后步进到 dll 方法里即可，接着按 P 构建方法\n\n<img width=\"863\" height=\"262\" alt=\"img_5\" src=\"https://github.com/user-attachments/assets/8c5c9164-a419-425f-8767-2dd67216f7ce\" />\n\n这就可以一眼顶针出这个是 标准 DES-ECB\n\n<img width=\"1727\" height=\"632\" alt=\"img_6\" src=\"https://github.com/user-attachments/assets/dbcc2bf0-c637-497c-860d-e58deb53f7c5\" />\n\n找到 key 和 密文就可以解密了\n```python\nfrom Crypto.Cipher import DES\n\ndes_key = bytes([0x47, 0x45, 0x45, 0x4B, 0x32, 0x30, 0x32, 0x36])  # \"GEEK2026\"\ntarget_ct = bytes([\n    0x86, 0xA5, 0x93, 0x19, 0x30, 0xBE, 0xB9, 0xB3,\n    0x9F, 0xA0, 0x91, 0x9C, 0x09, 0x10, 0x9A, 0x89,\n    0x34, 0x6D, 0x49, 0x4F, 0x51, 0xBB, 0x00, 0x15,\n    0x2A, 0x5F, 0x3E, 0x10, 0xD9, 0xDE, 0x1E, 0xEE\n])\n\nplain = DES.new(des_key, DES.MODE_ECB).decrypt(target_ct)\nprint(\"flag:\", plain[:-plain[-1]].decode(\"ascii\"))\n```",
+      "excerpt": "写到这里的时候，参考官方的 WP 的说法，机脱的 密文 和手脱的 密文 不一样，说明题目使用的 UPX 是被魔改的，这里就不试错，直接手脱 官方的小巧思是在 UPX 脱壳之前，魔改的 UPX 会把一个字段进行解密，如果直接机器脱壳，则不会执行这个程序，导致后续求解出现解不出来的问题。 <img width=\"748\" height=\"76\" alt=\"img\" src=\"https://git"
+    },
     {
       "number": 57,
       "title": "秘笈叁·太玄经",

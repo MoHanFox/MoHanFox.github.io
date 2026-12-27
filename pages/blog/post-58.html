@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>蝉蜕之后，仍是长夜 · 漠寒 MOHAN</title>
+    <meta name="description" content="写到这里的时候，参考官方的 WP 的说法，机脱的 密文 和手脱的 密文 不一样，说明题目使用的 UPX 是被魔改的，这里就不试错，直接手脱 官方的小巧思是在 UPX 脱壳之前，魔改的 UPX 会把一个字段进行解密，如果直接机器脱壳，则不会执行这个程序，导致后续求解出现解不出来的问题。 &lt;img width=&quot;748&quot;…">
+
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <!-- 与列表页共用同一份博客样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
+    <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/mermaid.css">
+
+    <!-- 评论区样式（与博客样式分开，未启用评论时不加载） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/giscus.css">
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
+</head>
+<body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">post-58.md</span>
+    </div>
+
+    
+
+    <main class="blog-wrap">
+        <article>
+            <header class="blog-article-head">
+                <span class="blog-badge">GitHub Issue #58</span>
+                <h1 class="blog-article-title">蝉蜕之后，仍是长夜</h1>
+                <p class="blog-article-meta">
+                    <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-27">2026-12-27</time></span>
+                    
+                </p>
+                                <div class="blog-tags"><span class="blog-tag">二进制/CTF/极客大挑战2026-Reverse/Week3</span></div>
+            </header>
+
+            <!-- 正文由 Markdown 在构建时渲染为 HTML -->
+            <div class="blog-article">
+<p>写到这里的时候，参考官方的 WP 的说法，机脱的 密文 和手脱的 密文 不一样，说明题目使用的 UPX 是被魔改的，这里就不试错，直接手脱</p>
+<p>官方的小巧思是在 UPX 脱壳之前，魔改的 UPX 会把一个字段进行解密，如果直接机器脱壳，则不会执行这个程序，导致后续求解出现解不出来的问题。</p>
+&lt;img width=&quot;748&quot; height=&quot;76&quot; alt=&quot;img&quot; src=&quot;https://github.com/user-attachments/assets/e7ea23d6-68dc-4d2c-a329-afe449c14e78&quot; /&gt;
+<p>直接 F9 到入口，步进后根据 ESP 定理给ESP下两字节访问断点。</p>
+<p>F9 后在EIP 附件发现一个大跳转</p>
+&lt;img width=&quot;769&quot; height=&quot;142&quot; alt=&quot;img_2&quot; src=&quot;https://github.com/user-attachments/assets/d19d295c-b287-4ef0-82c9-82743ebf039b&quot; /&gt;
+<p>发现关键字 sub esp,1C。应该是在创建栈帧，锁定真正入口</p>
+&lt;img width=&quot;956&quot; height=&quot;287&quot; alt=&quot;img_1&quot; src=&quot;https://github.com/user-attachments/assets/9c19e457-e129-4845-8211-93ff72b2d271&quot; /&gt;
+<p>Dump</p>
+&lt;img width=&quot;587&quot; height=&quot;643&quot; alt=&quot;img_3&quot; src=&quot;https://github.com/user-attachments/assets/81e00b7d-799d-4540-aacd-7ed0b3bbf7c6&quot; /&gt;
+&gt; 断在 `sub esp,1C` 应该 F7 步进一步，不然没办法运行程序，大概是因为栈平衡的问题
+IDA 分析
+<p>直接搜索 text 找到函数</p>
+&lt;img width=&quot;2560&quot; height=&quot;1392&quot; alt=&quot;img_4&quot; src=&quot;https://github.com/user-attachments/assets/738b30ea-7deb-45f7-a2fe-91f989ff6e09&quot; /&gt;
+<p>网上翻阅代码，发现只要 Lib 加载不成功就会导致输入值无效，实际上，这些代码干了以下的事情</p>
+<ol>
+<li>输入一个 4 位十六进制 stage key，解析成 16 位整数 </li>
+<li>用这个 v9 和几个全局常量生成 32 位伪随机密钥流 v15</li>
+<li>每 4 个字节更新一次密钥流，类似 xorshift</li>
+<li>对密文 byte_405038 逐字节解密</li>
+<li>解密后计算 CRC32</li>
+<li>CRC 通过后，把解密结果当作 PE 文件加载</li>
+<li>最后在导出表中查找名为 checkFlag 的函数，把用户输入的 flag 传进去</li>
+</ol>
+<p>既然最终运行的是 checkFlag，不如 dll 导出来，但是在这之前，我们需要程序自己加载 dll</p>
+<p>不过，这就需要输入正确的 stageKey，尝试爆破，只要尝试 0 - 65535</p>
+<p>爆破之后得到 key：0721</p>
+<p>不难发现上面的地方调用了 dll 方法，我们只要下断点然后步进到 dll 方法里即可，接着按 P 构建方法</p>
+&lt;img width=&quot;863&quot; height=&quot;262&quot; alt=&quot;img_5&quot; src=&quot;https://github.com/user-attachments/assets/8c5c9164-a419-425f-8767-2dd67216f7ce&quot; /&gt;
+<p>这就可以一眼顶针出这个是 标准 DES-ECB</p>
+&lt;img width=&quot;1727&quot; height=&quot;632&quot; alt=&quot;img_6&quot; src=&quot;https://github.com/user-attachments/assets/dbcc2bf0-c637-497c-860d-e58deb53f7c5&quot; /&gt;
+<p>找到 key 和 密文就可以解密了</p>
+<pre><code class="language-python"><span class="tok-keyword">from</span> Crypto.Cipher <span class="tok-keyword">import</span> DES
+
+des_key = <span class="tok-type">bytes</span>([<span class="tok-number">0x47</span>, <span class="tok-number">0x45</span>, <span class="tok-number">0x45</span>, <span class="tok-number">0x4B</span>, <span class="tok-number">0x32</span>, <span class="tok-number">0x30</span>, <span class="tok-number">0x32</span>, <span class="tok-number">0x36</span>])  <span class="tok-comment"># &quot;GEEK2026&quot;</span>
+target_ct = <span class="tok-type">bytes</span>([
+    <span class="tok-number">0x86</span>, <span class="tok-number">0xA5</span>, <span class="tok-number">0x93</span>, <span class="tok-number">0x19</span>, <span class="tok-number">0x30</span>, <span class="tok-number">0xBE</span>, <span class="tok-number">0xB9</span>, <span class="tok-number">0xB3</span>,
+    <span class="tok-number">0x9F</span>, <span class="tok-number">0xA0</span>, <span class="tok-number">0x91</span>, <span class="tok-number">0x9C</span>, <span class="tok-number">0x09</span>, <span class="tok-number">0x10</span>, <span class="tok-number">0x9A</span>, <span class="tok-number">0x89</span>,
+    <span class="tok-number">0x34</span>, <span class="tok-number">0x6D</span>, <span class="tok-number">0x49</span>, <span class="tok-number">0x4F</span>, <span class="tok-number">0x51</span>, <span class="tok-number">0xBB</span>, <span class="tok-number">0x00</span>, <span class="tok-number">0x15</span>,
+    <span class="tok-number">0x2A</span>, <span class="tok-number">0x5F</span>, <span class="tok-number">0x3E</span>, <span class="tok-number">0x10</span>, <span class="tok-number">0xD9</span>, <span class="tok-number">0xDE</span>, <span class="tok-number">0x1E</span>, <span class="tok-number">0xEE</span>
+])
+
+plain = DES.<span class="tok-fn">new</span>(des_key, DES.MODE_ECB).<span class="tok-fn">decrypt</span>(target_ct)
+<span class="tok-fn">print</span>(<span class="tok-string">&quot;flag:&quot;</span>, plain[:-plain[-<span class="tok-number">1</span>]].<span class="tok-fn">decode</span>(<span class="tok-string">&quot;ascii&quot;</span>))</code></pre>
+
+            </div>
+        </article>
+
+        <div class="blog-foot-actions">
+            <a class="HaloButton primary" href="./index.html">返回博客列表</a>
+            <a class="HaloButton" href="https://github.com/MoHanFox/MoHanFox.github.io/issues/58" target="_blank" rel="noopener">在 GitHub 查看原文</a>
+        </div>
+
+                <section class="blog-comments">
+            <h2 class="blog-comments-title">评论</h2>
+            <!-- giscus 会把评论 iframe 放进这个容器 -->
+            <div class="giscus"></div>
+        <script src="https://giscus.app/client.js"
+        data-repo="MoHanFox/MoHanFox.github.io"
+        data-repo-id="R_kgDOUaoChQ"
+        data-category="Blog Chat"
+        data-category-id="DIC_kwDOUaoChc4DGpxu"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light"
+        data-lang="zh-CN"
+        loading="lazy"
+        crossorigin="anonymous"
+        async>
+        </script>
+        </section>
+    </main>
+
+    <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
+    <script src="../../assets/js/mermaid.js" defer></script>
+
+    <script src="../../assets/js/code-tools.js"></script>
+    <script src="../../assets/js/reading-progress.js"></script>
+</body>
+</html>
