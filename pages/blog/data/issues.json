@@ -1,8 +1,26 @@
 {
-  "generatedAt": "2026-12-27T10:40:41.103Z",
+  "generatedAt": "2026-12-27T10:41:05.853Z",
   "repo": "MoHanFox/MoHanFox.github.io",
-  "count": 9,
+  "count": 10,
   "issues": [
+    {
+      "number": 50,
+      "title": "神农鲜血",
+      "author": "MoHanFox",
+      "url": "https://github.com/MoHanFox/MoHanFox.github.io/issues/50",
+      "state": "open",
+      "createdAt": "2026-12-27T10:40:39Z",
+      "updatedAt": "2026-12-27T10:40:39Z",
+      "labels": [
+        "blog",
+        "二进制/CTF/极客大挑战2026-Reverse/Week1"
+      ],
+      "tags": [
+        "二进制/CTF/极客大挑战2026-Reverse/Week1"
+      ],
+      "body": "#### 获取字节码\n```python\nimport marshal\nimport dis\nimport types\n\nwith open(\"app.pyc\", \"rb\") as f:\n    f.read(16)          # Python 3.11 pyc header 通常是 16 字节\n    code = marshal.load(f)\n\ndef walk(c, depth=0):\n    print(\"  \" * depth + f\"=== {c.co_name} ===\")\n    print(\"names:\", c.co_names)\n    print(\"consts:\", c.co_consts)\n    dis.dis(c)\n    print()\n\n    for const in c.co_consts:\n        if isinstance(const, types.CodeType):\n            walk(const, depth + 1)\n\nwalk(code)\n```\n#### 结合反编译结构\n`TARGET = []((48, 82, 84, 130, 40, 232, 127, 158, 187, 44, 44, 48, 165, 26, 205, 124, 2, 201, 27, 200, 108, 73, 195, 89, 198))`\n \n这应该是加密后密钥\n\n根据 check 的 dis，恢复出的正向逻辑为：\n```python\ndef check(candidate):\n    raw = candidate.encode(\"utf-8\")\n\n    if len(raw) != len(TARGET):\n        return False\n\n    result = bytearray()\n    state = 90\n\n    for i, value in enumerate(raw):\n        value ^= (49 + i * 23) & 0xff\n        value = (value + state + ((i * i + 9) & 0xff)) & 0xff\n        value = rol8(value, (i % 7) + 1)\n        value ^= rol8(state, 3)\n\n        state = (state * 29 + value + i * 17) & 0xff\n        result.append(value)\n\n    # 相邻两两交换\n    for i in range(0, len(result) - 1, 2):\n        result[i], result[i + 1] = result[i + 1], result[i]\n\n    # 整体反转\n    result.reverse()\n\n    return bytes(result) == TARGET\n```\n其中\n```python\ndef rol8(value, count):\n    return ((value << count) | (value >> (8 - count))) & 0xff\n```\n#### 逆推思路\n正向最后做了两步变换：\n- 相邻两两交换\n- 整体 reverse\n这两个变换都是自逆的，但顺序要反过来：\n\n```text\n加密：交换 -> reverse\n解密：reverse -> 交换\n```\n得到正向循环中产生的 result 后，再逐字节逆推：\n\n正向第 i 轮为：\n\n```python\nvalue ^= (49 + i * 23) & 0xff\nvalue = (value + state + ((i * i + 9) & 0xff)) & 0xff\nvalue = rol8(value, (i % 7) + 1)\nvalue ^= rol8(state, 3)\nstate = (state * 29 + value + i * 17) & 0xff\n```\n\n所以逆推时：\n\n```python\nv = a ^ rol8(state, 3)\nv = ror8(v, (i % 7) + 1)\nv = (v - state - ((i * i + 9) & 0xff)) & 0xff\nraw = v ^ ((49 + i * 23) & 0xff)\n```\n注意 state 更新依赖的是正向加密后的 value，也就是当前的 a，因此逆推时：\n\n```python\nstate = (state * 29 + a + i * 17) & 0xff\n```\n\n#### exp\n```python\nTARGET = bytes((\n    48, 82, 84, 130, 40, 232, 127, 158, 187, 44, 44,\n    48, 165, 26, 205, 124, 2, 201, 27, 200, 108, 73,\n    195, 89, 198\n))\n\n\ndef rol8(value, count):\n    return ((value << count) | (value >> (8 - count))) & 0xff\n\n\ndef ror8(value, count):\n    return ((value >> count) | (value << (8 - count))) & 0xff\n\n\ndef encrypt(s: str) -> bytes:\n    raw = s.encode(\"utf-8\")\n    result = bytearray()\n    state = 90\n\n    for i, value in enumerate(raw):\n        value ^= (49 + i * 23) & 0xff\n        value = (value + state + ((i * i + 9) & 0xff)) & 0xff\n        value = rol8(value, (i % 7) + 1)\n        value ^= rol8(state, 3)\n\n        state = (state * 29 + value + i * 17) & 0xff\n        result.append(value)\n\n    for i in range(0, len(result) - 1, 2):\n        result[i], result[i + 1] = result[i + 1], result[i]\n\n    result.reverse()\n    return bytes(result)\n\n\ndef decrypt(target: bytes) -> bytes:\n    # 逆 reverse\n    s = list(target[::-1])\n\n    # 逆相邻交换\n    for i in range(0, len(s) - 1, 2):\n        s[i], s[i + 1] = s[i + 1], s[i]\n\n    A = s\n    state = 90\n    out = bytearray()\n\n    for i, a in enumerate(A):\n        v = a ^ rol8(state, 3)\n        v = ror8(v, (i % 7) + 1)\n        v = (v - state - ((i * i + 9) & 0xff)) & 0xff\n        raw = v ^ ((49 + i * 23) & 0xff)\n\n        out.append(raw)\n\n        # 正向 state 更新使用的是加密后的 value，即 a\n        state = (state * 29 + a + i * 17) & 0xff\n\n    return bytes(out)\n\n\nflag = decrypt(TARGET).decode()\nprint(flag)\n```",
+      "excerpt": "#### 获取字节码 ```python import marshal import dis import types with open(\"app.pyc\", \"rb\") as f: f.read(16) # Python 3.11 pyc header 通常是 16 字节 code = marshal.load(f) def walk(c, depth=0"
+    },
     {
       "number": 49,
       "title": "第六十四枚星符",

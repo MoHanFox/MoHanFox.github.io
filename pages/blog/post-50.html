@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神农鲜血 · 漠寒 MOHAN</title>
+    <meta name="description" content="获取字节码 python import marshal import dis import types with open(&quot;app.pyc&quot;, &quot;rb&quot;) as f: f.read(16) Python 3.11 pyc header 通常是 16 字节 code = marshal.load(f) def wal…">
+
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <!-- 与列表页共用同一份博客样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
+    <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/mermaid.css">
+    <!-- 章节导航样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/toc.css">
+    <!-- 评论区样式（与博客样式分开，未启用评论时不加载） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/giscus.css">
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
+</head>
+<body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">post-50.md</span>
+    </div>
+
+        <aside class="blog-toc" data-toc aria-label="文章目录">
+        <p class="blog-toc-title">目录</p>
+        <nav class="blog-toc-nav">
+            <ul class="blog-toc-list">
+        <li class="blog-toc-item blog-toc-item--2"><a class="blog-toc-link" href="#%E8%8E%B7%E5%8F%96%E5%AD%97%E8%8A%82%E7%A0%81" title="获取字节码" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">获取字节码</span></a></li>
+        <li class="blog-toc-item blog-toc-item--2"><a class="blog-toc-link" href="#%E7%BB%93%E5%90%88%E5%8F%8D%E7%BC%96%E8%AF%91%E7%BB%93%E6%9E%84" title="结合反编译结构" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">结合反编译结构</span></a></li>
+        <li class="blog-toc-item blog-toc-item--2"><a class="blog-toc-link" href="#%E9%80%86%E6%8E%A8%E6%80%9D%E8%B7%AF" title="逆推思路" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">逆推思路</span></a></li>
+        <li class="blog-toc-item blog-toc-item--2"><a class="blog-toc-link" href="#exp" title="exp" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">exp</span></a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="blog-wrap">
+        <article>
+            <header class="blog-article-head">
+                <span class="blog-badge">GitHub Issue #50</span>
+                <h1 class="blog-article-title">神农鲜血</h1>
+                <p class="blog-article-meta">
+                    <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-27">2026-12-27</time></span>
+                    
+                </p>
+                                <div class="blog-tags"><span class="blog-tag">二进制/CTF/极客大挑战2026-Reverse/Week1</span></div>
+            </header>
+
+            <!-- 正文由 Markdown 在构建时渲染为 HTML -->
+            <div class="blog-article">
+<h4 id="获取字节码">获取字节码
+</h4>
+<pre><code class="language-python"><span class="tok-keyword">import</span> marshal
+<span class="tok-keyword">import</span> dis
+<span class="tok-keyword">import</span> types
+
+<span class="tok-keyword">with</span> <span class="tok-fn">open</span>(<span class="tok-string">&quot;app.pyc&quot;</span>, <span class="tok-string">&quot;rb&quot;</span>) <span class="tok-keyword">as</span> f:
+    f.<span class="tok-fn">read</span>(<span class="tok-number">16</span>)          <span class="tok-comment"># Python 3.11 pyc header 通常是 16 字节</span>
+    code = marshal.<span class="tok-fn">load</span>(f)
+
+<span class="tok-keyword">def</span> <span class="tok-fn">walk</span>(c, depth=<span class="tok-number">0</span>):
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;  &quot;</span> * depth + f<span class="tok-string">&quot;=== {c.co_name} ===&quot;</span>)
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;names:&quot;</span>, c.co_names)
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;consts:&quot;</span>, c.co_consts)
+    dis.<span class="tok-fn">dis</span>(c)
+    <span class="tok-fn">print</span>()
+
+    <span class="tok-keyword">for</span> const <span class="tok-keyword">in</span> c.co_consts:
+        <span class="tok-keyword">if</span> <span class="tok-fn">isinstance</span>(const, types.CodeType):
+            <span class="tok-fn">walk</span>(const, depth + <span class="tok-number">1</span>)
+
+<span class="tok-fn">walk</span>(code)</code></pre>
+<h4 id="结合反编译结构">结合反编译结构
+</h4>
+<p><code>TARGET = []((48, 82, 84, 130, 40, 232, 127, 158, 187, 44, 44, 48, 165, 26, 205, 124, 2, 201, 27, 200, 108, 73, 195, 89, 198))</code></p>
+<p>这应该是加密后密钥</p>
+<p>根据 check 的 dis，恢复出的正向逻辑为：</p>
+<pre><code class="language-python"><span class="tok-keyword">def</span> <span class="tok-fn">check</span>(candidate):
+    raw = candidate.<span class="tok-fn">encode</span>(<span class="tok-string">&quot;utf-8&quot;</span>)
+
+    <span class="tok-keyword">if</span> <span class="tok-fn">len</span>(raw) != <span class="tok-fn">len</span>(TARGET):
+        <span class="tok-keyword">return</span> False
+
+    result = <span class="tok-fn">bytearray</span>()
+    state = <span class="tok-number">90</span>
+
+    <span class="tok-keyword">for</span> i, value <span class="tok-keyword">in</span> <span class="tok-fn">enumerate</span>(raw):
+        value ^= (<span class="tok-number">49</span> + i * <span class="tok-number">23</span>) &amp; <span class="tok-number">0xff</span>
+        value = (value + state + ((i * i + <span class="tok-number">9</span>) &amp; <span class="tok-number">0xff</span>)) &amp; <span class="tok-number">0xff</span>
+        value = <span class="tok-fn">rol8</span>(value, (i % <span class="tok-number">7</span>) + <span class="tok-number">1</span>)
+        value ^= <span class="tok-fn">rol8</span>(state, <span class="tok-number">3</span>)
+
+        state = (state * <span class="tok-number">29</span> + value + i * <span class="tok-number">17</span>) &amp; <span class="tok-number">0xff</span>
+        result.<span class="tok-fn">append</span>(value)
+
+    <span class="tok-comment"># 相邻两两交换</span>
+    <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">0</span>, <span class="tok-fn">len</span>(result) - <span class="tok-number">1</span>, <span class="tok-number">2</span>):
+        result[i], result[i + <span class="tok-number">1</span>] = result[i + <span class="tok-number">1</span>], result[i]
+
+    <span class="tok-comment"># 整体反转</span>
+    result.<span class="tok-fn">reverse</span>()
+
+    <span class="tok-keyword">return</span> <span class="tok-type">bytes</span>(result) == TARGET</code></pre>
+<p>其中</p>
+<pre><code class="language-python"><span class="tok-keyword">def</span> <span class="tok-fn">rol8</span>(value, count):
+    <span class="tok-keyword">return</span> ((value &lt;&lt; count) | (value &gt;&gt; (<span class="tok-number">8</span> - count))) &amp; <span class="tok-number">0xff</span></code></pre>
+<h4 id="逆推思路">逆推思路
+</h4>
+<p>正向最后做了两步变换：</p>
+<ul>
+<li>相邻两两交换</li>
+<li>整体 reverse
+这两个变换都是自逆的，但顺序要反过来：</li>
+</ul>
+<pre><code class="language-text">加密：交换 -&gt; reverse
+解密：reverse -&gt; 交换</code></pre>
+<p>得到正向循环中产生的 result 后，再逐字节逆推：</p>
+<p>正向第 i 轮为：</p>
+<pre><code class="language-python">value ^= (<span class="tok-number">49</span> + i * <span class="tok-number">23</span>) &amp; <span class="tok-number">0xff</span>
+value = (value + state + ((i * i + <span class="tok-number">9</span>) &amp; <span class="tok-number">0xff</span>)) &amp; <span class="tok-number">0xff</span>
+value = <span class="tok-fn">rol8</span>(value, (i % <span class="tok-number">7</span>) + <span class="tok-number">1</span>)
+value ^= <span class="tok-fn">rol8</span>(state, <span class="tok-number">3</span>)
+state = (state * <span class="tok-number">29</span> + value + i * <span class="tok-number">17</span>) &amp; <span class="tok-number">0xff</span></code></pre>
+<p>所以逆推时：</p>
+<pre><code class="language-python">v = a ^ <span class="tok-fn">rol8</span>(state, <span class="tok-number">3</span>)
+v = <span class="tok-fn">ror8</span>(v, (i % <span class="tok-number">7</span>) + <span class="tok-number">1</span>)
+v = (v - state - ((i * i + <span class="tok-number">9</span>) &amp; <span class="tok-number">0xff</span>)) &amp; <span class="tok-number">0xff</span>
+raw = v ^ ((<span class="tok-number">49</span> + i * <span class="tok-number">23</span>) &amp; <span class="tok-number">0xff</span>)</code></pre>
+<p>注意 state 更新依赖的是正向加密后的 value，也就是当前的 a，因此逆推时：</p>
+<pre><code class="language-python">state = (state * <span class="tok-number">29</span> + a + i * <span class="tok-number">17</span>) &amp; <span class="tok-number">0xff</span></code></pre>
+<h4 id="exp">exp
+</h4>
+<pre><code class="language-python">TARGET = <span class="tok-type">bytes</span>((
+    <span class="tok-number">48</span>, <span class="tok-number">82</span>, <span class="tok-number">84</span>, <span class="tok-number">130</span>, <span class="tok-number">40</span>, <span class="tok-number">232</span>, <span class="tok-number">127</span>, <span class="tok-number">158</span>, <span class="tok-number">187</span>, <span class="tok-number">44</span>, <span class="tok-number">44</span>,
+    <span class="tok-number">48</span>, <span class="tok-number">165</span>, <span class="tok-number">26</span>, <span class="tok-number">205</span>, <span class="tok-number">124</span>, <span class="tok-number">2</span>, <span class="tok-number">201</span>, <span class="tok-number">27</span>, <span class="tok-number">200</span>, <span class="tok-number">108</span>, <span class="tok-number">73</span>,
+    <span class="tok-number">195</span>, <span class="tok-number">89</span>, <span class="tok-number">198</span>
+))
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">rol8</span>(value, count):
+    <span class="tok-keyword">return</span> ((value &lt;&lt; count) | (value &gt;&gt; (<span class="tok-number">8</span> - count))) &amp; <span class="tok-number">0xff</span>
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">ror8</span>(value, count):
+    <span class="tok-keyword">return</span> ((value &gt;&gt; count) | (value &lt;&lt; (<span class="tok-number">8</span> - count))) &amp; <span class="tok-number">0xff</span>
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">encrypt</span>(s: <span class="tok-type">str</span>) -&gt; <span class="tok-type">bytes</span>:
+    raw = s.<span class="tok-fn">encode</span>(<span class="tok-string">&quot;utf-8&quot;</span>)
+    result = <span class="tok-fn">bytearray</span>()
+    state = <span class="tok-number">90</span>
+
+    <span class="tok-keyword">for</span> i, value <span class="tok-keyword">in</span> <span class="tok-fn">enumerate</span>(raw):
+        value ^= (<span class="tok-number">49</span> + i * <span class="tok-number">23</span>) &amp; <span class="tok-number">0xff</span>
+        value = (value + state + ((i * i + <span class="tok-number">9</span>) &amp; <span class="tok-number">0xff</span>)) &amp; <span class="tok-number">0xff</span>
+        value = <span class="tok-fn">rol8</span>(value, (i % <span class="tok-number">7</span>) + <span class="tok-number">1</span>)
+        value ^= <span class="tok-fn">rol8</span>(state, <span class="tok-number">3</span>)
+
+        state = (state * <span class="tok-number">29</span> + value + i * <span class="tok-number">17</span>) &amp; <span class="tok-number">0xff</span>
+        result.<span class="tok-fn">append</span>(value)
+
+    <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">0</span>, <span class="tok-fn">len</span>(result) - <span class="tok-number">1</span>, <span class="tok-number">2</span>):
+        result[i], result[i + <span class="tok-number">1</span>] = result[i + <span class="tok-number">1</span>], result[i]
+
+    result.<span class="tok-fn">reverse</span>()
+    <span class="tok-keyword">return</span> <span class="tok-type">bytes</span>(result)
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">decrypt</span>(target: <span class="tok-type">bytes</span>) -&gt; <span class="tok-type">bytes</span>:
+    <span class="tok-comment"># 逆 reverse</span>
+    s = <span class="tok-type">list</span>(target[::-<span class="tok-number">1</span>])
+
+    <span class="tok-comment"># 逆相邻交换</span>
+    <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">0</span>, <span class="tok-fn">len</span>(s) - <span class="tok-number">1</span>, <span class="tok-number">2</span>):
+        s[i], s[i + <span class="tok-number">1</span>] = s[i + <span class="tok-number">1</span>], s[i]
+
+    A = s
+    state = <span class="tok-number">90</span>
+    out = <span class="tok-fn">bytearray</span>()
+
+    <span class="tok-keyword">for</span> i, a <span class="tok-keyword">in</span> <span class="tok-fn">enumerate</span>(A):
+        v = a ^ <span class="tok-fn">rol8</span>(state, <span class="tok-number">3</span>)
+        v = <span class="tok-fn">ror8</span>(v, (i % <span class="tok-number">7</span>) + <span class="tok-number">1</span>)
+        v = (v - state - ((i * i + <span class="tok-number">9</span>) &amp; <span class="tok-number">0xff</span>)) &amp; <span class="tok-number">0xff</span>
+        raw = v ^ ((<span class="tok-number">49</span> + i * <span class="tok-number">23</span>) &amp; <span class="tok-number">0xff</span>)
+
+        out.<span class="tok-fn">append</span>(raw)
+
+        <span class="tok-comment"># 正向 state 更新使用的是加密后的 value，即 a</span>
+        state = (state * <span class="tok-number">29</span> + a + i * <span class="tok-number">17</span>) &amp; <span class="tok-number">0xff</span>
+
+    <span class="tok-keyword">return</span> <span class="tok-type">bytes</span>(out)
+
+
+flag = <span class="tok-fn">decrypt</span>(TARGET).<span class="tok-fn">decode</span>()
+<span class="tok-fn">print</span>(flag)</code></pre>
+
+            </div>
+        </article>
+
+        <div class="blog-foot-actions">
+            <a class="HaloButton primary" href="./index.html">返回博客列表</a>
+            <a class="HaloButton" href="https://github.com/MoHanFox/MoHanFox.github.io/issues/50" target="_blank" rel="noopener">在 GitHub 查看原文</a>
+        </div>
+
+                <section class="blog-comments">
+            <h2 class="blog-comments-title">评论</h2>
+            <!-- giscus 会把评论 iframe 放进这个容器 -->
+            <div class="giscus"></div>
+        <script src="https://giscus.app/client.js"
+        data-repo="MoHanFox/MoHanFox.github.io"
+        data-repo-id="R_kgDOUaoChQ"
+        data-category="Blog Chat"
+        data-category-id="DIC_kwDOUaoChc4DGpxu"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light"
+        data-lang="zh-CN"
+        loading="lazy"
+        crossorigin="anonymous"
+        async>
+        </script>
+        </section>
+    </main>
+
+    <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
+    <script src="../../assets/js/mermaid.js" defer></script>
+    <!-- 章节导航：滚动高亮 -->
+    <script src="../../assets/js/toc.js"></script>
+    <script src="../../assets/js/code-tools.js"></script>
+    <script src="../../assets/js/reading-progress.js"></script>
+</body>
+</html>
