@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game of Flags · 漠寒 MOHAN</title>
+    <meta name="description" content="Game of Flags 这是一个安卓应用，直接 jadx 看 靠经验找到以下文件 &lt;img width=&quot;418">
+
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <!-- 与列表页共用同一份博客样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
+    <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/mermaid.css">
+
+    <!-- 评论区样式（与博客样式分开，未启用评论时不加载） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/giscus.css">
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
+</head>
+<body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">post-59.md</span>
+    </div>
+
+    
+
+    <main class="blog-wrap">
+        <article>
+            <header class="blog-article-head">
+                <span class="blog-badge">GitHub Issue #59</span>
+                <h1 class="blog-article-title">Game of Flags</h1>
+                <p class="blog-article-meta">
+                    <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-27">2026-12-27</time></span>
+                    
+                </p>
+                                <div class="blog-tags"><span class="blog-tag">二进制/CTF/极客大挑战2026-Reverse/Week3</span></div>
+            </header>
+
+            <!-- 正文由 Markdown 在构建时渲染为 HTML -->
+            <div class="blog-article">
+<h3 id="Game-of-Flags">Game of Flags</h3>
+<p>这是一个安卓应用，直接 jadx 看</p>
+&lt;img width=&quot;1778&quot; height=&quot;1000&quot; alt=&quot;img_10&quot; src=&quot;https://github.com/user-attachments/assets/85387496-dc31-4d51-91fb-da2ad94255ee&quot; /&gt;
+<p>靠经验找到以下文件</p>
+&lt;img width=&quot;418&quot; height=&quot;160&quot; alt=&quot;img_9&quot; src=&quot;https://github.com/user-attachments/assets/9fa6209b-8c52-42db-958b-a6e23c33a92e&quot; /&gt;
+<p>找到以下关键方法</p>
+<pre><code class="language-java"><span class="tok-keyword">private</span> <span class="tok-keyword">final</span> <span class="tok-keyword">native</span> <span class="tok-type">int</span> <span class="tok-fn">nativeVerify</span>(<span class="tok-type">byte</span>[] input, <span class="tok-type">int</span> seed, <span class="tok-type">String</span> statePath, <span class="tok-type">byte</span>[] encryptedFinal, <span class="tok-type">String</span> cacheDir)
+
+<span class="tok-keyword">public</span> <span class="tok-keyword">static</span> <span class="tok-keyword">final</span> void <span class="tok-fn">configureFlutterEngine$lambda$3</span>(<span class="tok-keyword">final</span> MainActivity mainActivity, <span class="tok-keyword">final</span> <span class="tok-type">String</span> str, MethodCall call, <span class="tok-keyword">final</span> MethodChannel.Result result) {
+        Intrinsics.<span class="tok-fn">checkNotNullParameter</span>(call, <span class="tok-string">&quot;call&quot;</span>);
+        Intrinsics.<span class="tok-fn">checkNotNullParameter</span>(result, <span class="tok-string">&quot;result&quot;</span>);
+        <span class="tok-keyword">if</span> (!Intrinsics.<span class="tok-fn">areEqual</span>(call.method, <span class="tok-string">&quot;verifyFlag&quot;</span>)) {  <span class="tok-comment">// 检测 flag</span>
+            result.<span class="tok-fn">notImplemented</span>();
+            <span class="tok-keyword">return</span>;
+        }
+        <span class="tok-type">Object</span> obj = call.arguments;
+        <span class="tok-type">Map</span> map = obj <span class="tok-keyword">instanceof</span> <span class="tok-type">Map</span> ? (<span class="tok-type">Map</span>) obj : null;
+        <span class="tok-type">Object</span> obj2 = map != null ? map.<span class="tok-fn">get</span>(<span class="tok-string">&quot;data&quot;</span>) : null;     <span class="tok-comment">// 参数一</span>
+        <span class="tok-keyword">final</span> <span class="tok-type">byte</span>[] bArr = obj2 <span class="tok-keyword">instanceof</span> <span class="tok-type">byte</span>[] ? (<span class="tok-type">byte</span>[]) obj2 : null;
+        <span class="tok-type">Object</span> obj3 = map != null ? map.<span class="tok-fn">get</span>(<span class="tok-string">&quot;seed&quot;</span>) : null;     <span class="tok-comment">// 参数二</span>
+        Number number = obj3 <span class="tok-keyword">instanceof</span> Number ? (Number) obj3 : null;
+        <span class="tok-keyword">final</span> <span class="tok-type">Integer</span> numValueOf = number != null ? <span class="tok-type">Integer</span>.<span class="tok-fn">valueOf</span>(number.<span class="tok-fn">intValue</span>()) : null;
+        <span class="tok-type">Object</span> obj4 = map != null ? map.<span class="tok-fn">get</span>(<span class="tok-string">&quot;version&quot;</span>) : null;      <span class="tok-comment">// 参数三</span>
+        Number number2 = obj4 <span class="tok-keyword">instanceof</span> Number ? (Number) obj4 : null;
+        <span class="tok-type">Integer</span> numValueOf2 = number2 != null ? <span class="tok-type">Integer</span>.<span class="tok-fn">valueOf</span>(number2.<span class="tok-fn">intValue</span>()) : null;
+        <span class="tok-keyword">if</span> (bArr == null || bArr.length != <span class="tok-number">32</span> || numValueOf == null || numValueOf2 == null || numValueOf2.<span class="tok-fn">intValue</span>() != <span class="tok-number">3</span>) {
+            result.<span class="tok-fn">success</span>(<span class="tok-string">&quot;rejected&quot;</span>); <span class="tok-comment">// 格式有问题</span>
+        } <span class="tok-keyword">else</span> {
+            <span class="tok-keyword">if</span> (!mainActivity.verifying.<span class="tok-fn">compareAndSet</span>(false, true)) {
+                result.<span class="tok-fn">success</span>(<span class="tok-string">&quot;internal&quot;</span>); <span class="tok-comment">// 应该是有问题</span>
+                <span class="tok-keyword">return</span>;
+            }
+            <span class="tok-keyword">final</span> <span class="tok-type">String</span> absolutePath = <span class="tok-keyword">new</span> <span class="tok-fn">File</span>(mainActivity.<span class="tok-fn">getFilesDir</span>(), <span class="tok-string">&quot;.syc_state&quot;</span>).<span class="tok-fn">getAbsolutePath</span>();
+            mainActivity.<span class="tok-fn">startService</span>(<span class="tok-keyword">new</span> <span class="tok-fn">Intent</span>(mainActivity, (Class&lt;?&gt;) WorkerService.<span class="tok-keyword">class</span>).<span class="tok-fn">putExtra</span>(WorkerService.EXTRA_STATE_PATH, absolutePath));
+            mainActivity.executor.<span class="tok-fn">execute</span>(<span class="tok-keyword">new</span> <span class="tok-fn">Runnable</span>() { <span class="tok-comment">// from class: cn.syc.gameofflags.MainActivity$$ExternalSyntheticLambda1</span>
+                @Override <span class="tok-comment">// java.lang.Runnable</span>
+                <span class="tok-keyword">public</span> <span class="tok-keyword">final</span> void <span class="tok-fn">run</span>() {
+                    MainActivity.<span class="tok-fn">configureFlutterEngine$lambda$3$lambda$2</span>(<span class="tok-keyword">this</span>.f$0, str, bArr, numValueOf, absolutePath, result);       <span class="tok-comment">// 拉起 worker，应该算是成功了。</span>
+                }
+            });
+        }
+    }
+</code></pre>
+<p>那就开始找 verifyFlag 了。</p>
+<p>从 lib 中的内容来看，这是一个典型的 Flutter 应用。ARM64 版本。</p>
+<pre><code class="language-text">lib/arm64-v8a/
+├── libapp.so       ← Dart AOT 编译后的应用业务逻辑
+├── libbridge.so    ← 可能是自定义 Native 桥接层
+├── libflutter.so   ← Flutter 引擎
+└── libworker.so    ← 可能是自定义 Native 模块</code></pre>
+<p>现在利用 blutter 去反编译代码了。</p>
+<p>在反编译目录找到 <code>game_of_flags</code> 中的 <code>verifier_brodge.dart</code> 丢给 AI 去翻译字节码</p>
+<pre><code class="language-java"><span class="tok-keyword">abstract</span> <span class="tok-keyword">class</span> VerificationBridge {
+
+  <span class="tok-keyword">static</span> Future&lt;VerificationResult&gt; <span class="tok-fn">verify</span>(<span class="tok-type">String</span> input) async {
+
+    <span class="tok-comment">// 1. 检查输入长度，必须为37个字符</span>
+    <span class="tok-keyword">if</span> (input.length != <span class="tok-number">37</span>) {
+      <span class="tok-keyword">return</span> VerificationResult.rejected;
+    }
+
+    <span class="tok-comment">// 2. 检查是否包含非ASCII字符</span>
+    <span class="tok-keyword">if</span> (input.codeUnits.<span class="tok-fn">any</span>((c) =&gt; c &gt; <span class="tok-number">127</span>)) {
+      <span class="tok-keyword">return</span> VerificationResult.rejected;
+    }
+
+    <span class="tok-comment">// 3. 检查Flag格式</span>
+    <span class="tok-keyword">if</span> (!input.<span class="tok-fn">startsWith</span>(<span class="tok-string">&quot;SYC{&quot;</span>) ||
+        !input.<span class="tok-fn">endsWith</span>(<span class="tok-string">&quot;}&quot;</span>)) {
+      <span class="tok-keyword">return</span> VerificationResult.rejected;
+    }
+
+    <span class="tok-comment">// 4. 提取大括号中间的内容</span>
+    <span class="tok-keyword">var</span> body = input.codeUnits.<span class="tok-fn">sublist</span>(<span class="tok-number">4</span>, <span class="tok-number">36</span>);
+
+    <span class="tok-comment">// 中间必须为32个字符</span>
+    <span class="tok-keyword">if</span> (body.length != <span class="tok-number">32</span>) {
+      <span class="tok-keyword">return</span> VerificationResult.rejected;
+    }
+
+    <span class="tok-comment">// 5. 创建32字节数组</span>
+    <span class="tok-keyword">var</span> data = <span class="tok-fn">Uint8List</span>(<span class="tok-number">32</span>);
+
+    <span class="tok-comment">// 两个预定义的常量数组</span>
+    <span class="tok-keyword">var</span> permutation = [...]; <span class="tok-comment">// 位置置换表</span>
+    <span class="tok-keyword">var</span> mask = [...];        <span class="tok-comment">// 异或掩码表</span>
+
+    <span class="tok-comment">// 6. 对输入数据进行变换</span>
+    <span class="tok-keyword">for</span> (<span class="tok-type">int</span> i = <span class="tok-number">0</span>; i &lt; <span class="tok-number">32</span>; i++) {
+
+      <span class="tok-comment">// 根据置换表重新排列字符</span>
+      <span class="tok-type">int</span> value = body[permutation[i]];
+
+      <span class="tok-comment">// 与掩码进行异或</span>
+      value = value ^ mask[i];
+
+      <span class="tok-comment">// 计算循环左移位数</span>
+      <span class="tok-type">int</span> shift = i &amp; <span class="tok-number">7</span>;
+
+      <span class="tok-comment">// 8位循环左移</span>
+      data[i] = (
+        (value &lt;&lt; shift) |
+        (value &gt;&gt; ((<span class="tok-number">8</span> - shift) &amp; <span class="tok-number">7</span>))
+      ) &amp; <span class="tok-number">0xFF</span>;
+    }
+
+    <span class="tok-comment">// 7. 计算FNV-1a哈希值并生成种子</span>
+    <span class="tok-type">int</span> seed = (<span class="tok-fn">_fnv1a32</span>(data) ^ <span class="tok-number">0xA17E5EED</span>)
+               &amp; <span class="tok-number">0xFFFFFFFF</span>;
+
+    <span class="tok-comment">// 8. 将处理后的数据发送给原生层验证</span>
+    <span class="tok-keyword">try</span> {
+      <span class="tok-type">String</span>? result = await channel.invokeMethod&lt;<span class="tok-type">String</span>&gt;(
+        <span class="tok-string">&quot;verifyFlag&quot;</span>,
+        {
+          <span class="tok-string">&quot;data&quot;</span>: data,
+          <span class="tok-string">&quot;seed&quot;</span>: seed,
+          <span class="tok-string">&quot;version&quot;</span>: <span class="tok-number">3</span>,
+        }
+      );
+
+      <span class="tok-comment">// 9. 判断验证结果</span>
+      <span class="tok-keyword">if</span> (result == <span class="tok-string">&quot;accepted&quot;</span>) {
+        <span class="tok-keyword">return</span> VerificationResult.accepted;
+      }
+
+      <span class="tok-keyword">if</span> (result == <span class="tok-string">&quot;rejected&quot;</span>) {
+        <span class="tok-keyword">return</span> VerificationResult.rejected;
+      }
+
+      <span class="tok-keyword">return</span> VerificationResult.error;
+
+    } on PlatformException {
+      <span class="tok-keyword">return</span> VerificationResult.error;
+    }
+  }
+}</code></pre>
+<p>然后是 <code>libbridge.so</code> 中的关键方法 <code>sub_24C0C（nativeVerify）</code></p>
+<pre><code class="language-java"><span class="tok-keyword">for</span> (i = <span class="tok-number">0</span>; i != v53; ++i)
+{
+    <span class="tok-keyword">if</span> ((v77 &amp; <span class="tok-number">1</span>) != <span class="tok-number">0</span>)
+        v57 = (<span class="tok-type">char</span> *)v79;
+    <span class="tok-keyword">else</span>
+        v57 = (<span class="tok-type">char</span> *)&amp;v77 + <span class="tok-number">1</span>;
+
+    v57[i] = *(_BYTE *)(v55 + i) ^ (<span class="tok-number">17</span> * i + <span class="tok-number">109</span>);
+}</code></pre>
+<p>其实也对应了 <code>.final.dat</code> 的解密</p>
+<p>使用 py脚本解密 <code>.final.dat</code></p>
+<pre><code class="language-python"><span class="tok-keyword">from</span> pathlib <span class="tok-keyword">import</span> Path
+
+data = <span class="tok-fn">Path</span>(<span class="tok-string">&quot;.final.dat&quot;</span>).<span class="tok-fn">read_bytes</span>()
+
+result = <span class="tok-type">bytes</span>(
+    b ^ ((<span class="tok-number">0x6D</span> + i * <span class="tok-number">0x11</span>) &amp; <span class="tok-number">0xFF</span>)
+    <span class="tok-keyword">for</span> i, b <span class="tok-keyword">in</span> <span class="tok-fn">enumerate</span>(data)
+)
+
+<span class="tok-fn">Path</span>(<span class="tok-string">&quot;final.so&quot;</span>).<span class="tok-fn">write_bytes</span>(result)</code></pre>
+<p>使用 ida 查看</p>
+<p>dump 出两组常数</p>
+<pre><code class="language-python">xmmword_4C0 = [
+    <span class="tok-number">0x21</span>, <span class="tok-number">0xCA</span>, <span class="tok-number">0x0A</span>, <span class="tok-number">0x27</span>, <span class="tok-number">0xEE</span>, <span class="tok-number">0xB4</span>, <span class="tok-number">0xBD</span>, <span class="tok-number">0xF1</span>,
+    <span class="tok-number">0xF9</span>, <span class="tok-number">0xF6</span>, <span class="tok-number">0xC9</span>, <span class="tok-number">0x31</span>, <span class="tok-number">0x08</span>, <span class="tok-number">0xC1</span>, <span class="tok-number">0x18</span>, <span class="tok-number">0x97</span>
+]
+xmmword_4D0 = [
+    <span class="tok-number">0x81</span>, <span class="tok-number">0x42</span>, <span class="tok-number">0xB2</span>, <span class="tok-number">0x01</span>, <span class="tok-number">0x31</span>, <span class="tok-number">0xE8</span>, <span class="tok-number">0x6E</span>, <span class="tok-number">0x03</span>,
+    <span class="tok-number">0x9E</span>, <span class="tok-number">0x7B</span>, <span class="tok-number">0xB8</span>, <span class="tok-number">0xF5</span>, <span class="tok-number">0xD5</span>, <span class="tok-number">0xB2</span>, <span class="tok-number">0x73</span>, <span class="tok-number">0x67</span>
+]
+
+<span class="tok-comment"># [+] Dump 0x4E0 - 0x50F (48 bytes) :</span>
+unk_4E0 = [<span class="tok-number">0x56</span>, <span class="tok-number">0x9D</span>, <span class="tok-number">0x13</span>, <span class="tok-number">0x66</span>, <span class="tok-number">0xA3</span>, <span class="tok-number">0xE2</span>, <span class="tok-number">0x55</span>, <span class="tok-number">0x3D</span>, <span class="tok-number">0xA6</span>, <span class="tok-number">0x70</span>, <span class="tok-number">0x49</span>, <span class="tok-number">0x79</span>, <span class="tok-number">0x67</span>, <span class="tok-number">0x12</span>, <span class="tok-number">0xBA</span>, <span class="tok-number">0xF1</span>, <span class="tok-number">0x61</span>, <span class="tok-number">0xE9</span>, <span class="tok-number">0x8C</span>, <span class="tok-number">0x75</span>, <span class="tok-number">0xC4</span>, <span class="tok-number">0xCA</span>, <span class="tok-number">0x9B</span>, <span class="tok-number">0x87</span>, <span class="tok-number">0xC1</span>, <span class="tok-number">0xDD</span>, <span class="tok-number">0x67</span>, <span class="tok-number">0x07</span>, <span class="tok-number">0x67</span>, <span class="tok-number">0x9A</span>, <span class="tok-number">0xF7</span>, <span class="tok-number">0xE5</span>, <span class="tok-number">0x19</span>, <span class="tok-number">0x2B</span>, <span class="tok-number">0x28</span>, <span class="tok-number">0x62</span>, <span class="tok-number">0x2F</span>, <span class="tok-number">0xE9</span>, <span class="tok-number">0x8C</span>, <span class="tok-number">0x23</span>, <span class="tok-number">0x5F</span>, <span class="tok-number">0x8F</span>, <span class="tok-number">0xB8</span>, <span class="tok-number">0xB4</span>, <span class="tok-number">0x8A</span>, <span class="tok-number">0x06</span>, <span class="tok-number">0xAB</span>, <span class="tok-number">0xDF</span>]
+
+<span class="tok-comment"># [+] Dump 0x510 - 0x53F (48 bytes) :</span>
+unk_510 = [<span class="tok-number">0x64</span>, <span class="tok-number">0xB4</span>, <span class="tok-number">0xB3</span>, <span class="tok-number">0xFC</span>, <span class="tok-number">0x13</span>, <span class="tok-number">0x4B</span>, <span class="tok-number">0xF7</span>, <span class="tok-number">0x90</span>, <span class="tok-number">0x61</span>, <span class="tok-number">0xD3</span>, <span class="tok-number">0x7B</span>, <span class="tok-number">0xC1</span>, <span class="tok-number">0xE6</span>, <span class="tok-number">0x2D</span>, <span class="tok-number">0xA8</span>, <span class="tok-number">0x61</span>, <span class="tok-number">0xAF</span>, <span class="tok-number">0xE6</span>, <span class="tok-number">0x84</span>, <span class="tok-number">0xB8</span>, <span class="tok-number">0x50</span>, <span class="tok-number">0x1E</span>, <span class="tok-number">0x04</span>, <span class="tok-number">0xD3</span>, <span class="tok-number">0x82</span>, <span class="tok-number">0xDD</span>, <span class="tok-number">0x89</span>, <span class="tok-number">0x5D</span>, <span class="tok-number">0x2C</span>, <span class="tok-number">0xF1</span>, <span class="tok-number">0x6B</span>, <span class="tok-number">0x15</span>, <span class="tok-number">0xB1</span>, <span class="tok-number">0x8F</span>, <span class="tok-number">0xBB</span>, <span class="tok-number">0xA8</span>, <span class="tok-number">0x3C</span>, <span class="tok-number">0x39</span>, <span class="tok-number">0x6B</span>, <span class="tok-number">0x6D</span>, <span class="tok-number">0xD8</span>, <span class="tok-number">0x07</span>, <span class="tok-number">0x0E</span>, <span class="tok-number">0xCA</span>, <span class="tok-number">0xA2</span>, <span class="tok-number">0x00</span>, <span class="tok-number">0xAE</span>, <span class="tok-number">0xDD</span>]</code></pre>
+<p>得到 finall check 的等效代码</p>
+<pre><code class="language-python"><span class="tok-string">&quot;&quot;</span><span class="tok-string">&quot;Equivalent of final_check for the supplied final.so, rounds 8 through 10.&quot;</span><span class="tok-string">&quot;&quot;</span>
+image = <span class="tok-type">bytes</span>(<span class="tok-number">0x4c0</span>) + <span class="tok-type">bytes</span>.<span class="tok-fn">fromhex</span>(<span class="tok-string">&quot;&quot;</span>&quot;
+21ca0a27eeb4bdf1f9f6c93108c11897
+8142b20131e86e039e7bb8f5d5b27367
+569d1366a3e2553da67049796712baf1
+61e98c75c4ca9b87c1dd6707679af7e5
+192b28622fe98c235f8fb8b48a06abdf
+64b4b3fc134bf79061d37bc1e62da861
+afe684b8501e04d382dd895d2cf16b15
+b18fbba83c396b6dd8070ecaa200aedd
+637c777bf26b6fc53001672bfed7ab76
+ca82c97dfa5947f0add4a2af9ca472c0
+b7fd9326363ff7cc34a5e5f171d83115
+04c723c31896059a071280e2eb27b275
+09832c1a1b6e5aa0523bd6b329e32f84
+53d100ed20fcb15b6acbbe394a4c58cf
+d0efaafb434d338545f9027f503c9fa8
+51a3408f929d38f5bcb6da2110fff3d2
+cd0c13ec5f974417c4a77e3d645d1973
+60814fdc222a908846eeb814de5e0bdb
+e0323a0a4906245cc2d3ac629195e479
+e7c8376d8dd54ea96c56f4ea657aae08
+ba78252e1ca6b4c6e8dd741f4bbd8b8a
+703eb5664803f60e613557b986c11d9e
+e1f8981169d98e949b1e87e9ce5528df
+8ca1890dbfe6426841992d0fb054bb16
+<span class="tok-string">&quot;&quot;</span>&quot;)
+TARGET = image[<span class="tok-number">0x4c0</span>:<span class="tok-number">0x4e0</span>]
+SBOX = image[<span class="tok-number">0x540</span>:<span class="tok-number">0x640</span>]
+ORDER = (<span class="tok-number">0</span>,<span class="tok-number">5</span>,<span class="tok-number">14</span>,<span class="tok-number">11</span>, <span class="tok-number">4</span>,<span class="tok-number">9</span>,<span class="tok-number">2</span>,<span class="tok-number">15</span>, <span class="tok-number">8</span>,<span class="tok-number">13</span>,<span class="tok-number">6</span>,<span class="tok-number">3</span>, <span class="tok-number">12</span>,<span class="tok-number">1</span>,<span class="tok-number">10</span>,<span class="tok-number">7</span>)
+
+<span class="tok-keyword">def</span> <span class="tok-fn">round_key</span>(r):
+    offset = <span class="tok-number">16</span> * (r - <span class="tok-number">8</span>)
+    <span class="tok-keyword">return</span> <span class="tok-type">bytes</span>(image[<span class="tok-number">0x4e0</span> + offset + ((r+i) &amp; <span class="tok-number">15</span>)]
+                 ^ image[<span class="tok-number">0x510</span> + offset + ((r+<span class="tok-number">5</span>*i) &amp; <span class="tok-number">15</span>)]
+                 ^ ((<span class="tok-number">41</span>*r+<span class="tok-number">93</span>) &amp; <span class="tok-number">255</span>) <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">16</span>))
+
+<span class="tok-keyword">def</span> <span class="tok-fn">xtime</span>(x):
+    <span class="tok-keyword">return</span> ((x &lt;&lt; <span class="tok-number">1</span>) ^ (<span class="tok-number">0x1b</span> <span class="tok-keyword">if</span> x &amp; <span class="tok-number">128</span> <span class="tok-keyword">else</span> <span class="tok-number">0</span>)) &amp; <span class="tok-number">255</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">mix</span>(column):
+    total = column[<span class="tok-number">0</span>] ^ column[<span class="tok-number">1</span>] ^ column[<span class="tok-number">2</span>] ^ column[<span class="tok-number">3</span>]
+    <span class="tok-keyword">return</span> [x ^ total ^ <span class="tok-fn">xtime</span>(x ^ column[(i+<span class="tok-number">1</span>)%<span class="tok-number">4</span>])
+            <span class="tok-keyword">for</span> i,x <span class="tok-keyword">in</span> <span class="tok-fn">enumerate</span>(column)]
+
+<span class="tok-keyword">def</span> <span class="tok-fn">transform</span>(data):
+    <span class="tok-keyword">if</span> <span class="tok-fn">len</span>(data) != <span class="tok-number">32</span>:
+        <span class="tok-keyword">raise</span> <span class="tok-fn">ValueError</span>(<span class="tok-string">&quot;expected 32 bytes&quot;</span>)
+    out = <span class="tok-fn">bytearray</span>()
+    <span class="tok-keyword">for</span> block <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">2</span>):
+        state = data[<span class="tok-number">16</span>*block:<span class="tok-number">16</span>*block+<span class="tok-number">16</span>]
+        <span class="tok-keyword">for</span> r <span class="tok-keyword">in</span> (<span class="tok-number">8</span>,<span class="tok-number">9</span>,<span class="tok-number">10</span>):
+            bases = (<span class="tok-number">24</span>*r, <span class="tok-number">25</span>*r+<span class="tok-number">61</span>, <span class="tok-number">27</span>*r+<span class="tok-number">122</span>, <span class="tok-number">31</span>*r-<span class="tok-number">73</span>)
+            state = [SBOX[state[i] ^ ((bases[i%<span class="tok-number">4</span>]+<span class="tok-number">90</span>*block-<span class="tok-number">12</span>*(i<span class="tok-comment">//4)) &amp; 255)]</span>
+                     <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> ORDER]
+            <span class="tok-keyword">if</span> r != <span class="tok-number">10</span>:
+                state = [x <span class="tok-keyword">for</span> j <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">0</span>,<span class="tok-number">16</span>,<span class="tok-number">4</span>) <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> <span class="tok-fn">mix</span>(state[j:j+<span class="tok-number">4</span>])]
+            state = <span class="tok-type">bytes</span>(x ^ y <span class="tok-keyword">for</span> x,y <span class="tok-keyword">in</span> <span class="tok-fn">zip</span>(state,<span class="tok-fn">round_key</span>(r)))
+        out.<span class="tok-fn">extend</span>(state)
+    <span class="tok-keyword">return</span> <span class="tok-type">bytes</span>(out)
+
+<span class="tok-keyword">def</span> <span class="tok-fn">final_check</span>(data, a2):
+    <span class="tok-string">&quot;&quot;</span><span class="tok-string">&quot;data is a writable 32-byte bytearray, or None.&quot;</span><span class="tok-string">&quot;&quot;</span>
+    <span class="tok-keyword">if</span> data <span class="tok-keyword">is</span> None <span class="tok-keyword">or</span> <span class="tok-keyword">not</span> (a2 &amp; <span class="tok-number">0xffffffff</span>):
+        <span class="tok-keyword">return</span> False
+    data[:] = <span class="tok-fn">transform</span>(data)
+    <span class="tok-keyword">return</span> data == TARGET
+
+
+<span class="tok-keyword">if</span> __name__ == <span class="tok-string">&quot;__main__&quot;</span>:
+    <span class="tok-keyword">for</span> r <span class="tok-keyword">in</span> (<span class="tok-number">8</span>,<span class="tok-number">9</span>,<span class="tok-number">10</span>):
+        <span class="tok-fn">print</span>(r,<span class="tok-fn">round_key</span>(r).<span class="tok-fn">hex</span>())
+</code></pre>
+<p>根据调用的结构</p>
+<pre><code class="language-text">Dart 预处理后的32字节
+          ↓
+┌──────────────────────────┐
+│       libbridge.so       │
+│  Round 0  初始密钥异或    │
+│  Round 1  加密           │
+│  Round 2  加密           │
+│  Round 3  加密           │
+└──────────────────────────┘
+          ↓
+    mmap 共享内存
+          ↓
+┌──────────────────────────┐
+│       libworker.so       │
+│  Round 4  加密           │
+│  Round 5  加密           │
+│  Round 6  加密           │
+│  Round 7  加密           │
+└──────────────────────────┘
+          ↓
+       final.so
+     Round 8～10</code></pre>
+<p>写出最终脚本</p>
+<pre><code class="language-python"><span class="tok-string">&quot;&quot;</span><span class="tok-string">&quot;Game of Flags: offline solver and forward verification.&quot;</span><span class="tok-string">&quot;&quot;</span>
+image = <span class="tok-type">bytes</span>(<span class="tok-number">0x4c0</span>) + <span class="tok-type">bytes</span>.<span class="tok-fn">fromhex</span>(<span class="tok-string">&quot;&quot;</span>&quot;
+21ca0a27eeb4bdf1f9f6c93108c11897
+8142b20131e86e039e7bb8f5d5b27367
+569d1366a3e2553da67049796712baf1
+61e98c75c4ca9b87c1dd6707679af7e5
+192b28622fe98c235f8fb8b48a06abdf
+64b4b3fc134bf79061d37bc1e62da861
+afe684b8501e04d382dd895d2cf16b15
+b18fbba83c396b6dd8070ecaa200aedd
+637c777bf26b6fc53001672bfed7ab76
+ca82c97dfa5947f0add4a2af9ca472c0
+b7fd9326363ff7cc34a5e5f171d83115
+04c723c31896059a071280e2eb27b275
+09832c1a1b6e5aa0523bd6b329e32f84
+53d100ed20fcb15b6acbbe394a4c58cf
+d0efaafb434d338545f9027f503c9fa8
+51a3408f929d38f5bcb6da2110fff3d2
+cd0c13ec5f974417c4a77e3d645d1973
+60814fdc222a908846eeb814de5e0bdb
+e0323a0a4906245cc2d3ac629195e479
+e7c8376d8dd54ea96c56f4ea657aae08
+ba78252e1ca6b4c6e8dd741f4bbd8b8a
+703eb5664803f60e613557b986c11d9e
+e1f8981169d98e949b1e87e9ce5528df
+8ca1890dbfe6426841992d0fb054bb16
+<span class="tok-string">&quot;&quot;</span>&quot;)
+TARGET = image[<span class="tok-number">0x4c0</span>:<span class="tok-number">0x4e0</span>]
+SBOX = image[<span class="tok-number">0x540</span>:<span class="tok-number">0x640</span>]
+ORDER = (<span class="tok-number">0</span>,<span class="tok-number">5</span>,<span class="tok-number">14</span>,<span class="tok-number">11</span>, <span class="tok-number">4</span>,<span class="tok-number">9</span>,<span class="tok-number">2</span>,<span class="tok-number">15</span>, <span class="tok-number">8</span>,<span class="tok-number">13</span>,<span class="tok-number">6</span>,<span class="tok-number">3</span>, <span class="tok-number">12</span>,<span class="tok-number">1</span>,<span class="tok-number">10</span>,<span class="tok-number">7</span>)
+
+
+BRIDGE = <span class="tok-type">bytes</span>.<span class="tok-fn">fromhex</span>(<span class="tok-string">&quot;6faa04008257a0a0231fdf8da316355e78a8f0bb0675bdac9eacdb8677389c23836d870c583d77e35c52b38c629f2af9ffdacbb21940639117a177c8f612725a&quot;</span>)
+WORKER = <span class="tok-type">bytes</span>.<span class="tok-fn">fromhex</span>(<span class="tok-string">&quot;059732606db6eed8dac0727d028785d139d87a997935d3956ee5ca47f3dc0749bc7c5c7dac0b44870d89620306c1395e5bcddd25e8503f397093a7b95b02d9252e134abf441dab2bf63ae0aae246696181a7e8384e2cd2a3b8f860157aec7e226abdc24499601958054e81481c7083004f3a184f0923cdc0cc58a367875ea097&quot;</span>)
+PERM = [<span class="tok-number">22</span>, <span class="tok-number">25</span>, <span class="tok-number">14</span>, <span class="tok-number">6</span>, <span class="tok-number">20</span>, <span class="tok-number">16</span>, <span class="tok-number">13</span>, <span class="tok-number">30</span>, <span class="tok-number">3</span>, <span class="tok-number">26</span>, <span class="tok-number">18</span>, <span class="tok-number">15</span>, <span class="tok-number">27</span>, <span class="tok-number">24</span>, <span class="tok-number">12</span>, <span class="tok-number">7</span>, <span class="tok-number">11</span>, <span class="tok-number">31</span>, <span class="tok-number">23</span>, <span class="tok-number">0</span>, <span class="tok-number">29</span>, <span class="tok-number">21</span>, <span class="tok-number">8</span>, <span class="tok-number">5</span>, <span class="tok-number">4</span>, <span class="tok-number">10</span>, <span class="tok-number">28</span>, <span class="tok-number">9</span>, <span class="tok-number">17</span>, <span class="tok-number">1</span>, <span class="tok-number">19</span>, <span class="tok-number">2</span>]
+MASK = [<span class="tok-number">225</span>, <span class="tok-number">66</span>, <span class="tok-number">182</span>, <span class="tok-number">33</span>, <span class="tok-number">84</span>, <span class="tok-number">128</span>, <span class="tok-number">156</span>, <span class="tok-number">159</span>, <span class="tok-number">107</span>, <span class="tok-number">166</span>, <span class="tok-number">182</span>, <span class="tok-number">101</span>, <span class="tok-number">46</span>, <span class="tok-number">219</span>, <span class="tok-number">210</span>, <span class="tok-number">212</span>, <span class="tok-number">149</span>, <span class="tok-number">158</span>, <span class="tok-number">46</span>, <span class="tok-number">32</span>, <span class="tok-number">248</span>, <span class="tok-number">92</span>, <span class="tok-number">52</span>, <span class="tok-number">16</span>, <span class="tok-number">123</span>, <span class="tok-number">118</span>, <span class="tok-number">117</span>, <span class="tok-number">155</span>, <span class="tok-number">131</span>, <span class="tok-number">3</span>, <span class="tok-number">166</span>, <span class="tok-number">201</span>]
+
+<span class="tok-keyword">def</span> <span class="tok-fn">ror</span>(x,n):
+    n &amp;= <span class="tok-number">7</span>
+    <span class="tok-keyword">return</span> ((x &gt;&gt; n) | (x &lt;&lt; (<span class="tok-number">8</span>-n))) &amp; <span class="tok-number">255</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">round_key</span>(r):
+    <span class="tok-keyword">if</span> r &lt; <span class="tok-number">4</span>:  <span class="tok-comment"># bridge 0x25528</span>
+        <span class="tok-keyword">return</span> <span class="tok-type">bytes</span>(<span class="tok-fn">ror</span>(BRIDGE[<span class="tok-number">16</span>*r+i],r+i) ^
+                     ((<span class="tok-number">61</span>*r+<span class="tok-number">167</span>+<span class="tok-number">7</span>*(r^i)+<span class="tok-number">17</span>*i)&amp;<span class="tok-number">255</span>) <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">16</span>))
+    <span class="tok-keyword">if</span> r &lt; <span class="tok-number">8</span>:  <span class="tok-comment"># worker 0x24c80</span>
+        j = (r-<span class="tok-number">4</span>)*<span class="tok-number">16</span>
+        <span class="tok-keyword">return</span> <span class="tok-type">bytes</span>(WORKER[j+i]^WORKER[<span class="tok-number">64</span>+j+<span class="tok-number">15</span>-i] <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">16</span>))
+    offset = <span class="tok-number">16</span> * (r - <span class="tok-number">8</span>)
+    <span class="tok-keyword">return</span> <span class="tok-type">bytes</span>(image[<span class="tok-number">0x4e0</span> + offset + ((r+i) &amp; <span class="tok-number">15</span>)]
+                 ^ image[<span class="tok-number">0x510</span> + offset + ((r+<span class="tok-number">5</span>*i) &amp; <span class="tok-number">15</span>)]
+                 ^ ((<span class="tok-number">41</span>*r+<span class="tok-number">93</span>) &amp; <span class="tok-number">255</span>) <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">16</span>))
+
+<span class="tok-keyword">def</span> <span class="tok-fn">xtime</span>(x):
+    <span class="tok-keyword">return</span> ((x &lt;&lt; <span class="tok-number">1</span>) ^ (<span class="tok-number">0x1b</span> <span class="tok-keyword">if</span> x &amp; <span class="tok-number">128</span> <span class="tok-keyword">else</span> <span class="tok-number">0</span>)) &amp; <span class="tok-number">255</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">mix</span>(column):
+    total = column[<span class="tok-number">0</span>] ^ column[<span class="tok-number">1</span>] ^ column[<span class="tok-number">2</span>] ^ column[<span class="tok-number">3</span>]
+    <span class="tok-keyword">return</span> [x ^ total ^ <span class="tok-fn">xtime</span>(x ^ column[(i+<span class="tok-number">1</span>)%<span class="tok-number">4</span>])
+            <span class="tok-keyword">for</span> i,x <span class="tok-keyword">in</span> <span class="tok-fn">enumerate</span>(column)]
+
+<span class="tok-keyword">def</span> <span class="tok-fn">transform</span>(data, start=<span class="tok-number">0</span>, end=<span class="tok-number">10</span>):
+    <span class="tok-keyword">if</span> <span class="tok-fn">len</span>(data) != <span class="tok-number">32</span>:
+        <span class="tok-keyword">raise</span> <span class="tok-fn">ValueError</span>(<span class="tok-string">&quot;expected 32 bytes&quot;</span>)
+    out = <span class="tok-fn">bytearray</span>()
+    <span class="tok-keyword">for</span> block <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">2</span>):
+        state = data[<span class="tok-number">16</span>*block:<span class="tok-number">16</span>*block+<span class="tok-number">16</span>]
+        <span class="tok-keyword">if</span> start == <span class="tok-number">0</span>: state = <span class="tok-type">bytes</span>(x^y <span class="tok-keyword">for</span> x,y <span class="tok-keyword">in</span> <span class="tok-fn">zip</span>(state,<span class="tok-fn">round_key</span>(<span class="tok-number">0</span>)))
+        <span class="tok-keyword">for</span> r <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-fn">max</span>(start,<span class="tok-number">1</span>),end+<span class="tok-number">1</span>):
+            bases = (<span class="tok-number">24</span>*r, <span class="tok-number">25</span>*r+<span class="tok-number">61</span>, <span class="tok-number">27</span>*r+<span class="tok-number">122</span>, <span class="tok-number">31</span>*r-<span class="tok-number">73</span>)
+            state = [SBOX[state[i] ^ ((bases[i%<span class="tok-number">4</span>]+<span class="tok-number">90</span>*block-<span class="tok-number">12</span>*(i<span class="tok-comment">//4)) &amp; 255)]</span>
+                     <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> ORDER]
+            <span class="tok-keyword">if</span> r != <span class="tok-number">10</span>:
+                state = [x <span class="tok-keyword">for</span> j <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">0</span>,<span class="tok-number">16</span>,<span class="tok-number">4</span>) <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> <span class="tok-fn">mix</span>(state[j:j+<span class="tok-number">4</span>])]
+            state = <span class="tok-type">bytes</span>(x ^ y <span class="tok-keyword">for</span> x,y <span class="tok-keyword">in</span> <span class="tok-fn">zip</span>(state,<span class="tok-fn">round_key</span>(r)))
+        out.<span class="tok-fn">extend</span>(state)
+    <span class="tok-keyword">return</span> <span class="tok-type">bytes</span>(out)
+
+<span class="tok-keyword">def</span> <span class="tok-fn">final_check</span>(data, a2):
+    <span class="tok-string">&quot;&quot;</span><span class="tok-string">&quot;data is a writable 32-byte bytearray, or None.&quot;</span><span class="tok-string">&quot;&quot;</span>
+    <span class="tok-keyword">if</span> data <span class="tok-keyword">is</span> None <span class="tok-keyword">or</span> <span class="tok-keyword">not</span> (a2 &amp; <span class="tok-number">0xffffffff</span>):
+        <span class="tok-keyword">return</span> False
+    data[:] = <span class="tok-fn">transform</span>(data,<span class="tok-number">8</span>,<span class="tok-number">10</span>)
+    <span class="tok-keyword">return</span> data == TARGET
+
+
+INV = <span class="tok-type">bytes</span>(SBOX.<span class="tok-fn">index</span>(x) <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">256</span>))
+
+<span class="tok-keyword">def</span> <span class="tok-fn">decrypt</span>(data=TARGET, start=<span class="tok-number">0</span>, end=<span class="tok-number">10</span>):
+    <span class="tok-string">&quot;&quot;</span><span class="tok-string">&quot;Undo the selected rounds for the two blocks.&quot;</span><span class="tok-string">&quot;&quot;</span>
+    <span class="tok-keyword">if</span> <span class="tok-fn">len</span>(data) != <span class="tok-number">32</span>:
+        <span class="tok-keyword">raise</span> <span class="tok-fn">ValueError</span>(<span class="tok-string">&quot;expected 32 bytes&quot;</span>)
+    out = <span class="tok-fn">bytearray</span>()
+    <span class="tok-keyword">for</span> block <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">2</span>):
+        state = data[<span class="tok-number">16</span>*block:<span class="tok-number">16</span>*block+<span class="tok-number">16</span>]
+        <span class="tok-keyword">for</span> r <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(end,<span class="tok-fn">max</span>(start,<span class="tok-number">1</span>)-<span class="tok-number">1</span>,-<span class="tok-number">1</span>):
+            state = [x ^ k <span class="tok-keyword">for</span> x,k <span class="tok-keyword">in</span> <span class="tok-fn">zip</span>(state,<span class="tok-fn">round_key</span>(r))]
+            <span class="tok-keyword">if</span> r != <span class="tok-number">10</span>:
+                <span class="tok-comment"># MixColumns has order four, so its inverse is its cube.</span>
+                <span class="tok-keyword">for</span> _ <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">3</span>):
+                    state = [x <span class="tok-keyword">for</span> j <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">0</span>,<span class="tok-number">16</span>,<span class="tok-number">4</span>) <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> <span class="tok-fn">mix</span>(state[j:j+<span class="tok-number">4</span>])]
+            bases = (<span class="tok-number">24</span>*r,<span class="tok-number">25</span>*r+<span class="tok-number">61</span>,<span class="tok-number">27</span>*r+<span class="tok-number">122</span>,<span class="tok-number">31</span>*r-<span class="tok-number">73</span>)
+            prev = <span class="tok-fn">bytearray</span>(<span class="tok-number">16</span>)
+            <span class="tok-keyword">for</span> j,i <span class="tok-keyword">in</span> <span class="tok-fn">enumerate</span>(ORDER):
+                mask = (bases[i%<span class="tok-number">4</span>]+<span class="tok-number">90</span>*block-<span class="tok-number">12</span>*(i<span class="tok-comment">//4)) &amp; 255</span>
+                prev[i] = INV[state[j]] ^ mask
+            state = prev
+        <span class="tok-keyword">if</span> start == <span class="tok-number">0</span>: state = <span class="tok-type">bytes</span>(x^y <span class="tok-keyword">for</span> x,y <span class="tok-keyword">in</span> <span class="tok-fn">zip</span>(state,<span class="tok-fn">round_key</span>(<span class="tok-number">0</span>)))
+        out.<span class="tok-fn">extend</span>(state)
+    <span class="tok-keyword">return</span> <span class="tok-type">bytes</span>(out)
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">dart</span>(body):
+    <span class="tok-keyword">return</span> <span class="tok-type">bytes</span>(<span class="tok-fn">ror</span>(body[p]^MASK[i],-i) <span class="tok-keyword">for</span> i,p <span class="tok-keyword">in</span> <span class="tok-fn">enumerate</span>(PERM))
+
+<span class="tok-keyword">def</span> <span class="tok-fn">solve</span>():
+    data = TARGET
+    <span class="tok-keyword">for</span> label,start,end <span class="tok-keyword">in</span> [(<span class="tok-string">&#39;final&#39;</span>,<span class="tok-number">8</span>,<span class="tok-number">10</span>),(<span class="tok-string">&#39;worker&#39;</span>,<span class="tok-number">4</span>,<span class="tok-number">7</span>),(<span class="tok-string">&#39;bridge&#39;</span>,<span class="tok-number">0</span>,<span class="tok-number">3</span>)]:
+        data = <span class="tok-fn">decrypt</span>(data,start,end)
+        <span class="tok-fn">print</span>(label, <span class="tok-string">&#39;input:&#39;</span>,data.<span class="tok-fn">hex</span>())
+    body = <span class="tok-fn">bytearray</span>(<span class="tok-number">32</span>)
+    <span class="tok-keyword">for</span> i,p <span class="tok-keyword">in</span> <span class="tok-fn">enumerate</span>(PERM):
+        body[p] = <span class="tok-fn">ror</span>(data[i],i)^MASK[i]
+    <span class="tok-keyword">assert</span> <span class="tok-fn">transform</span>(<span class="tok-fn">dart</span>(body)) == TARGET
+    <span class="tok-keyword">return</span> <span class="tok-string">&#39;SYC{&#39;</span> + body.<span class="tok-fn">decode</span>(<span class="tok-string">&#39;ascii&#39;</span>) + <span class="tok-string">&#39;}&#39;</span>
+
+<span class="tok-keyword">if</span> __name__ == <span class="tok-string">&#39;__main__&#39;</span>:
+    <span class="tok-fn">print</span>(<span class="tok-fn">solve</span>())
+</code></pre>
+<p>运行</p>
+<pre><code class="language-text">final input: 8ba21f27c786d292cc63079e49cbb271c2d2b45e398e4f216def59ffbb1b7c88
+worker input: 5e32262d02ce68d0954b73e2266459b8a47b266116c4d4b6fabb57bc220e0151
+bridge input: 8a080a9a53bcf0f634f3d3b8667d68dafb7fc50b9ce718b8398c509fcd46e57c
+SYC{A11_BaraTh0ns_4re_B1ack_0F_Ha1r!}</code></pre>
+
+            </div>
+        </article>
+
+        <div class="blog-foot-actions">
+            <a class="HaloButton primary" href="./index.html">返回博客列表</a>
+            <a class="HaloButton" href="https://github.com/MoHanFox/MoHanFox.github.io/issues/59" target="_blank" rel="noopener">在 GitHub 查看原文</a>
+        </div>
+
+                <section class="blog-comments">
+            <h2 class="blog-comments-title">评论</h2>
+            <!-- giscus 会把评论 iframe 放进这个容器 -->
+            <div class="giscus"></div>
+        <script src="https://giscus.app/client.js"
+        data-repo="MoHanFox/MoHanFox.github.io"
+        data-repo-id="R_kgDOUaoChQ"
+        data-category="Blog Chat"
+        data-category-id="DIC_kwDOUaoChc4DGpxu"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light"
+        data-lang="zh-CN"
+        loading="lazy"
+        crossorigin="anonymous"
+        async>
+        </script>
+        </section>
+    </main>
+
+    <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
+    <script src="../../assets/js/mermaid.js" defer></script>
+
+    <script src="../../assets/js/code-tools.js"></script>
+    <script src="../../assets/js/reading-progress.js"></script>
+</body>
+</html>
