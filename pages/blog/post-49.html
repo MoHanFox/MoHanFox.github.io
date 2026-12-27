@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第六十四枚星符 · 漠寒 MOHAN</title>
+    <meta name="description" content="第六十四枚星符 题面里有三个提示 第六十四枚星符：结合开头的 flag: base64，很容易联想到 Base64 的 64 个编码字符。 每一次新的连线……换一副陌生的星图：暗示每次连接会随机改变编码规则。 在一场尚未结束的梦里，星辰从不……离开自己的座位：暗示同一次连接内，明文密文映射关系固定。 &gt; 值夜的少女把…">
+
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <!-- 与列表页共用同一份博客样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
+    <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/mermaid.css">
+    <!-- 章节导航样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/toc.css">
+    <!-- 评论区样式（与博客样式分开，未启用评论时不加载） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/giscus.css">
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
+</head>
+<body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">post-49.md</span>
+    </div>
+
+        <aside class="blog-toc" data-toc aria-label="文章目录">
+        <p class="blog-toc-title">目录</p>
+        <nav class="blog-toc-nav">
+            <ul class="blog-toc-list">
+        <li class="blog-toc-item blog-toc-item--2"><a class="blog-toc-link" href="#%E7%AC%AC%E5%85%AD%E5%8D%81%E5%9B%9B%E6%9E%9A%E6%98%9F%E7%AC%A6" title="第六十四枚星符" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">第六十四枚星符</span></a></li>
+        <li class="blog-toc-item blog-toc-item--3"><a class="blog-toc-link" href="#%E9%A2%98%E9%9D%A2%E9%87%8C%E6%9C%89%E4%B8%89%E4%B8%AA%E6%8F%90%E7%A4%BA" title="题面里有三个提示" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">题面里有三个提示</span></a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="blog-wrap">
+        <article>
+            <header class="blog-article-head">
+                <span class="blog-badge">GitHub Issue #49</span>
+                <h1 class="blog-article-title">第六十四枚星符</h1>
+                <p class="blog-article-meta">
+                    <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-27">2026-12-27</time></span>
+                    
+                </p>
+                                <div class="blog-tags"><span class="blog-tag">二进制/CTF/极客大挑战2026-Reverse/Week1</span></div>
+            </header>
+
+            <!-- 正文由 Markdown 在构建时渲染为 HTML -->
+            <div class="blog-article">
+<h3 id="第六十四枚星符">第六十四枚星符
+</h3>
+<h4 id="题面里有三个提示">题面里有三个提示
+</h4>
+<ul>
+<li><strong>第六十四枚星符</strong>：结合开头的 flag: base64，很容易联想到 <code>Base64</code> 的 64 个编码字符。</li>
+<li><strong>每一次新的连线……换一副陌生的星图</strong>：暗示每次连接会随机改变编码规则。</li>
+<li><strong>在一场尚未结束的梦里，星辰从不……离开自己的座位</strong>：暗示同一次连接内，明文密文映射关系固定。</li>
+</ul>
+<blockquote>
+<p>值夜的少女把一封未署名的信塞进电波里。信上的字迹像星座，又像某种早已失传的咒文；当你试着向她搭话，她只会把你的话重新誊写一遍，再沿着同一条夜色寄回。</p>
+</blockquote>
+<p><strong>也就是说，少女会吧Input用加密flag的模式加密</strong></p>
+<p>顺着这个思路，先发一个已知的标准 Base64 结果的文本</p>
+<pre><code class="language-python">probe = b<span class="tok-string">&#39;&#39;</span>.<span class="tok-fn">join</span>(<span class="tok-type">bytes</span>([i]) * <span class="tok-number">3</span> <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">33</span>, <span class="tok-number">127</span>))</code></pre>
+<p>即<code>!!!&quot;&quot;&quot;###$$$%%%&amp;&amp;&amp;&#39;&#39;&#39;((()))***+++,,,---...///000111222333444555666777888999:::;;;&lt;&lt;&lt;===&gt;&gt;&gt;???@@@AAABBBCCCDDDEEEFFFGGGHHHIIIJJJKKKLLLMMMNNNOOOPPPQQQRRRSSSTTTUUUVVVWWWXXXYYYZZZ[[[\\\]]]^^^___```aaabbbcccdddeeefffggghhhiiijjjkkklllmmmnnnooopppqqqrrrssstttuuuvvvwwwxxxyyyzzz{{{|||}}}~~~</code></p>
+<ul>
+<li>选择 33～126：这些都是可打印 ASCII，不包含换行、空格和控制字符，适合发送给按行读取文本的服务。</li>
+<li>每个字符重复 3 次：Base64 每次处理 3 字节，正好让每组独立对齐，而且总长度是 3 的倍数，不会产生 = 填充。</li>
+<li>能覆盖全部 64 种编码值</li>
+</ul>
+<p>这段文本的标准 Base64 恰好覆盖全部 64 个字符。将它和服务返回的编码逐位对照，结果发现：</p>
+<ol>
+<li>两边长度完全相同，都是 376 个字符。</li>
+<li>同一个标准字符始终对应同一个映射字符</li>
+<li>恰好得到 64 组一一对应的映射</li>
+</ol>
+<p>这就证实它是更换字母表的 Base64。
+最后用恢复出的映射，把同一连接开头收到的 flag 转回标准 Base64，再解码，便得到了 SYC{...}。重新连接运行脚本，也得到了相同的 flag。</p>
+<pre><code class="language-text">《脚本思路流程》
+
+连接服务器
+↓
+读取并保存 flag 密文
+↓
+读取初始提示语
+↓
+构造探针：ASCII 33～126，每个字符重复 3 次
+↓
+在本地对探针进行标准 Base64 编码
+↓
+将探针发送给服务器，保持同一连接
+↓
+读取服务器返回的自定义 Base64 编码
+↓
+逐字符对照两份编码，建立「自定义字符 → 标准字符」映射
+↓
+检查映射是否无冲突，并完整覆盖 64 个字符
+↓
+加入填充符映射：= → =
+↓
+使用映射将 flag 密文转换为标准 Base64
+↓
+执行标准 Base64 解码
+↓
+输出 flag，关闭连接
+</code></pre>
+<pre><code class="language-python"><span class="tok-keyword">import</span> base64
+<span class="tok-keyword">import</span> socket
+<span class="tok-keyword">import</span> argparse
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">solve</span>(host, port):
+    conn = socket.<span class="tok-fn">create_connection</span>((host, port), timeout=<span class="tok-number">10</span>)
+    stream = conn.<span class="tok-fn">makefile</span>(<span class="tok-string">&#39;rb&#39;</span>)
+    read = stream.readline
+    send = <span class="tok-keyword">lambda</span> data: conn.<span class="tok-fn">sendall</span>(data + b<span class="tok-string">&#39;\n&#39;</span>)
+
+    <span class="tok-keyword">try</span>:
+        encrypted = <span class="tok-fn">read</span>().<span class="tok-fn">strip</span>().<span class="tok-fn">split</span>(b<span class="tok-string">&#39;: &#39;</span>, <span class="tok-number">1</span>)[<span class="tok-number">1</span>]
+        <span class="tok-fn">read</span>()  <span class="tok-comment"># Initial prompt appears only once.</span>
+        probe = b<span class="tok-string">&#39;&#39;</span>.<span class="tok-fn">join</span>(<span class="tok-type">bytes</span>([i]) * <span class="tok-number">3</span> <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">33</span>, <span class="tok-number">127</span>))   <span class="tok-comment"># 发送已知标准文本</span>
+        <span class="tok-fn">send</span>(probe)
+        actual = <span class="tok-fn">read</span>().<span class="tok-fn">strip</span>()
+        standard = base64.<span class="tok-fn">b64encode</span>(probe)   <span class="tok-comment"># 加密标准文本</span>
+        <span class="tok-keyword">if</span> <span class="tok-fn">len</span>(actual) != <span class="tok-fn">len</span>(standard):
+            <span class="tok-keyword">raise</span> <span class="tok-fn">ValueError</span>(<span class="tok-string">&#39;？对不上&#39;</span>)
+        <span class="tok-comment"># 确实得到的云端密文和本地base64长度一样，确定是魔改base64</span>
+        inverse = {}
+        <span class="tok-comment"># 得到转换关系</span>
+        <span class="tok-keyword">for</span> custom, normal <span class="tok-keyword">in</span> <span class="tok-fn">zip</span>(actual, standard):
+            <span class="tok-keyword">if</span> custom <span class="tok-keyword">in</span> inverse <span class="tok-keyword">and</span> inverse[custom] != normal:
+                <span class="tok-keyword">raise</span> <span class="tok-fn">ValueError</span>(<span class="tok-string">&#39;编码并非固定的字母替换&#39;</span>)
+            inverse[custom] = normal
+        
+        <span class="tok-keyword">if</span> <span class="tok-fn">len</span>(inverse) != <span class="tok-number">64</span> <span class="tok-keyword">or</span> <span class="tok-fn">len</span>(<span class="tok-type">set</span>(inverse.<span class="tok-fn">values</span>())) != <span class="tok-number">64</span>:
+            <span class="tok-keyword">raise</span> <span class="tok-fn">ValueError</span>(<span class="tok-string">&#39;探测器未能恢复出一个完整的双射字母表(结果可能有误)&#39;</span>)
+        
+        inverse[<span class="tok-fn">ord</span>(<span class="tok-string">&#39;=&#39;</span>)] = <span class="tok-fn">ord</span>(<span class="tok-string">&#39;=&#39;</span>)
+        restored = <span class="tok-type">bytes</span>(inverse[c] <span class="tok-keyword">for</span> c <span class="tok-keyword">in</span> encrypted) <span class="tok-comment"># 重映射到标准base64</span>
+        <span class="tok-keyword">return</span> base64.<span class="tok-fn">b64decode</span>(restored, validate=True).<span class="tok-fn">decode</span>() <span class="tok-comment">#解码</span>
+    <span class="tok-keyword">finally</span>:
+        conn.<span class="tok-fn">close</span>()
+
+
+<span class="tok-keyword">if</span> __name__ == <span class="tok-string">&#39;__main__&#39;</span>:
+    parser = argparse.<span class="tok-fn">ArgumentParser</span>()
+    parser.<span class="tok-fn">add_argument</span>(<span class="tok-string">&#39;--host&#39;</span>, default=<span class="tok-string">&#39;nc1.ctfplus.cn&#39;</span>)
+    parser.<span class="tok-fn">add_argument</span>(<span class="tok-string">&#39;--port&#39;</span>, <span class="tok-type">type</span>=<span class="tok-type">int</span>, default=<span class="tok-number">46797</span>)
+    args = parser.<span class="tok-fn">parse_args</span>()
+    <span class="tok-fn">print</span>(<span class="tok-fn">solve</span>(args.host, args.port))</code></pre>
+
+            </div>
+        </article>
+
+        <div class="blog-foot-actions">
+            <a class="HaloButton primary" href="./index.html">返回博客列表</a>
+            <a class="HaloButton" href="https://github.com/MoHanFox/MoHanFox.github.io/issues/49" target="_blank" rel="noopener">在 GitHub 查看原文</a>
+        </div>
+
+                <section class="blog-comments">
+            <h2 class="blog-comments-title">评论</h2>
+            <!-- giscus 会把评论 iframe 放进这个容器 -->
+            <div class="giscus"></div>
+        <script src="https://giscus.app/client.js"
+        data-repo="MoHanFox/MoHanFox.github.io"
+        data-repo-id="R_kgDOUaoChQ"
+        data-category="Blog Chat"
+        data-category-id="DIC_kwDOUaoChc4DGpxu"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light"
+        data-lang="zh-CN"
+        loading="lazy"
+        crossorigin="anonymous"
+        async>
+        </script>
+        </section>
+    </main>
+
+    <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
+    <script src="../../assets/js/mermaid.js" defer></script>
+    <!-- 章节导航：滚动高亮 -->
+    <script src="../../assets/js/toc.js"></script>
+    <script src="../../assets/js/code-tools.js"></script>
+    <script src="../../assets/js/reading-progress.js"></script>
+</body>
+</html>

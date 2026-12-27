@@ -1,8 +1,26 @@
 {
-  "generatedAt": "2026-12-27T10:40:18.799Z",
+  "generatedAt": "2026-12-27T10:40:41.103Z",
   "repo": "MoHanFox/MoHanFox.github.io",
-  "count": 8,
+  "count": 9,
   "issues": [
+    {
+      "number": 49,
+      "title": "第六十四枚星符",
+      "author": "MoHanFox",
+      "url": "https://github.com/MoHanFox/MoHanFox.github.io/issues/49",
+      "state": "open",
+      "createdAt": "2026-12-27T10:40:26Z",
+      "updatedAt": "2026-12-27T10:40:26Z",
+      "labels": [
+        "blog",
+        "二进制/CTF/极客大挑战2026-Reverse/Week1"
+      ],
+      "tags": [
+        "二进制/CTF/极客大挑战2026-Reverse/Week1"
+      ],
+      "body": "### 第六十四枚星符\n#### 题面里有三个提示\n- **第六十四枚星符**：结合开头的 flag: base64，很容易联想到 `Base64` 的 64 个编码字符。\n- **每一次新的连线……换一副陌生的星图**：暗示每次连接会随机改变编码规则。\n- **在一场尚未结束的梦里，星辰从不……离开自己的座位**：暗示同一次连接内，明文密文映射关系固定。\n\n> 值夜的少女把一封未署名的信塞进电波里。信上的字迹像星座，又像某种早已失传的咒文；当你试着向她搭话，她只会把你的话重新誊写一遍，再沿着同一条夜色寄回。\n\n**也就是说，少女会吧Input用加密flag的模式加密**\n\n顺着这个思路，先发一个已知的标准 Base64 结果的文本\n\n```python\nprobe = b''.join(bytes([i]) * 3 for i in range(33, 127))\n```\n\n即`!!!\"\"\"###$$$%%%&&&'''((()))***+++,,,---...///000111222333444555666777888999:::;;;<<<===>>>???@@@AAABBBCCCDDDEEEFFFGGGHHHIIIJJJKKKLLLMMMNNNOOOPPPQQQRRRSSSTTTUUUVVVWWWXXXYYYZZZ[[[\\\\\\]]]^^^___```aaabbbcccdddeeefffggghhhiiijjjkkklllmmmnnnooopppqqqrrrssstttuuuvvvwwwxxxyyyzzz{{{|||}}}~~~`\n\n- 选择 33～126：这些都是可打印 ASCII，不包含换行、空格和控制字符，适合发送给按行读取文本的服务。\n- 每个字符重复 3 次：Base64 每次处理 3 字节，正好让每组独立对齐，而且总长度是 3 的倍数，不会产生 = 填充。\n- 能覆盖全部 64 种编码值\n\n这段文本的标准 Base64 恰好覆盖全部 64 个字符。将它和服务返回的编码逐位对照，结果发现：\n1. 两边长度完全相同，都是 376 个字符。\n2. 同一个标准字符始终对应同一个映射字符\n3. 恰好得到 64 组一一对应的映射\n\n这就证实它是更换字母表的 Base64。\n最后用恢复出的映射，把同一连接开头收到的 flag 转回标准 Base64，再解码，便得到了 SYC{...}。重新连接运行脚本，也得到了相同的 flag。\n\n```text\n《脚本思路流程》\n\n连接服务器\n↓\n读取并保存 flag 密文\n↓\n读取初始提示语\n↓\n构造探针：ASCII 33～126，每个字符重复 3 次\n↓\n在本地对探针进行标准 Base64 编码\n↓\n将探针发送给服务器，保持同一连接\n↓\n读取服务器返回的自定义 Base64 编码\n↓\n逐字符对照两份编码，建立「自定义字符 → 标准字符」映射\n↓\n检查映射是否无冲突，并完整覆盖 64 个字符\n↓\n加入填充符映射：= → =\n↓\n使用映射将 flag 密文转换为标准 Base64\n↓\n执行标准 Base64 解码\n↓\n输出 flag，关闭连接\n\n```\n\n```python\nimport base64\nimport socket\nimport argparse\n\n\ndef solve(host, port):\n    conn = socket.create_connection((host, port), timeout=10)\n    stream = conn.makefile('rb')\n    read = stream.readline\n    send = lambda data: conn.sendall(data + b'\\n')\n\n    try:\n        encrypted = read().strip().split(b': ', 1)[1]\n        read()  # Initial prompt appears only once.\n        probe = b''.join(bytes([i]) * 3 for i in range(33, 127))   # 发送已知标准文本\n        send(probe)\n        actual = read().strip()\n        standard = base64.b64encode(probe)   # 加密标准文本\n        if len(actual) != len(standard):\n            raise ValueError('？对不上')\n        # 确实得到的云端密文和本地base64长度一样，确定是魔改base64\n        inverse = {}\n        # 得到转换关系\n        for custom, normal in zip(actual, standard):\n            if custom in inverse and inverse[custom] != normal:\n                raise ValueError('编码并非固定的字母替换')\n            inverse[custom] = normal\n        \n        if len(inverse) != 64 or len(set(inverse.values())) != 64:\n            raise ValueError('探测器未能恢复出一个完整的双射字母表(结果可能有误)')\n        \n        inverse[ord('=')] = ord('=')\n        restored = bytes(inverse[c] for c in encrypted) # 重映射到标准base64\n        return base64.b64decode(restored, validate=True).decode() #解码\n    finally:\n        conn.close()\n\n\nif __name__ == '__main__':\n    parser = argparse.ArgumentParser()\n    parser.add_argument('--host', default='nc1.ctfplus.cn')\n    parser.add_argument('--port', type=int, default=46797)\n    args = parser.parse_args()\n    print(solve(args.host, args.port))\n```",
+      "excerpt": "### 第六十四枚星符 #### 题面里有三个提示 - **第六十四枚星符**：结合开头的 flag: base64，很容易联想到 `Base64` 的 64 个编码字符。 - **每一次新的连线……换一副陌生的星图**：暗示每次连接会随机改变编码规则。 - **在一场尚未结束的梦里，星辰从不……离开自己的座位**：暗示同一次连接内，明文密文映射关系固定。 > 值夜的少女把一封未署名的信塞进电波"
+    },
     {
       "number": 48,
       "title": "Rose",
