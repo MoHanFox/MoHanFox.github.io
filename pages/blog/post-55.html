@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOGAMENOLIFE · 漠寒 MOHAN</title>
+    <meta name="description" content="NOGAMENOLIFE! 我要被这个题目吓哭了 只能去复现数值了 img19.png img18.png 从 initarray 看，程序在一开始就初始化了自己的种子，然后种子又被加工了 这个 sub1FF0() 是一个线程局部存储（TLS）初始化 反调试检测 敏感数据清理函数。 它属于程序初始化阶段">
+
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <!-- 与列表页共用同一份博客样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
+    <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/mermaid.css">
+
+    <!-- 评论区样式（与博客样式分开，未启用评论时不加载） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/giscus.css">
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
+</head>
+<body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">post-55.md</span>
+    </div>
+
+    
+
+    <main class="blog-wrap">
+        <article>
+            <header class="blog-article-head">
+                <span class="blog-badge">GitHub Issue #55</span>
+                <h1 class="blog-article-title">NOGAMENOLIFE</h1>
+                <p class="blog-article-meta">
+                    <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-27">2026-12-27</time></span>
+                    
+                </p>
+                                <div class="blog-tags"><span class="blog-tag">二进制/CTF/极客大挑战2026-Reverse/Week2</span></div>
+            </header>
+
+            <!-- 正文由 Markdown 在构建时渲染为 HTML -->
+            <div class="blog-article">
+<h3 id="NOGAMENOLIFE">NOGAMENOLIFE!
+</h3>
+<p>我要被这个题目吓哭了</p>
+<p>只能去复现数值了</p>
+<p><img src="img_19.png" alt="img19.png"></p>
+<p><img src="img_18.png" alt="img18.png"></p>
+<p>从 init_array 看，程序在一开始就初始化了自己的种子，然后种子又被加工了</p>
+<p>这个 sub_1FF0() 是一个线程局部存储（TLS）初始化 + 反调试检测 + 敏感数据清理函数。</p>
+<p>它属于程序初始化阶段，主要负责准备父子进程后续使用的状态，并检查当前进程是否正在被 ptrace 跟踪。</p>
+<p>其中初始化的去向是</p>
+<pre><code class="language-text">FS:[-0xAC] - FS:[-0x94]</code></pre>
+<p>sub_1260 实际上是 sub_1FF0() 的后续处理函数，负责对之前生成的 TLS 数据进行条件扰动和 12 轮状态混合。通过读取FS[+C8] 判断，完成后将状态设置为 <code>STL-2</code></p>
+<p>sub_1260 有一串扰乱初始值的代码，通过检查 FS:[CC] 是否为 1 判断反调试，下面才是种子算法，种子内层循环的写入地址数组。</p>
+<p>掐掉反调试得到的种子为 <code>4BDB270C45A4D3B3811E39A6324466652ECB1E37946B7EC716304A0B0B39480C</code></p>
+<p>即</p>
+<pre><code class="language-python">seeds = [<span class="tok-number">0x0C27DB4B</span>, <span class="tok-number">0xB3D3A445</span>, <span class="tok-number">0xA6391E81</span>, <span class="tok-number">0x65664432</span>, <span class="tok-number">0x371ECB2E</span>, <span class="tok-number">0xC77E6B94</span>, <span class="tok-number">0x0B4A3016</span>, <span class="tok-number">0x0C48390B</span>]</code></pre>
+<p>经过和AI的彻夜交谈，也是得知了地址</p>
+<pre><code class="language-text">地址偏移	内容	长度
+TLS+0x00	Seed	32 B
+TLS+0x40	State	16 B
+TLS+0x50	Key	16 B
+TLS+0x60	Whitening	16 B
+TLS+0x70	Round	4 B
+TLS+0x74	Role	4 B
+TLS+0x80	轮函数指针	8 B
+TLS+0x88	Mailbox	32 B</code></pre>
+<p>那么 key 的算法呢? sub_1D20是 key 的生成处。根据其中的算法可以写</p>
+<pre><code class="language-python">MASK = <span class="tok-number">0xFFFFFFFF</span>
+D = <span class="tok-number">0x9E3779B9</span>
+
+seeds = [
+    <span class="tok-number">0x0C27DB4B</span>,
+    <span class="tok-number">0xB3D3A445</span>,
+    <span class="tok-number">0xA6391E81</span>,
+    <span class="tok-number">0x65664432</span>,
+    <span class="tok-number">0x371ECB2E</span>,
+    <span class="tok-number">0xC77E6B94</span>,
+    <span class="tok-number">0x0B4A3016</span>,
+    <span class="tok-number">0x0C48390B</span>
+]
+
+<span class="tok-keyword">def</span> <span class="tok-fn">rol</span>(x, n):
+    n &amp;= <span class="tok-number">31</span>
+    x &amp;= MASK
+    <span class="tok-keyword">return</span> ((x &lt;&lt; n) | (x &gt;&gt; ((<span class="tok-number">32</span> - n) &amp; <span class="tok-number">31</span>))) &amp; MASK
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">init_key</span>(seed, role):
+    constants = [
+        <span class="tok-number">0x9E3779B9</span>,
+        <span class="tok-number">0x3C6EF372</span>,
+        <span class="tok-number">0xDAA66D2B</span>,
+        <span class="tok-number">0x78DDE6E4</span>
+    ]
+
+    magic = <span class="tok-number">0xA341316C</span> <span class="tok-keyword">if</span> role == <span class="tok-number">0</span> <span class="tok-keyword">else</span> <span class="tok-number">0xC8013EA4</span>
+
+    <span class="tok-keyword">return</span> [
+        seed[<span class="tok-number">1</span> + <span class="tok-number">3</span> * role + i] ^ constants[i] ^ magic
+        <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>)
+    ]
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">update_key</span>(seed, key, role, r):
+    <span class="tok-keyword">return</span> [
+        (
+            (<span class="tok-number">0xA341316C</span> * (role + <span class="tok-number">1</span>))
+            ^ key[(i + <span class="tok-number">1</span>) &amp; <span class="tok-number">3</span>]
+            ^ <span class="tok-fn">rol</span>(
+                seed[(<span class="tok-number">2</span> * role + r + i) &amp; <span class="tok-number">7</span>]
+                + D * (r + <span class="tok-number">1</span>)
+                + key[i],
+                (role + r + <span class="tok-number">4</span> * i) % <span class="tok-number">23</span> + <span class="tok-number">5</span>
+            )
+        ) &amp; MASK
+        <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>)
+    ]
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">generate_keys</span>(seed, role):
+    key = <span class="tok-fn">init_key</span>(seed, role)
+    history = []
+
+    <span class="tok-keyword">for</span> r <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">65</span>):
+        history.<span class="tok-fn">append</span>(key.<span class="tok-fn">copy</span>())
+        key = <span class="tok-fn">update_key</span>(seed, key, role, r)
+
+    <span class="tok-keyword">return</span> history
+
+
+<span class="tok-comment"># 父子进程</span>
+kp = <span class="tok-fn">generate_keys</span>(seeds, <span class="tok-number">0</span>)
+kc = <span class="tok-fn">generate_keys</span>(seeds, <span class="tok-number">1</span>)</code></pre>
+<p>因为他们的加密方式是</p>
+<figure class="mermaid-figure" data-mermaid><div class="mermaid-figure__bar"><span class="mermaid-figure__title">Mermaid 图</span><button class="mermaid-figure__toggle" type="button" data-mermaid-toggle hidden>查看源码</button></div><div class="mermaid-figure__canvas" data-mermaid-canvas><pre class="mermaid-figure__source" data-mermaid-source><code class="language-mermaid">
+flowchart TB
+    MAIN[&quot;main()&quot;]
+
+    INIT[&quot;Seed 初始化 sub_5260&quot;]
+    FORK[&quot;fork()&quot;]
+
+    P[&quot;父进程&quot;]
+    C[&quot;子进程&quot;]
+
+    INITKEY[&quot;sub_D20(0)&lt;br/&gt;Parent Key 初始化&quot;]
+    INITKEY2[&quot;sub_D20(1)&lt;br/&gt;Child Key 初始化&quot;]
+
+    WAIT[&quot;sub_21B0&lt;br/&gt;waitpid()&quot;]
+    TRAP[&quot;sub_1FE0&lt;br/&gt;UD2&quot;]
+    CHECK[&quot;检查 SIGILL / RIP / UD2&quot;]
+    READ[&quot;PTRACE_PEEKDATA&lt;br/&gt;读取 Request&quot;]
+
+    PR[&quot;sub_21F0&lt;br/&gt;ParentRound&quot;]
+    PF[&quot;sub_C10&lt;br/&gt;Parent 内部轮函数&quot;]
+    RESPONSE[&quot;生成 Response&quot;]
+
+    CR[&quot;sub_2410&lt;br/&gt;ChildRound&quot;]
+    CF[&quot;sub_C90&lt;br/&gt;Child 内部轮函数&quot;]
+
+    KEY[&quot;sub_1DF0&lt;br/&gt;UpdateKey&quot;]
+
+    MAIN --&gt; INIT
+    INIT --&gt; FORK
+    FORK --&gt; P
+    FORK --&gt; C
+
+    P --&gt; INITKEY
+    C --&gt; INITKEY2
+
+    P --&gt; WAIT
+    WAIT --&gt; CHECK
+    C --&gt; TRAP
+    TRAP --&gt; CHECK
+
+    CHECK --&gt; READ
+    READ --&gt; PR
+    PR --&gt; PF
+    PF --&gt; RESPONSE
+
+    RESPONSE --&gt; CR
+    CR --&gt; CF
+
+    CF --&gt; KEY
+    KEY --&gt; TRAP
+
+    RESPONSE --&gt; KEY
+    KEY --&gt; WAIT
+</code></pre></div></figure><p>最终写出解密脚本</p>
+<pre><code class="language-python">
+<span class="tok-keyword">import</span> struct
+
+<span class="tok-comment"># ============================================================</span>
+<span class="tok-comment"># 1. Constants and input data</span>
+<span class="tok-comment"># ============================================================</span>
+
+MASK = <span class="tok-number">0xFFFFFFFF</span>
+D = <span class="tok-number">0x9E3779B9</span>
+
+<span class="tok-comment"># Final Seed: 8 DWORDs</span>
+seeds = [
+    <span class="tok-number">0x0C27DB4B</span>,
+    <span class="tok-number">0xB3D3A445</span>,
+    <span class="tok-number">0xA6391E81</span>,
+    <span class="tok-number">0x65664432</span>,
+    <span class="tok-number">0x371ECB2E</span>,
+    <span class="tok-number">0xC77E6B94</span>,
+    <span class="tok-number">0x0B4A3016</span>,
+    <span class="tok-number">0x0C48390B</span>
+]
+
+<span class="tok-comment"># xmmword_555555557100</span>
+constants = [
+    <span class="tok-number">0x9E3779B9</span>,
+    <span class="tok-number">0x3C6EF372</span>,
+    <span class="tok-number">0xDAA66D2B</span>,
+    <span class="tok-number">0x78DDE6E4</span>
+]
+
+<span class="tok-comment"># asc_30A8: 32-byte ciphertext</span>
+ciphertext = <span class="tok-type">bytes</span>.<span class="tok-fn">fromhex</span>(
+    <span class="tok-string">&quot;97 55 27 6D C9 B8 AC EB &quot;</span>
+    <span class="tok-string">&quot;10 E6 78 1D EB 95 5A FD &quot;</span>
+    <span class="tok-string">&quot;D3 DC F5 4F 17 86 FF A6 &quot;</span>
+    <span class="tok-string">&quot;A5 C9 EC 70 53 84 08 FF&quot;</span>
+)
+
+target = <span class="tok-type">list</span>(struct.<span class="tok-fn">unpack</span>(<span class="tok-string">&quot;&lt;8I&quot;</span>, ciphertext))
+
+
+<span class="tok-comment"># ============================================================</span>
+<span class="tok-comment"># 2. Basic operations</span>
+<span class="tok-comment"># ============================================================</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">rol</span>(x, n):
+    n &amp;= <span class="tok-number">31</span>
+    x &amp;= MASK
+    <span class="tok-keyword">return</span> ((x &lt;&lt; n) | (x &gt;&gt; ((<span class="tok-number">32</span> - n) &amp; <span class="tok-number">31</span>))) &amp; MASK
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">add</span>(a, b):
+    <span class="tok-keyword">return</span> (a + b) &amp; MASK
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">sub</span>(a, b):
+    <span class="tok-keyword">return</span> (a - b) &amp; MASK
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">print_words</span>(name, data):
+    <span class="tok-fn">print</span>(f<span class="tok-string">&quot;\n[{name}]&quot;</span>)
+    <span class="tok-keyword">for</span> i, x <span class="tok-keyword">in</span> <span class="tok-fn">enumerate</span>(data):
+        <span class="tok-fn">print</span>(f<span class="tok-string">&quot;  [{i}] = 0x{x:08X}&quot;</span>)
+
+
+<span class="tok-comment"># ============================================================</span>
+<span class="tok-comment"># 3. Initial Key generation</span>
+<span class="tok-comment"># ============================================================</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">init_key</span>(seed, role):
+    magic = (
+        <span class="tok-number">0xA341316C</span>
+        <span class="tok-keyword">if</span> role == <span class="tok-number">0</span>
+        <span class="tok-keyword">else</span> <span class="tok-number">0xC8013EA4</span>
+    )
+
+    <span class="tok-keyword">return</span> [
+        seed[<span class="tok-number">1</span> + <span class="tok-number">3</span> * role + i]
+        ^ constants[i]
+        ^ magic
+        <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>)
+    ]
+
+
+<span class="tok-comment"># ============================================================</span>
+<span class="tok-comment"># 4. Key update</span>
+<span class="tok-comment"># ============================================================</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">update_key</span>(seed, key, role, r):
+    <span class="tok-keyword">return</span> [
+        (
+            (<span class="tok-number">0xA341316C</span> * (role + <span class="tok-number">1</span>))
+            ^ key[(i + <span class="tok-number">1</span>) &amp; <span class="tok-number">3</span>]
+            ^ <span class="tok-fn">rol</span>(
+                seed[(<span class="tok-number">2</span> * role + r + i) &amp; <span class="tok-number">7</span>]
+                + D * (r + <span class="tok-number">1</span>)
+                + key[i],
+                (role + r + <span class="tok-number">4</span> * i) % <span class="tok-number">23</span> + <span class="tok-number">5</span>
+            )
+        ) &amp; MASK
+        <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>)
+    ]
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">generate_keys</span>(seed, role):
+    key = <span class="tok-fn">init_key</span>(seed, role)
+    history = []
+
+    <span class="tok-keyword">for</span> r <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">65</span>):
+        history.<span class="tok-fn">append</span>(key.<span class="tok-fn">copy</span>())
+        key = <span class="tok-fn">update_key</span>(seed, key, role, r)
+
+    <span class="tok-keyword">return</span> history
+
+
+<span class="tok-comment"># ============================================================</span>
+<span class="tok-comment"># 5. Message generation</span>
+<span class="tok-comment"># ============================================================</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">msg_child</span>(s, c, k, r):
+    <span class="tok-keyword">return</span> [
+        s[(r + i) &amp; <span class="tok-number">7</span>]
+        ^ <span class="tok-fn">rol</span>(
+            k[i] + c[(i + <span class="tok-number">1</span>) &amp; <span class="tok-number">3</span>],
+            (r + <span class="tok-number">7</span> * i) % <span class="tok-number">27</span> + <span class="tok-number">3</span>
+        )
+        <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>)
+    ]
+
+
+<span class="tok-keyword">def</span> <span class="tok-fn">msg_parent</span>(s, p, k, r):
+    <span class="tok-keyword">return</span> [
+        <span class="tok-fn">add</span>(
+            s[(r + <span class="tok-number">2</span> + i) &amp; <span class="tok-number">7</span>],
+            <span class="tok-fn">rol</span>(
+                k[i] ^ p[(i + <span class="tok-number">3</span>) &amp; <span class="tok-number">3</span>],
+                (<span class="tok-number">3</span> * r + <span class="tok-number">5</span> * i) % <span class="tok-number">29</span> + <span class="tok-number">2</span>
+            )
+        )
+        <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>)
+    ]
+
+
+<span class="tok-comment"># ============================================================</span>
+<span class="tok-comment"># 6. Whitening</span>
+<span class="tok-comment"># ============================================================</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">whitening</span>(s, msg, k, r, child):
+
+    <span class="tok-keyword">if</span> child:
+        <span class="tok-keyword">return</span> [
+            <span class="tok-fn">rol</span>(
+                k[i] + s[(r + i + <span class="tok-number">1</span>) &amp; <span class="tok-number">7</span>]
+                + msg[(i + <span class="tok-number">1</span>) &amp; <span class="tok-number">3</span>],
+                (r + <span class="tok-number">3</span> + <span class="tok-number">5</span> * i) % <span class="tok-number">27</span> + <span class="tok-number">3</span>
+            )
+            ^ <span class="tok-fn">add</span>(
+                msg[(i + <span class="tok-number">3</span>) &amp; <span class="tok-number">3</span>],
+                <span class="tok-number">0xb7e15163</span> * (r + <span class="tok-number">1</span>)
+            )
+            <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>)
+        ]
+
+    <span class="tok-keyword">return</span> [
+        <span class="tok-fn">rol</span>(
+            s[(r + i) &amp; <span class="tok-number">7</span>]
+            + msg[(i + <span class="tok-number">1</span>) &amp; <span class="tok-number">3</span>]
+            + k[i],
+            (r + <span class="tok-number">5</span> * i) % <span class="tok-number">27</span> + <span class="tok-number">3</span>
+        )
+        ^ <span class="tok-fn">add</span>(
+            msg[(i + <span class="tok-number">3</span>) &amp; <span class="tok-number">3</span>],
+            <span class="tok-number">0x8aed2a6b</span> * (r + <span class="tok-number">1</span>)
+        )
+        <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>)
+    ]
+
+
+<span class="tok-comment"># ============================================================</span>
+<span class="tok-comment"># 7. Round function</span>
+<span class="tok-comment"># ============================================================</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">f</span>(msg, w, r, child):
+
+    <span class="tok-keyword">if</span> child:
+        <span class="tok-keyword">return</span> [
+            (
+                <span class="tok-fn">rol</span>(
+                    ((D * (r + <span class="tok-number">1</span>) &amp; MASK) ^ msg[(i + <span class="tok-number">2</span>) &amp; <span class="tok-number">3</span>])
+                    + (msg[i] ^ w[(i + <span class="tok-number">1</span>) &amp; <span class="tok-number">3</span>]),
+                    <span class="tok-number">5</span> * i + <span class="tok-number">7</span>
+                )
+                ^ <span class="tok-fn">rol</span>(
+                    D * (r + <span class="tok-number">1</span>) + w[(i + <span class="tok-number">2</span>) &amp; <span class="tok-number">3</span>],
+                    <span class="tok-number">4</span> * i + <span class="tok-number">3</span>
+                )
+                ^ (
+                    <span class="tok-number">0x846ca68b</span>
+                    * (msg[(i + <span class="tok-number">3</span>) &amp; <span class="tok-number">3</span>] + w[i])
+                    &amp; MASK
+                )
+            ) &amp; MASK
+            <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>)
+        ]
+
+    <span class="tok-keyword">return</span> [
+        <span class="tok-fn">add</span>(
+            w[(i + <span class="tok-number">3</span>) &amp; <span class="tok-number">3</span>]
+            ^ (
+                <span class="tok-number">0x7feb352d</span>
+                * (msg[(i + <span class="tok-number">3</span>) &amp; <span class="tok-number">3</span>] + w[(i + <span class="tok-number">1</span>) &amp; <span class="tok-number">3</span>])
+                &amp; MASK
+            ),
+            <span class="tok-fn">rol</span>(
+                <span class="tok-fn">add</span>(
+                    D * (r + <span class="tok-number">1</span>),
+                    msg[i] + w[i]
+                )
+                ^ <span class="tok-fn">rol</span>(
+                    msg[(i + <span class="tok-number">1</span>) &amp; <span class="tok-number">3</span>]
+                    ^ w[(i + <span class="tok-number">2</span>) &amp; <span class="tok-number">3</span>],
+                    <span class="tok-number">3</span> * i + <span class="tok-number">9</span>
+                ),
+                <span class="tok-number">4</span> * i + <span class="tok-number">5</span>
+            )
+        )
+        <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>)
+    ]
+
+
+<span class="tok-comment"># ============================================================</span>
+<span class="tok-comment"># 8. Quarter ARX</span>
+<span class="tok-comment"># ============================================================</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">quarter</span>(v, w, child, inverse=False):
+    a, b, c, d = v
+
+    r1, r2, r3, r4 = (
+        (<span class="tok-number">13</span>, <span class="tok-number">9</span>, <span class="tok-number">18</span>, <span class="tok-number">5</span>)
+        <span class="tok-keyword">if</span> child
+        <span class="tok-keyword">else</span> (<span class="tok-number">16</span>, <span class="tok-number">12</span>, <span class="tok-number">8</span>, <span class="tok-number">7</span>)
+    )
+
+    <span class="tok-keyword">if</span> <span class="tok-keyword">not</span> inverse:
+
+        a = <span class="tok-fn">add</span>(a, b ^ w[<span class="tok-number">0</span>])
+        d = <span class="tok-fn">rol</span>(a ^ d, r1)
+
+        c = <span class="tok-fn">add</span>(c, d ^ w[<span class="tok-number">1</span>])
+        b = <span class="tok-fn">rol</span>(c ^ b, r2)
+
+        a = <span class="tok-fn">add</span>(a, b ^ w[<span class="tok-number">2</span>])
+        d = <span class="tok-fn">rol</span>(a ^ d, r3)
+
+        c = <span class="tok-fn">add</span>(c, d ^ w[<span class="tok-number">3</span>])
+        b = <span class="tok-fn">rol</span>(c ^ b, r4)
+
+    <span class="tok-keyword">else</span>:
+
+        b = <span class="tok-fn">rol</span>(b, -r4) ^ c
+        c = <span class="tok-fn">sub</span>(c, d ^ w[<span class="tok-number">3</span>])
+
+        d = <span class="tok-fn">rol</span>(d, -r3) ^ a
+        a = <span class="tok-fn">sub</span>(a, b ^ w[<span class="tok-number">2</span>])
+
+        b = <span class="tok-fn">rol</span>(b, -r2) ^ c
+        c = <span class="tok-fn">sub</span>(c, d ^ w[<span class="tok-number">1</span>])
+
+        d = <span class="tok-fn">rol</span>(d, -r1) ^ a
+        a = <span class="tok-fn">sub</span>(a, b ^ w[<span class="tok-number">0</span>])
+
+    <span class="tok-keyword">return</span> [a, b, c, d]
+
+
+<span class="tok-comment"># ============================================================</span>
+<span class="tok-comment"># 9. Complete State transformation</span>
+<span class="tok-comment"># ============================================================</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">update</span>(s, state, msg, k, r, child, inverse=False):
+
+    w = <span class="tok-fn">whitening</span>(s, msg, k, r, child)
+    fv = <span class="tok-fn">f</span>(msg, w, r, child)
+
+    <span class="tok-keyword">if</span> <span class="tok-keyword">not</span> inverse:
+
+        <span class="tok-keyword">if</span> child:
+            v = [
+                state[(i + <span class="tok-number">3</span>) &amp; <span class="tok-number">3</span>] ^ fv[i]
+                <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>)
+            ]
+        <span class="tok-keyword">else</span>:
+            v = [
+                <span class="tok-fn">add</span>(state[(i + <span class="tok-number">1</span>) &amp; <span class="tok-number">3</span>], fv[i])
+                <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>)
+            ]
+
+        v = <span class="tok-fn">quarter</span>(v, w, child)
+
+        <span class="tok-keyword">if</span> child:
+            <span class="tok-keyword">return</span> [
+                <span class="tok-fn">add</span>(
+                    <span class="tok-fn">rol</span>(v[i], (<span class="tok-number">2</span> * r + <span class="tok-number">5</span> * i) % <span class="tok-number">21</span> + <span class="tok-number">7</span>),
+                    k[(i + <span class="tok-number">2</span>) &amp; <span class="tok-number">3</span>]
+                )
+                <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>)
+            ]
+
+        <span class="tok-keyword">return</span> [
+            <span class="tok-fn">rol</span>(v[i], (r + <span class="tok-number">3</span> * i) % <span class="tok-number">23</span> + <span class="tok-number">5</span>)
+            <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>)
+        ]
+
+    <span class="tok-comment"># Inverse transformation</span>
+
+    <span class="tok-keyword">if</span> child:
+        v = [
+            <span class="tok-fn">rol</span>(
+                <span class="tok-fn">sub</span>(state[i], k[(i + <span class="tok-number">2</span>) &amp; <span class="tok-number">3</span>]),
+                -((<span class="tok-number">2</span> * r + <span class="tok-number">5</span> * i) % <span class="tok-number">21</span> + <span class="tok-number">7</span>)
+            )
+            <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>)
+        ]
+    <span class="tok-keyword">else</span>:
+        v = [
+            <span class="tok-fn">rol</span>(
+                state[i],
+                -((r + <span class="tok-number">3</span> * i) % <span class="tok-number">23</span> + <span class="tok-number">5</span>)
+            )
+            <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>)
+        ]
+
+    v = <span class="tok-fn">quarter</span>(v, w, child, True)
+
+    out = [<span class="tok-number">0</span>] * <span class="tok-number">4</span>
+
+    <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">4</span>):
+        <span class="tok-keyword">if</span> child:
+            out[(i + <span class="tok-number">3</span>) &amp; <span class="tok-number">3</span>] = v[i] ^ fv[i]
+        <span class="tok-keyword">else</span>:
+            out[(i + <span class="tok-number">1</span>) &amp; <span class="tok-number">3</span>] = <span class="tok-fn">sub</span>(v[i], fv[i])
+
+    <span class="tok-keyword">return</span> out
+
+
+<span class="tok-comment"># ============================================================</span>
+<span class="tok-comment"># 10. Decryption</span>
+<span class="tok-comment"># ============================================================</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">solve</span>():
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;=&quot;</span> * <span class="tok-number">55</span>)
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot; NOGAMENOLIFE! Decryptor&quot;</span>)
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;=&quot;</span> * <span class="tok-number">55</span>)
+
+    <span class="tok-comment"># Generate Parent / Child Keys</span>
+    kp = <span class="tok-fn">generate_keys</span>(seeds, <span class="tok-number">0</span>)
+    kc = <span class="tok-fn">generate_keys</span>(seeds, <span class="tok-number">1</span>)
+
+    <span class="tok-fn">print_words</span>(<span class="tok-string">&quot;Seeds&quot;</span>, seeds)
+    <span class="tok-fn">print_words</span>(<span class="tok-string">&quot;Constants&quot;</span>, constants)
+    <span class="tok-fn">print_words</span>(<span class="tok-string">&quot;Ciphertext DWORDs&quot;</span>, target)
+
+    <span class="tok-fn">print_words</span>(<span class="tok-string">&quot;Parent Initial Key&quot;</span>, kp[<span class="tok-number">0</span>])
+    <span class="tok-fn">print_words</span>(<span class="tok-string">&quot;Child Initial Key&quot;</span>, kc[<span class="tok-number">0</span>])
+
+    <span class="tok-comment"># Split ciphertext</span>
+    p = target[::<span class="tok-number">2</span>]
+    c = target[<span class="tok-number">1</span>::<span class="tok-number">2</span>]
+
+    <span class="tok-fn">print_words</span>(<span class="tok-string">&quot;Initial Target P&quot;</span>, p)
+    <span class="tok-fn">print_words</span>(<span class="tok-string">&quot;Initial Target C&quot;</span>, c)
+
+    <span class="tok-comment"># Reverse 64 rounds</span>
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;\n[+] Reversing 64 rounds...&quot;</span>)
+
+    <span class="tok-keyword">for</span> r <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">63</span>, -<span class="tok-number">1</span>, -<span class="tok-number">1</span>):
+
+        <span class="tok-comment"># Step 1: Generate Parent response</span>
+        mp = <span class="tok-fn">msg_parent</span>(seeds, p, kp[r], r)
+
+        <span class="tok-comment"># Step 2: Reverse ChildRound</span>
+        c = <span class="tok-fn">update</span>(
+            seeds,
+            c,
+            mp,
+            kc[r],
+            r,
+            True,
+            True
+        )
+
+        <span class="tok-comment"># Step 3: Generate Child request</span>
+        mc = <span class="tok-fn">msg_child</span>(seeds, c, kc[r], r)
+
+        <span class="tok-comment"># Step 4: Reverse ParentRound</span>
+        p = <span class="tok-fn">update</span>(
+            seeds,
+            p,
+            mc,
+            kp[r],
+            r,
+            False,
+            True
+        )
+
+        <span class="tok-keyword">if</span> r % <span class="tok-number">8</span> == <span class="tok-number">0</span>:
+            <span class="tok-fn">print</span>(f<span class="tok-string">&quot;    Round {r:02d} reversed&quot;</span>)
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;\n[+] Recovered initial states&quot;</span>)
+
+    <span class="tok-fn">print_words</span>(<span class="tok-string">&quot;P0&quot;</span>, p)
+    <span class="tok-fn">print_words</span>(<span class="tok-string">&quot;C0&quot;</span>, c)
+
+    <span class="tok-comment"># Merge P0 and C0</span>
+    q = p + c
+
+    <span class="tok-fn">print_words</span>(<span class="tok-string">&quot;Recovered Q&quot;</span>, q)
+
+    <span class="tok-comment"># Reverse initial input preprocessing</span>
+    plain_words = [
+        <span class="tok-fn">rol</span>(
+            <span class="tok-fn">sub</span>(q[i], seeds[(i + <span class="tok-number">3</span>) &amp; <span class="tok-number">7</span>]),
+            -(i + <span class="tok-number">7</span>)
+        ) ^ seeds[i]
+        <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">8</span>)
+    ]
+
+    plain = struct.<span class="tok-fn">pack</span>(<span class="tok-string">&quot;&lt;8I&quot;</span>, *plain_words)
+
+    <span class="tok-comment"># ========================================================</span>
+    <span class="tok-comment"># 11. Forward verification</span>
+    <span class="tok-comment"># ========================================================</span>
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;\n[+] Forward verification...&quot;</span>)
+
+    pp = q[:<span class="tok-number">4</span>]
+    cc = q[<span class="tok-number">4</span>:]
+
+    <span class="tok-keyword">for</span> r <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">64</span>):
+
+        mc = <span class="tok-fn">msg_child</span>(seeds, cc, kc[r], r)
+
+        pp = <span class="tok-fn">update</span>(
+            seeds,
+            pp,
+            mc,
+            kp[r],
+            r,
+            False
+        )
+
+        mp = <span class="tok-fn">msg_parent</span>(seeds, pp, kp[r], r)
+
+        cc = <span class="tok-fn">update</span>(
+            seeds,
+            cc,
+            mp,
+            kc[r],
+            r,
+            True
+        )
+
+    <span class="tok-keyword">assert</span> pp == target[::<span class="tok-number">2</span>], <span class="tok-string">&quot;Parent verification failed!&quot;</span>
+    <span class="tok-keyword">assert</span> cc == target[<span class="tok-number">1</span>::<span class="tok-number">2</span>], <span class="tok-string">&quot;Child verification failed!&quot;</span>
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] Forward verification PASSED!&quot;</span>)
+
+    <span class="tok-comment"># ========================================================</span>
+    <span class="tok-comment"># 12. Output</span>
+    <span class="tok-comment"># ========================================================</span>
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;\n&quot;</span> + <span class="tok-string">&quot;=&quot;</span> * <span class="tok-number">55</span>)
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot; DECRYPTION RESULT&quot;</span>)
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;=&quot;</span> * <span class="tok-number">55</span>)
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;[+] Plaintext HEX:&quot;</span>)
+    <span class="tok-fn">print</span>(plain.<span class="tok-fn">hex</span>())
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;\n[+] Plaintext ASCII:&quot;</span>)
+
+    <span class="tok-keyword">try</span>:
+        <span class="tok-fn">print</span>(plain.<span class="tok-fn">decode</span>(<span class="tok-string">&quot;ascii&quot;</span>))
+    <span class="tok-keyword">except</span> UnicodeDecodeError:
+        <span class="tok-fn">print</span>(<span class="tok-string">&quot;Non-ASCII plaintext:&quot;</span>, <span class="tok-fn">repr</span>(plain))
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;\n[+] Plaintext DWORDs:&quot;</span>)
+    <span class="tok-fn">print_words</span>(<span class="tok-string">&quot;Plaintext&quot;</span>, plain_words)
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;=&quot;</span> * <span class="tok-number">55</span>)
+
+    <span class="tok-keyword">return</span> plain
+
+
+<span class="tok-keyword">if</span> __name__ == <span class="tok-string">&quot;__main__&quot;</span>:
+    <span class="tok-fn">solve</span>()</code></pre>
+<p>运行</p>
+<pre><code class="language-text">[+] Plaintext ASCII:
+syc{Kam1ya_Y3u_Hi1r2gi_Mashir0!}</code></pre>
+
+            </div>
+        </article>
+
+        <div class="blog-foot-actions">
+            <a class="HaloButton primary" href="./index.html">返回博客列表</a>
+            <a class="HaloButton" href="https://github.com/MoHanFox/MoHanFox.github.io/issues/55" target="_blank" rel="noopener">在 GitHub 查看原文</a>
+        </div>
+
+                <section class="blog-comments">
+            <h2 class="blog-comments-title">评论</h2>
+            <!-- giscus 会把评论 iframe 放进这个容器 -->
+            <div class="giscus"></div>
+        <script src="https://giscus.app/client.js"
+        data-repo="MoHanFox/MoHanFox.github.io"
+        data-repo-id="R_kgDOUaoChQ"
+        data-category="Blog Chat"
+        data-category-id="DIC_kwDOUaoChc4DGpxu"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light"
+        data-lang="zh-CN"
+        loading="lazy"
+        crossorigin="anonymous"
+        async>
+        </script>
+        </section>
+    </main>
+
+    <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
+    <script src="../../assets/js/mermaid.js" defer></script>
+
+    <script src="../../assets/js/code-tools.js"></script>
+    <script src="../../assets/js/reading-progress.js"></script>
+</body>
+</html>
