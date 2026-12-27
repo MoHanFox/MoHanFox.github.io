@@ -42,7 +42,7 @@ const LANG_ALIAS = {
     golang: 'go',
     ts: 'typescript', tsx: 'typescript',
     py: 'python', python3: 'python',
-    cs: 'csharp', 'c#': 'csharp', dotnet: 'csharp',
+    cs: 'csharp', 'c#': 'csharp', dotnet: 'csharp', 'c-sharp': 'csharp', '.cs': 'csharp', csx: 'csharp',
     'c++': 'cpp', cxx: 'cpp', cc: 'cpp',
     sh: 'shell', bash: 'shell', zsh: 'shell', console: 'shell',
     yml: 'yaml',
@@ -77,7 +77,7 @@ const KEYWORDS = {
              object operator out override params private protected public readonly ref return sbyte
              sealed short sizeof stackalloc static string struct switch this throw true try typeof
              uint ulong unchecked unsafe ushort using virtual void volatile while var async await
-             record`,
+             record init required file global partial get set value yield when where nameof dynamic with not and or`,
     cpp: `alignas alignof auto bool break case catch char class const constexpr continue decltype
           default delete do double else enum explicit export extern false float for friend goto if
           inline int long mutable namespace new noexcept nullptr operator private protected public
@@ -147,7 +147,7 @@ const EXT_TO_LANG = {
     js: 'javascript', mjs: 'javascript', cjs: 'javascript',
     ts: 'typescript', tsx: 'typescript',
     py: 'python',
-    cs: 'csharp',
+    cs: 'csharp', csx: 'csharp',
     cpp: 'cpp', cc: 'cpp', cxx: 'cpp', hpp: 'cpp', h: 'c', c: 'c',
     rs: 'rust',
     sh: 'shell', bash: 'shell',
