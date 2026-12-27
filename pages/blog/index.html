@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>博客 · 漠寒 MOHAN</title>
-    <meta name="description" content="漠寒 MOHAN 的博客，共 5 篇文章，内容来自 GitHub Issues。">
+    <meta name="description" content="漠寒 MOHAN 的博客，共 6 篇文章，内容来自 GitHub Issues。">
 
     <link rel="stylesheet" href="../../assets/css/base.css">
     <link rel="stylesheet" href="../../assets/css/components.css">
@@ -25,10 +25,10 @@
                     <aside class="blog-side" data-sidebar aria-label="博客分类">
                 <p class="blog-side-title">分类</p>
                 <ul class="blog-side-list">
-                    <li class="blog-side-group"><button type="button" class="blog-side-item blog-side-item--all is-active" data-filter="" aria-pressed="true"><span class="blog-side-name">全部</span><span class="blog-side-count">5</span></button></li>
+                    <li class="blog-side-group"><button type="button" class="blog-side-item blog-side-item--all is-active" data-filter="" aria-pressed="true"><span class="blog-side-name">全部</span><span class="blog-side-count">6</span></button></li>
                 <li class="blog-side-group" data-depth="0" style="--depth:0">
                     <div class="blog-side-row">
-                        <button type="button" class="blog-side-item" data-filter="二进制" aria-pressed="false"><span class="blog-side-name">二进制</span><span class="blog-side-toggle" data-toggle role="button" tabindex="-1" aria-hidden="true" aria-expanded="false"><span class="blog-side-caret"></span></span><span class="blog-side-count">3</span></button>
+                        <button type="button" class="blog-side-item" data-filter="二进制" aria-pressed="false"><span class="blog-side-name">二进制</span><span class="blog-side-toggle" data-toggle role="button" tabindex="-1" aria-hidden="true" aria-expanded="false"><span class="blog-side-caret"></span></span><span class="blog-side-count">4</span></button>
                     </div>
                     <ul class="blog-side-subs" data-subs hidden>
                     <li class="blog-side-group" data-depth="1" style="--depth:1">
@@ -38,13 +38,20 @@
                     </li>
                     <li class="blog-side-group" data-depth="1" style="--depth:1">
                         <div class="blog-side-row">
-                            <button type="button" class="blog-side-item" data-filter="二进制/CTF" aria-pressed="false"><span class="blog-side-name">CTF</span><span class="blog-side-toggle" data-toggle role="button" tabindex="-1" aria-hidden="true" aria-expanded="false"><span class="blog-side-caret"></span></span><span class="blog-side-count">1</span></button>
+                            <button type="button" class="blog-side-item" data-filter="二进制/CTF" aria-pressed="false"><span class="blog-side-name">CTF</span><span class="blog-side-toggle" data-toggle role="button" tabindex="-1" aria-hidden="true" aria-expanded="false"><span class="blog-side-caret"></span></span><span class="blog-side-count">2</span></button>
                         </div>
                         <ul class="blog-side-subs" data-subs hidden>
                         <li class="blog-side-group" data-depth="2" style="--depth:2">
                             <div class="blog-side-row">
-                                <button type="button" class="blog-side-item" data-filter="二进制/CTF/极客大挑战2026-Reverse" aria-pressed="false"><span class="blog-side-name">极客大挑战2026-Reverse</span><span class="blog-side-count">1</span></button>
+                                <button type="button" class="blog-side-item" data-filter="二进制/CTF/极客大挑战2026-Reverse" aria-pressed="false"><span class="blog-side-name">极客大挑战2026-Reverse</span><span class="blog-side-toggle" data-toggle role="button" tabindex="-1" aria-hidden="true" aria-expanded="false"><span class="blog-side-caret"></span></span><span class="blog-side-count">2</span></button>
                             </div>
+                            <ul class="blog-side-subs" data-subs hidden>
+                            <li class="blog-side-group" data-depth="3" style="--depth:3">
+                                <div class="blog-side-row">
+                                    <button type="button" class="blog-side-item" data-filter="二进制/CTF/极客大挑战2026-Reverse/Week1" aria-pressed="false"><span class="blog-side-name">Week1</span><span class="blog-side-count">1</span></button>
+                                </div>
+                            </li>
+                            </ul>
                         </li>
                         </ul>
                     </li>
@@ -106,6 +113,14 @@
             <p class="blog-filter" data-filter-status hidden></p>
 
                     <ul class="blog-list" data-list>
+                <li class="blog-card" data-cats="二进制 二进制/CTF 二进制/CTF/极客大挑战2026-Reverse 二进制/CTF/极客大挑战2026-Reverse/Week1" data-text="拼刀刀 拼刀刀 step1 搞清楚程序是怎么获得flag的 点开程序检查，发现没有main但是有start，那就从start一路摸索 c void noreturn sub4011b0() { uint uexitcode; // ebx if ( tlscallback0) tlscallback0(0, 2, 0); setunhandled 二进制/ctf/极客大挑战2026-reverse/week1" data-content="拼刀刀 step1 搞清楚程序是怎么获得flag的 点开程序检查，发现没有main但是有start，那就从start一路摸索 这段函数是 microsoft c/c++ 运行时（crt）的初始化启动代码，通常对应 tmaincrtstartup / maincrtstartup 中被内联后的 cinit 之前的&quot;进程启动总控&quot;部分。 它负责：执行 tls 回调、安装异常过滤器、初始化 cpu 特性、初始化全局/crt 状态、设置标准流模式、调用构造函数、执行 main、清理并退出进程。 关键是这一段 sub40b3cc(dword412004) 就是 main(argc, argv, envp) 的调用： dword412004 通常是 argc 或指向 argv 的指针（在 setargv 里填充） 进入 main() 继续分析 (即sub40b3cc) 为了方便分析，把sub40b3cc改名为main并且翻译其中的字符串，你大概会得到： 不难确认这是一个控制台程序，而我们直接调试这个程序确实也是控制台，字符串也对应上了。 因为我们是要直接拿flag，不妨直接看输入3时的逻辑 观察分支 else if 里传了指针 stru494180, 如果成功 sub40c0f0 输出 stru494180 进入 stru494180 见 puts 容易知道这里实际上是打印 title 结果 现在锁定方法 sub40b074 观察代码结构 这里一个是给服务器发送了json,到这里可以尝试直接给服务器发送此格式 运行得到{&quot;ok&quot;:false,&quot;error&quot;:&quot;invalidcode&quot;} 显而易见我们现在需要去找v8(luckycode),v7(specialcode)的code了 step2 捋一捋参数 我们先看登录的时候做了什么 到这里突然发现一件事情dword40d004 = (int)(&amp;pstream 1) 1;中的dword40d004 and pstream 很奇怪 结合sub40aeb8((int)&amp;pstream, str2, source) 这么一看，v5是不是看上去像结构体 | 十进制偏移 | 成员 | 字节数 | | 0 | id? | 4? | | 4 | name | 49 | | 53 | pin | 13 | | 66 | invitecode | 12 | | 78 | ? | 4 | | 82 | ? | 4 | | 86 | ? | 4 | | 90 | ? | 12? | | 102 | ? | 12? | 其实v5 78我们见过，还记得我们找到的 吗？ 也就是说a1(实际上是v5传过来的) 78是一种状态，我们命名为state 再看提取flag的代码sub40b074(&amp;stru494040, (char )(a1 90), (char )(a1 102), &amp;buffer3) (这里a1实际上是v5，能通过方面调用快速看出) 翻译一下代码 看上去idk3和idk4是码，格式为kd-xxx v7和v8也是格式为kd-%08x的字符串, 查看sub40bf48, 这里大概是把a1(参数分别是idk3和idk4)^0x13572468格式化为kd-%08x，赋值给v7/v8 恍然大悟了不是吗？！ 我们只需要获取idk3(此后称luckycode)和idk4(specialcode)，简单异或就好了 注释: 下文称此结构体为account step 爆了 现在找吧！！ 搜索account 90和account 102找到方法sub40a918 翻译这里的字符串指针，可以知道这里是助力的地方 sub40ab48(n6, (int)a1 90);和sub40ab48(n6, (int)a1 102);似乎有用到luckycode和specialcode 而且n6似乎也是account而且指向id? 为了方便阅读。我们整理一下反编译 说明啥？说明luckycode和specialcode是固定的，由decodedid生成 exp 输出 flag" data-number="46">
+                <h2 class="blog-card-title"><a href="./post-46.html">拼刀刀</a></h2>
+                <p class="blog-card-meta">
+                <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-27">2026-12-27</time></span>
+                <span>#46</span>
+                </p>
+                <p class="blog-card-excerpt">拼刀刀 Step1 搞清楚程序是怎么获得flag的 点开程序检查，发现没有main但是有start，那就从start一路摸索 c void noreturn sub4011B0() { UINT uExitCode; // ebx if ( TlsCallback0) TlsCallback0(0, 2, 0); SetUnhandled</p>
+                                <div class="blog-tags"><span class="blog-tag">二进制/CTF/极客大挑战2026-Reverse/Week1</span></div>
                 <li class="blog-card" data-cats="二进制 二进制/CTF 二进制/CTF/极客大挑战2026-Reverse" data-text="readme 所有的题目附件在：https://www.ctfplus.cn/learning/problem/excellent-problemset/detail/2130585360722300928 官方题集以及源码github：https://github.com/sycloverteam/geekchallenge2026/tree/main/reverse 本帖参考官方 docx 复现 二进制/ctf/极客大挑战2026-reverse/" data-content="所有的题目附件在：https://www.ctfplus.cn/learning/problem/excellent-problemset/detail/2130585360722300928 官方题集以及源码github：https://github.com/sycloverteam/geekchallenge2026/tree/main/reverse 本帖参考官方 docx 复现" data-number="45">
                 <h2 class="blog-card-title"><a href="./post-45.html">README</a></h2>
                 <p class="blog-card-meta">
@@ -154,7 +169,7 @@
             </div>
 
             <p class="blog-note">
-                共 5 篇 · 数据生成于 2026-12-27 ·
+                共 6 篇 · 数据生成于 2026-12-27 ·
                 <a href="https://github.com/MoHanFox/MoHanFox.github.io/issues?q=label%3Ablog" target="_blank" rel="noopener">在 GitHub 上查看全部</a>
             </p>
         </main>

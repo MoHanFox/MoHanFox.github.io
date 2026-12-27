@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拼刀刀 · 漠寒 MOHAN</title>
+    <meta name="description" content="拼刀刀 Step1 搞清楚程序是怎么获得flag的 点开程序检查，发现没有main但是有start，那就从start一路摸索 c void noreturn sub4011B0() { UINT uExitCode; // ebx if ( TlsCallback0) TlsCallback0(0, 2, 0); S…">
+
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <!-- 与列表页共用同一份博客样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
+    <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/mermaid.css">
+    <!-- 章节导航样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/toc.css">
+    <!-- 评论区样式（与博客样式分开，未启用评论时不加载） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/giscus.css">
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
+</head>
+<body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">post-46.md</span>
+    </div>
+
+        <aside class="blog-toc" data-toc aria-label="文章目录">
+        <p class="blog-toc-title">目录</p>
+        <nav class="blog-toc-nav">
+            <ul class="blog-toc-list">
+        <li class="blog-toc-item blog-toc-item--2"><a class="blog-toc-link" href="#%E6%8B%BC%E5%88%80%E5%88%80" title="拼刀刀" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">拼刀刀</span></a></li>
+        <li class="blog-toc-item blog-toc-item--3"><a class="blog-toc-link" href="#Step1-%E6%90%9E%E6%B8%85%E6%A5%9A%E7%A8%8B%E5%BA%8F%E6%98%AF%E6%80%8E%E4%B9%88%E8%8E%B7%E5%BE%97flag%E7%9A%84" title="Step1 搞清楚程序是怎么获得flag的" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">Step1 搞清楚程序是怎么获得flag的</span></a></li>
+        <li class="blog-toc-item blog-toc-item--3"><a class="blog-toc-link" href="#Step2-%E6%8D%8B%E4%B8%80%E6%8D%8B%E5%8F%82%E6%95%B0" title="Step2 捋一捋参数" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">Step2 捋一捋参数</span></a></li>
+        <li class="blog-toc-item blog-toc-item--3"><a class="blog-toc-link" href="#Step-%E7%88%86%E4%BA%86" title="Step 爆了" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">Step 爆了</span></a></li>
+        <li class="blog-toc-item blog-toc-item--3"><a class="blog-toc-link" href="#exp" title="exp" onclick="event.preventDefault();var t=document.getElementById(decodeURIComponent(this.getAttribute('href').slice(1)));if(t){window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-84,behavior:'smooth'});history.replaceState(null,'',this.getAttribute('href'));}"><span class="blog-toc-tick"></span><span class="blog-toc-label">exp</span></a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <main class="blog-wrap">
+        <article>
+            <header class="blog-article-head">
+                <span class="blog-badge">GitHub Issue #46</span>
+                <h1 class="blog-article-title">拼刀刀</h1>
+                <p class="blog-article-meta">
+                    <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-27">2026-12-27</time></span>
+                    
+                </p>
+                                <div class="blog-tags"><span class="blog-tag">二进制/CTF/极客大挑战2026-Reverse/Week1</span></div>
+            </header>
+
+            <!-- 正文由 Markdown 在构建时渲染为 HTML -->
+            <div class="blog-article">
+<h3 id="拼刀刀">拼刀刀
+</h3>
+<h4 id="Step1-搞清楚程序是怎么获得flag的">Step1 搞清楚程序是怎么获得flag的
+</h4>
+<p>点开程序检查，发现没有main但是有start，那就从start一路摸索</p>
+<pre><code class="language-c"><span class="tok-keyword">void</span> __noreturn <span class="tok-fn">sub_4011B0</span>()
+{
+  UINT uExitCode; <span class="tok-comment">// ebx</span>
+
+  <span class="tok-keyword">if</span> ( TlsCallback_0 )
+    <span class="tok-fn">TlsCallback_0</span>(<span class="tok-number">0</span>, <span class="tok-number">2</span>, <span class="tok-number">0</span>);
+  <span class="tok-fn">SetUnhandledExceptionFilter</span>(TopLevelExceptionFilter);
+  <span class="tok-fn">sub_401890</span>();
+  <span class="tok-fn">sub_4020A0</span>(dword_40D014);
+  <span class="tok-fn">sub_4014F0</span>();
+  <span class="tok-keyword">if</span> ( Mode )
+  {
+    Mode_0 = Mode;
+    <span class="tok-fn">setmode</span>(iob[<span class="tok-number">0</span>]._file, Mode);
+    <span class="tok-fn">setmode</span>(iob[<span class="tok-number">1</span>]._file, Mode);
+    <span class="tok-fn">setmode</span>(iob[<span class="tok-number">2</span>]._file, Mode);
+  }
+  *<span class="tok-fn">_p__fmode</span>() = Mode_0;
+  <span class="tok-fn">sub_401EA0</span>();
+  <span class="tok-fn">sub_401A20</span>();
+  <span class="tok-fn">_p__environ</span>();
+  uExitCode = <span class="tok-fn">sub_40B3CC</span>(dword_412004);
+  <span class="tok-fn">cexit</span>();
+  <span class="tok-fn">ExitProcess</span>(uExitCode);
+}</code></pre>
+<p>这段函数是 Microsoft C/C++ 运行时（CRT）的初始化启动代码，通常对应 __tmainCRTStartup / mainCRTStartup 中被内联后的 _cinit 之前的&quot;进程启动总控&quot;部分。
+它负责：执行 TLS 回调、安装异常过滤器、初始化 CPU 特性、初始化全局/CRT 状态、设置标准流模式、调用构造函数、执行 main、清理并退出进程。</p>
+<p>关键是这一段</p>
+<pre><code class="language-c">uExitCode = <span class="tok-fn">sub_40B3CC</span>(dword_412004);
+<span class="tok-fn">cexit</span>();
+<span class="tok-fn">ExitProcess</span>(uExitCode);</code></pre>
+<p>sub_40B3CC(dword_412004) 就是 <code>main(argc, argv, envp)</code> 的调用： 
+dword_412004 通常是 __argc 或指向 __argv 的指针（在 _setargv 里填充）</p>
+<p>进入 <code>main()</code> 继续分析 (即sub_40B3CC)</p>
+<p>为了方便分析，把<code>sub_40B3CC</code>改名为<code>main</code>并且翻译其中的字符串，你大概会得到：</p>
+<pre><code class="language-c"><span class="tok-keyword">int</span> <span class="tok-fn">main</span>()
+{
+  <span class="tok-keyword">void</span> *wCodePageID; <span class="tok-comment">// [esp+0h] [ebp-38h]</span>
+  <span class="tok-keyword">char</span> *Str2; <span class="tok-comment">// [esp+4h] [ebp-34h]</span>
+  WCHAR *pszPath; <span class="tok-comment">// [esp+8h] [ebp-30h]</span>
+  <span class="tok-keyword">char</span> Str1[<span class="tok-number">16</span>]; <span class="tok-comment">// [esp+1Ch] [ebp-1Ch] BYREF</span>
+  <span class="tok-keyword">int</span> v5; <span class="tok-comment">// [esp+2Ch] [ebp-Ch]</span>
+
+  <span class="tok-fn">sub_401A20</span>();
+  <span class="tok-fn">SetConsoleOutputCP</span>(0xFDE9u);
+  <span class="tok-fn">SetConsoleCP</span>(0xFDE9u);
+  <span class="tok-fn">SetConsoleTitleW</span>(&amp;hToken);
+  <span class="tok-fn">sub_40C058</span>();
+  <span class="tok-keyword">if</span> ( !<span class="tok-fn">sub_409C24</span>() )
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+  <span class="tok-keyword">if</span> ( !<span class="tok-fn">sub_409A24</span>(wCodePageID, (DWORD)Str2, pszPath) || !<span class="tok-fn">sub_40ABC0</span>(&amp;p_Destination, &amp;p_Stream) )
+  {
+    <span class="tok-fn">sub_40BDC0</span>();
+    <span class="tok-keyword">return</span> <span class="tok-number">1</span>;
+  }
+  <span class="tok-keyword">while</span> ( dword_40D008 )
+  {
+    <span class="tok-fn">sub_40BC38</span>();
+    <span class="tok-keyword">if</span> ( dword_40D004 &gt;= <span class="tok-number">0</span> )
+    {
+      <span class="tok-fn">sub_40BDE8</span>((<span class="tok-keyword">char</span> *)&amp;p_Stream + <span class="tok-number">114</span> * dword_40D004 + <span class="tok-number">8</span>);
+      <span class="tok-fn">sub_40C0A4</span>(<span class="tok-string">&quot;1&quot;</span>, <span class="tok-string">&quot;查看我的邀请码&quot;</span>);
+      <span class="tok-fn">sub_40C0A4</span>(<span class="tok-string">&quot;2&quot;</span>, <span class="tok-string">&quot;输入好友邀请码&quot;</span>);
+      <span class="tok-fn">sub_40C0A4</span>(<span class="tok-string">&quot;3&quot;</span>, <span class="tok-string">&quot;确认提取 / 领取奖励&quot;</span>);
+      <span class="tok-fn">sub_40C0A4</span>(<span class="tok-string">&quot;4&quot;</span>, <span class="tok-string">&quot;切换账号&quot;</span>);
+    }
+    <span class="tok-keyword">else</span>
+    {
+      <span class="tok-fn">sub_40BFEC</span>(<span class="tok-string">&quot;新人专享 · 本地账号中心&quot;</span>);
+      <span class="tok-fn">puts</span>(<span class="tok-string">&quot;  本地模拟活动，请使用临时 PIN，勿使用真实密码。&quot;</span>);
+      <span class="tok-fn">sub_40C0A4</span>(<span class="tok-string">&quot;1&quot;</span>, <span class="tok-string">&quot;注册账号&quot;</span>);
+      <span class="tok-fn">sub_40C0A4</span>(<span class="tok-string">&quot;2&quot;</span>, <span class="tok-string">&quot;登录账号&quot;</span>);
+    }
+    <span class="tok-fn">sub_40C0A4</span>(<span class="tok-string">&quot;0&quot;</span>, <span class="tok-string">&quot;退出&quot;</span>);
+    <span class="tok-fn">sub_40C220</span>(<span class="tok-number">0</span>);
+    <span class="tok-keyword">if</span> ( <span class="tok-fn">sub_40BAB4</span>((<span class="tok-keyword">int</span>)<span class="tok-string">&quot;  请选择 &gt; &quot;</span>, Str1, <span class="tok-number">16</span>, <span class="tok-number">0</span>) )
+    {
+      <span class="tok-keyword">if</span> ( !<span class="tok-fn">strcmp</span>(Str1, <span class="tok-string">&quot;0&quot;</span>) )
+        <span class="tok-keyword">break</span>;
+      <span class="tok-keyword">if</span> ( dword_40D004 &gt;= <span class="tok-number">0</span> )
+      {
+        v5 = (<span class="tok-keyword">int</span>)&amp;p_Stream + <span class="tok-number">114</span> * dword_40D004 + <span class="tok-number">8</span>;
+        <span class="tok-keyword">if</span> ( !<span class="tok-fn">strcmp</span>(Str1, <span class="tok-string">&quot;1&quot;</span>) )
+        {
+          <span class="tok-fn">sub_40C0F0</span>(<span class="tok-string">&quot;我的邀请码&quot;</span>, (<span class="tok-keyword">char</span> *)(v5 + <span class="tok-number">66</span>), 0xBu);
+          <span class="tok-keyword">goto</span> LABEL_26;
+        }
+        <span class="tok-keyword">if</span> ( !<span class="tok-fn">strcmp</span>(Str1, <span class="tok-string">&quot;2&quot;</span>) )
+        {
+          <span class="tok-fn">sub_409900</span>(v5);
+          <span class="tok-keyword">goto</span> LABEL_26;
+        }
+        <span class="tok-keyword">if</span> ( !<span class="tok-fn">strcmp</span>(Str1, <span class="tok-string">&quot;3&quot;</span>) )
+        {
+          <span class="tok-fn">sub_40A68C</span>(v5);
+          <span class="tok-keyword">goto</span> LABEL_26;
+        }
+        <span class="tok-keyword">if</span> ( <span class="tok-fn">strcmp</span>(Str1, <span class="tok-string">&quot;4&quot;</span>) )
+        {
+LABEL_25:
+          <span class="tok-fn">puts</span>(<span class="tok-string">&quot;请输入菜单中的数字。&quot;</span>);
+          <span class="tok-keyword">goto</span> LABEL_26;
+        }
+        dword_40D004 = -<span class="tok-number">1</span>;
+        <span class="tok-fn">LOBYTE</span>(stru_494180.tv_sec) = <span class="tok-number">0</span>;
+      }
+      <span class="tok-keyword">else</span>
+      {
+        <span class="tok-keyword">if</span> ( !<span class="tok-fn">strcmp</span>(Str1, <span class="tok-string">&quot;1&quot;</span>) )
+        {
+          <span class="tok-fn">sub_40BD04</span>();
+        }
+        <span class="tok-keyword">else</span>
+        {
+          <span class="tok-keyword">if</span> ( <span class="tok-fn">strcmp</span>(Str1, <span class="tok-string">&quot;2&quot;</span>) )
+            <span class="tok-keyword">goto</span> LABEL_25;
+          <span class="tok-fn">sub_40B2D4</span>();
+        }
+LABEL_26:
+        <span class="tok-keyword">if</span> ( dword_40D008 )
+        {
+          <span class="tok-keyword">if</span> ( dword_494384 )
+            <span class="tok-fn">sub_40BAB4</span>((<span class="tok-keyword">int</span>)<span class="tok-string">&quot;\n按回车继续...&quot;</span>, Str1, <span class="tok-number">16</span>, <span class="tok-number">0</span>);
+        }
+      }
+    }
+  }
+  <span class="tok-fn">sub_40C1F0</span>();
+  <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+}</code></pre>
+<p>不难确认这是一个控制台程序，而我们直接调试这个程序确实也是控制台，字符串也对应上了。</p>
+<p>因为我们是要直接拿Flag，不妨直接看输入3时的逻辑</p>
+<pre><code class="language-c">        <span class="tok-keyword">if</span> ( !<span class="tok-fn">strcmp</span>(Str1, <span class="tok-string">&quot;3&quot;</span>) )
+        {
+          <span class="tok-fn">sub_40A68C</span>(v5);
+          <span class="tok-keyword">goto</span> LABEL_26;
+        }</code></pre>
+<pre><code class="language-c"><span class="tok-keyword">int</span> __cdecl <span class="tok-fn">sub_40A68C</span>(<span class="tok-keyword">int</span> a1)
+{
+  <span class="tok-keyword">int</span> result; <span class="tok-comment">// eax</span>
+
+  <span class="tok-keyword">if</span> ( *(_DWORD *)(a1 + <span class="tok-number">78</span>) == <span class="tok-number">2</span> )
+  {
+    *(_DWORD *)(a1 + <span class="tok-number">78</span>) = <span class="tok-number">3</span>;
+    result = <span class="tok-fn">sub_40BA4C</span>();
+    <span class="tok-keyword">if</span> ( result )
+      <span class="tok-keyword">return</span> <span class="tok-fn">puts</span>(<span class="tok-string">&quot;正在确认提取资格……已完成 90%，请好友协助最后一步。&quot;</span>);
+  }
+  <span class="tok-keyword">else</span> <span class="tok-keyword">if</span> ( *(_DWORD *)(a1 + <span class="tok-number">78</span>) &lt;= 3u )
+  {
+    <span class="tok-keyword">return</span> <span class="tok-fn">puts</span>(<span class="tok-string">&quot;离奖励还差一点点，请继续邀请好友助力。&quot;</span>);
+  }
+  <span class="tok-keyword">else</span> <span class="tok-keyword">if</span> ( <span class="tok-fn">sub_40B074</span>(&amp;stru_494040, (<span class="tok-keyword">char</span> *)(a1 + <span class="tok-number">90</span>), (<span class="tok-keyword">char</span> *)(a1 + <span class="tok-number">102</span>), &amp;stru_494180) )
+  {
+    *(_DWORD *)(a1 + <span class="tok-number">78</span>) = <span class="tok-number">5</span>;
+    <span class="tok-fn">sub_40C0F0</span>((<span class="tok-keyword">int</span>)<span class="tok-string">&quot;提取成功&quot;</span>, (<span class="tok-keyword">char</span> *)&amp;stru_494180, <span class="tok-number">10</span>);
+    <span class="tok-keyword">return</span> <span class="tok-fn">sub_40BA4C</span>();
+  }
+  <span class="tok-keyword">else</span>
+  {
+    <span class="tok-keyword">return</span> <span class="tok-fn">sub_40BDC0</span>();
+  }
+  <span class="tok-keyword">return</span> result;
+}</code></pre>
+<p>观察分支</p>
+<pre><code class="language-c">  <span class="tok-keyword">else</span> <span class="tok-keyword">if</span> ( <span class="tok-fn">sub_40B074</span>(&amp;stru_494040, (<span class="tok-keyword">char</span> *)(a1 + <span class="tok-number">90</span>), (<span class="tok-keyword">char</span> *)(a1 + <span class="tok-number">102</span>), &amp;stru_494180) )
+  {
+    *(_DWORD *)(a1 + <span class="tok-number">78</span>) = <span class="tok-number">5</span>;
+    <span class="tok-fn">sub_40C0F0</span>((<span class="tok-keyword">int</span>)<span class="tok-string">&quot;提取成功&quot;</span>, (<span class="tok-keyword">char</span> *)&amp;stru_494180, <span class="tok-number">10</span>);
+    <span class="tok-keyword">return</span> <span class="tok-fn">sub_40BA4C</span>();
+  }</code></pre>
+<p><code>else if</code> 里传了指针 <code>stru_494180</code>, 如果成功 <code>sub_40C0F0</code> 输出 <code>stru_494180</code></p>
+<blockquote>
+<p>进入 <code>stru_494180</code> 见 <code>puts</code> 容易知道这里实际上是打印 Title + 结果</p>
+</blockquote>
+<p>现在锁定方法 <code>sub_40B074</code></p>
+<pre><code class="language-c"><span class="tok-keyword">int</span> __cdecl <span class="tok-fn">sub_40B074</span>(ADDRINFOA *pHints, <span class="tok-keyword">char</span> *Str1, <span class="tok-keyword">char</span> *Str1_1, <span class="tok-keyword">struct</span> timeval *timeout)
+{
+  <span class="tok-keyword">int</span> v5; <span class="tok-comment">// [esp+14h] [ebp-124h] BYREF</span>
+  PADDRINFOA ppResult[<span class="tok-number">64</span>]; <span class="tok-comment">// [esp+18h] [ebp-120h] BYREF</span>
+  <span class="tok-keyword">char</span> v7[<span class="tok-number">12</span>]; <span class="tok-comment">// [esp+118h] [ebp-20h] BYREF</span>
+  <span class="tok-keyword">char</span> v8[<span class="tok-number">20</span>]; <span class="tok-comment">// [esp+124h] [ebp-14h] BYREF</span>
+
+  <span class="tok-fn">LOBYTE</span>(timeout-&gt;tv_sec) = <span class="tok-number">0</span>;
+  <span class="tok-keyword">if</span> ( !<span class="tok-fn">sub_40AA90</span>(Str1, (<span class="tok-keyword">int</span>)&amp;v5) || !<span class="tok-fn">sub_40AB48</span>(v5, v8) || !<span class="tok-fn">sub_40AA90</span>(Str1_1, (<span class="tok-keyword">int</span>)&amp;v5) || !<span class="tok-fn">sub_40AB48</span>(v5, v7) )
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+  <span class="tok-fn">sub_40BF78</span>(ppResult, <span class="tok-string">&quot;{\&quot;op\&quot;:\&quot;redeem\&quot;,\&quot;lucky_code\&quot;:\&quot;%s\&quot;,\&quot;special_code\&quot;:\&quot;%s\&quot;}\n&quot;</span>, v8, v7);
+  <span class="tok-keyword">return</span> <span class="tok-fn">sub_409FD8</span>(pHints, ppResult, timeout, <span class="tok-number">0</span>);
+}</code></pre>
+<p>观察代码结构</p>
+<pre><code class="language-c"><span class="tok-fn">sub_40BF78</span>(ppResult, <span class="tok-string">&quot;{\&quot;op\&quot;:\&quot;redeem\&quot;,\&quot;lucky_code\&quot;:\&quot;%s\&quot;,\&quot;special_code\&quot;:\&quot;%s\&quot;}\n&quot;</span>, v8, v7);</code></pre>
+<p>这里一个是给服务器发送了json,到这里可以尝试直接给服务器发送此格式</p>
+<pre><code class="language-python"><span class="tok-keyword">import</span> socket
+
+HOST, PORT = <span class="tok-string">&quot;nc1.ctfplus.cn&quot;</span>, <span class="tok-number">27231</span>
+req = <span class="tok-string">&#39;{&quot;op&quot;:&quot;redeem&quot;,&quot;lucky_code&quot;:&quot;114&quot;,&quot;special_code&quot;:&quot;514&quot;}\n&#39;</span>
+
+s = socket.<span class="tok-fn">create_connection</span>((HOST, PORT), timeout=<span class="tok-number">10</span>)
+s.<span class="tok-fn">sendall</span>(req.<span class="tok-fn">encode</span>())
+buf = b<span class="tok-string">&quot;&quot;</span>
+<span class="tok-keyword">while</span> b<span class="tok-string">&quot;\n&quot;</span> <span class="tok-keyword">not</span> <span class="tok-keyword">in</span> buf:
+    chunk = s.<span class="tok-fn">recv</span>(<span class="tok-number">4096</span>)
+    <span class="tok-keyword">if</span> <span class="tok-keyword">not</span> chunk:
+        <span class="tok-keyword">break</span>
+    buf += chunk
+<span class="tok-fn">print</span>(buf.<span class="tok-fn">split</span>(b<span class="tok-string">&quot;\n&quot;</span>)[<span class="tok-number">0</span>].<span class="tok-fn">decode</span>(errors=<span class="tok-string">&quot;replace&quot;</span>))
+s.<span class="tok-fn">close</span>()</code></pre>
+<p>运行得到<code>{&quot;ok&quot;:false,&quot;error&quot;:&quot;INVALID_CODE&quot;}</code></p>
+<p>显而易见我们现在需要去找<code>v8(lucky_code)</code>,<code>v7(special_code)</code>的code了</p>
+<h4 id="Step2-捋一捋参数">Step2 捋一捋参数
+</h4>
+<p>我们先看登录的时候做了什么</p>
+<pre><code class="language-c">        <span class="tok-keyword">if</span> ( !<span class="tok-fn">strcmp</span>(Str1, <span class="tok-string">&quot;1&quot;</span>) )
+        {
+          <span class="tok-fn">sub_40BD04</span>();
+        }</code></pre>
+<pre><code class="language-c"><span class="tok-keyword">int</span> <span class="tok-fn">login</span>() <span class="tok-comment">//[sub_40BD04()]</span>
+{
+  <span class="tok-keyword">int</span> result; <span class="tok-comment">// eax</span>
+  <span class="tok-keyword">char</span> Source[<span class="tok-number">13</span>]; <span class="tok-comment">// [esp+12h] [ebp-46h] BYREF</span>
+  <span class="tok-keyword">char</span> Str2[<span class="tok-number">57</span>]; <span class="tok-comment">// [esp+1Fh] [ebp-39h] BYREF</span>
+
+  result = <span class="tok-fn">sub_40BAB4</span>((<span class="tok-keyword">int</span>)<span class="tok-string">&quot;用户名：&quot;</span>, Str2, <span class="tok-number">49</span>, <span class="tok-number">0</span>);
+  <span class="tok-keyword">if</span> ( result )
+  {
+    result = <span class="tok-fn">sub_40BAB4</span>((<span class="tok-keyword">int</span>)<span class="tok-string">&quot;本地 PIN（4～12 位数字）：&quot;</span>, Source, <span class="tok-number">13</span>, <span class="tok-number">1</span>);
+    <span class="tok-keyword">if</span> ( result )
+    {
+      <span class="tok-keyword">if</span> ( <span class="tok-fn">sub_40AEB8</span>((<span class="tok-keyword">int</span>)&amp;p_Stream, Str2, Source) )
+      {
+        result = <span class="tok-fn">sub_40BA4C</span>();
+        <span class="tok-keyword">if</span> ( result )
+        {
+          dword_40D004 = (<span class="tok-keyword">int</span>)*(&amp;p_Stream + <span class="tok-number">1</span>) - <span class="tok-number">1</span>;
+          <span class="tok-fn">LOBYTE</span>(stru_494180.tv_sec) = <span class="tok-number">0</span>;
+          <span class="tok-keyword">return</span> <span class="tok-fn">sub_40C0F0</span>(<span class="tok-string">&quot;注册成功&quot;</span>, <span class="tok-string">&quot;你的新人礼包已准备好。&quot;</span>, 0xAu);
+        }
+      }
+      <span class="tok-keyword">else</span>
+      {
+        <span class="tok-keyword">return</span> <span class="tok-fn">sub_40BDC0</span>();
+      }
+    }
+  }
+  <span class="tok-keyword">return</span> result;
+}</code></pre>
+<p>到这里突然发现一件事情<code>dword_40D004 = (int)*(&amp;p_Stream + 1) - 1;</code>中的<code>dword_40D004</code> and <code>p_Stream</code> 很奇怪
+结合<code>sub_40AEB8((int)&amp;p_Stream, Str2, Source)</code></p>
+<pre><code class="language-c"><span class="tok-keyword">int</span> __cdecl <span class="tok-fn">sub_40AEB8</span>(<span class="tok-keyword">char</span> *p_p_Stream, <span class="tok-keyword">char</span> *Str2, <span class="tok-keyword">char</span> *Source)
+{
+  <span class="tok-type">size_t</span> v4; <span class="tok-comment">// ebx</span>
+  <span class="tok-keyword">char</span> *v5; <span class="tok-comment">// [esp+18h] [ebp-10h]</span>
+  <span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> i; <span class="tok-comment">// [esp+1Ch] [ebp-Ch]</span>
+
+  <span class="tok-keyword">if</span> ( *((_DWORD *)p_p_Stream + <span class="tok-number">1</span>) &gt; 0xFFFu || *(_DWORD *)p_p_Stream &gt; 0x7FFFFFFEu )
+    <span class="tok-keyword">return</span> <span class="tok-fn">sub_40AB90</span>(<span class="tok-string">&quot;本地账号数量或序号已达上限&quot;</span>);
+  <span class="tok-keyword">if</span> ( !*Str2 || <span class="tok-fn">strlen</span>(Str2) &gt; <span class="tok-number">0x30</span> )
+    <span class="tok-keyword">return</span> <span class="tok-fn">sub_40AB90</span>(<span class="tok-string">&quot;用户名需要 1～48 个 UTF-8 字节&quot;</span>);
+  <span class="tok-keyword">if</span> ( <span class="tok-fn">strlen</span>(Source) &lt;= <span class="tok-number">3</span> )   <span class="tok-comment">//Source似乎是输入的密码？</span>
+    <span class="tok-keyword">return</span> <span class="tok-fn">sub_40AB90</span>(<span class="tok-string">&quot;本地 PIN 需要 4～12 位数字&quot;</span>);
+  <span class="tok-keyword">if</span> ( <span class="tok-fn">strlen</span>(Source) &gt; <span class="tok-number">0xC</span> )
+    <span class="tok-keyword">return</span> <span class="tok-fn">sub_40AB90</span>(<span class="tok-string">&quot;本地 PIN 需要 4～12 位数字&quot;</span>);
+  v4 = <span class="tok-fn">strspn</span>(Source, <span class="tok-string">&quot;0123456789&quot;</span>);
+  <span class="tok-keyword">if</span> ( v4 != <span class="tok-fn">strlen</span>(Source) )
+    <span class="tok-keyword">return</span> <span class="tok-fn">sub_40AB90</span>(<span class="tok-string">&quot;本地 PIN 需要 4～12 位数字&quot;</span>);
+  <span class="tok-keyword">for</span> ( i = <span class="tok-number">0</span>; *((_DWORD *)p_p_Stream + <span class="tok-number">1</span>) &gt; i; ++i )
+  {
+    <span class="tok-keyword">if</span> ( !<span class="tok-fn">strcmp</span>(&amp;p_p_Stream[<span class="tok-number">114</span> * i + <span class="tok-number">12</span>], Str2) )   <span class="tok-comment">//p_p_Stream[114 * i + 12]是用户名</span>
+      <span class="tok-keyword">return</span> <span class="tok-fn">sub_40AB90</span>(<span class="tok-string">&quot;用户名已存在，请直接登录&quot;</span>);
+  }
+  v5 = &amp;p_p_Stream[<span class="tok-number">114</span> * *((_DWORD *)p_p_Stream + <span class="tok-number">1</span>) + <span class="tok-number">8</span>];
+  <span class="tok-fn">memset</span>(v5, <span class="tok-number">0</span>, 0x72u);   <span class="tok-comment">//v5大0x72u</span>
+  *(_DWORD *)v5 = *(_DWORD *)p_p_Stream + <span class="tok-number">1</span>; <span class="tok-comment">//0-4,会是ID吗？</span>
+  <span class="tok-fn">strcpy</span>(v5 + <span class="tok-number">4</span>, Str2);  <span class="tok-comment">//v5 + 4 储存了用户名</span>
+  <span class="tok-fn">strcpy</span>(v5 + <span class="tok-number">53</span>, Source);  <span class="tok-comment">//v5 + 53 储存了密码</span>
+  <span class="tok-fn">sub_40AB48</span>(*(_DWORD *)v5, v5 + <span class="tok-number">66</span>);
+  *(_DWORD *)(v5 + <span class="tok-number">78</span>) = <span class="tok-number">1</span>; <span class="tok-comment">//v5 + 78储存了未知</span>
+  *(_DWORD *)(v5 + <span class="tok-number">82</span>) = <span class="tok-number">9999</span>; <span class="tok-comment">//v5 + 78储存了未知</span>
+  *(_DWORD *)(v5 + <span class="tok-number">86</span>) = <span class="tok-number">1000</span>; <span class="tok-comment">//v5 + 78储存了未知</span>
+  *(_DWORD *)p_p_Stream = *(_DWORD *)v5;
+  ++*((_DWORD *)p_p_Stream + <span class="tok-number">1</span>);
+  <span class="tok-keyword">return</span> <span class="tok-number">1</span>;
+}</code></pre>
+<p>这么一看，v5是不是看上去像结构体</p>
+<div class="blog-table-wrap"><table>
+<thead>
+<tr>
+<th>十进制偏移</th>
+<th>成员</th>
+<th>字节数</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>id?</td>
+<td>4?</td>
+</tr>
+<tr>
+<td>4</td>
+<td>name</td>
+<td>49</td>
+</tr>
+<tr>
+<td>53</td>
+<td>pin</td>
+<td>13</td>
+</tr>
+<tr>
+<td>66</td>
+<td>invite_code</td>
+<td>12</td>
+</tr>
+<tr>
+<td>78</td>
+<td>?</td>
+<td>4</td>
+</tr>
+<tr>
+<td>82</td>
+<td>?</td>
+<td>4</td>
+</tr>
+<tr>
+<td>86</td>
+<td>?</td>
+<td>4</td>
+</tr>
+<tr>
+<td>90</td>
+<td>?</td>
+<td>12?</td>
+</tr>
+<tr>
+<td>102</td>
+<td>?</td>
+<td>12?</td>
+</tr>
+</tbody></table>
+</div><pre><code class="language-c"><span class="tok-comment">#pragma pack(push, 1)   // 必须：字段偏移是硬编码的，不能有对齐填充</span>
+<span class="tok-keyword">struct</span> Account {
+    uint32_t id;                  <span class="tok-comment">// +0     序号，= 全局 max_seq + 1</span>
+    <span class="tok-keyword">char</span>     name[<span class="tok-number">49</span>];            <span class="tok-comment">// +4     用户名，1~48 UTF-8 字节</span>
+    <span class="tok-keyword">char</span>     pin[<span class="tok-number">13</span>];             <span class="tok-comment">// +53    本地 PIN，4~12 位数字</span>
+    <span class="tok-keyword">char</span>     invite_code[<span class="tok-number">12</span>];     <span class="tok-comment">// +66    sub_40AB48(id, invite_code) 生成</span>
+    uint32_t idk0;               <span class="tok-comment">// +78    = 1</span>
+    uint32_t idk1;               <span class="tok-comment">// +82</span>
+    uint32_t idk2;              <span class="tok-comment">// +86</span>
+    <span class="tok-keyword">char</span>     idk3[<span class="tok-number">12</span>];          <span class="tok-comment">// +90</span>
+    <span class="tok-keyword">char</span>     idk4[<span class="tok-number">12</span>];         <span class="tok-comment">// +102</span>
+};
+<span class="tok-comment">#pragma pack(pop)</span></code></pre>
+<p>其实<code>v5 + 78</code>我们见过，还记得我们找到的</p>
+<pre><code class="language-c"><span class="tok-keyword">int</span> __cdecl <span class="tok-fn">sub_40A68C</span>(<span class="tok-keyword">int</span> a1)
+{
+  <span class="tok-keyword">int</span> result; <span class="tok-comment">// eax</span>
+
+  <span class="tok-keyword">if</span> ( *(_DWORD *)(a1 + <span class="tok-number">78</span>) == <span class="tok-number">2</span> )
+  {
+    *(_DWORD *)(a1 + <span class="tok-number">78</span>) = <span class="tok-number">3</span>;
+    result = <span class="tok-fn">sub_40BA4C</span>();
+    <span class="tok-keyword">if</span> ( result )
+      <span class="tok-keyword">return</span> <span class="tok-fn">puts</span>(<span class="tok-string">&quot;正在确认提取资格……已完成 90%，请好友协助最后一步。&quot;</span>);
+  }
+  <span class="tok-keyword">else</span> <span class="tok-keyword">if</span> ( *(_DWORD *)(a1 + <span class="tok-number">78</span>) &lt;= 3u )
+  {
+    <span class="tok-keyword">return</span> <span class="tok-fn">puts</span>(<span class="tok-string">&quot;离奖励还差一点点，请继续邀请好友助力。&quot;</span>);
+  }
+  <span class="tok-keyword">else</span> <span class="tok-keyword">if</span> ( <span class="tok-fn">sub_40B074</span>(&amp;stru_494040, (<span class="tok-keyword">char</span> *)(a1 + <span class="tok-number">90</span>), (<span class="tok-keyword">char</span> *)(a1 + <span class="tok-number">102</span>), &amp;stru_494180) )
+  {
+    *(_DWORD *)(a1 + <span class="tok-number">78</span>) = <span class="tok-number">5</span>;
+    <span class="tok-fn">sub_40C0F0</span>((<span class="tok-keyword">int</span>)<span class="tok-string">&quot;提取成功&quot;</span>, (<span class="tok-keyword">char</span> *)&amp;stru_494180, <span class="tok-number">10</span>);
+    <span class="tok-keyword">return</span> <span class="tok-fn">sub_40BA4C</span>();
+  }
+  <span class="tok-keyword">else</span>
+  {
+    <span class="tok-keyword">return</span> <span class="tok-fn">sub_40BDC0</span>();
+  }
+  <span class="tok-keyword">return</span> result;
+}</code></pre>
+<p>吗？
+也就是说<code>a1(实际上是v5传过来的) + 78</code>是一种状态，我们命名为<code>state</code></p>
+<p>再看提取flag的代码<code>sub_40B074(&amp;stru_494040, (char *)(a1 + 90), (char *)(a1 + 102), &amp;Buffer__3)</code> (这里a1实际上是v5，能通过方面调用快速看出)</p>
+<p>翻译一下代码</p>
+<pre><code class="language-c"><span class="tok-keyword">int</span> __cdecl <span class="tok-fn">sub_40B074</span>(ADDRINFOA *pHints, <span class="tok-keyword">char</span> *idk3, <span class="tok-keyword">char</span> *idk4, <span class="tok-keyword">struct</span> timeval *Buffer)
+{
+  <span class="tok-keyword">int</span> v5; <span class="tok-comment">// [esp+14h] [ebp-124h] BYREF</span>
+  PADDRINFOA ppResult[<span class="tok-number">64</span>]; <span class="tok-comment">// [esp+18h] [ebp-120h] BYREF</span>
+  <span class="tok-keyword">char</span> v7[<span class="tok-number">12</span>]; <span class="tok-comment">// [esp+118h] [ebp-20h] BYREF</span>
+  <span class="tok-keyword">char</span> v8[<span class="tok-number">20</span>]; <span class="tok-comment">// [esp+124h] [ebp-14h] BYREF</span>
+
+  <span class="tok-fn">LOBYTE</span>(Buffer-&gt;tv_sec) = <span class="tok-number">0</span>;
+  <span class="tok-keyword">if</span> ( !<span class="tok-fn">sub_40AA90</span>(idk3, (<span class="tok-keyword">int</span>)&amp;v5) || !<span class="tok-fn">sub_40AB48</span>(v5, v8) || !<span class="tok-fn">sub_40AA90</span>(idk4, (<span class="tok-keyword">int</span>)&amp;v5) || !<span class="tok-fn">sub_40AB48</span>(v5, v7) )
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+  <span class="tok-fn">sub_40BF78</span>(ppResult, <span class="tok-string">&quot;{\&quot;op\&quot;:\&quot;redeem\&quot;,\&quot;lucky_code\&quot;:\&quot;%s\&quot;,\&quot;special_code\&quot;:\&quot;%s\&quot;}\n&quot;</span>, v8, v7);
+  <span class="tok-keyword">return</span> <span class="tok-fn">sub_409FD8</span>(pHints, ppResult, Buffer, <span class="tok-number">0</span>);
+}</code></pre>
+<pre><code class="language-c"><span class="tok-keyword">int</span> __cdecl <span class="tok-fn">sub_40AA90</span>(<span class="tok-keyword">char</span> *idk, <span class="tok-keyword">int</span> *a2)
+{
+  <span class="tok-keyword">int</span> v3; <span class="tok-comment">// [esp+1Ch] [ebp-Ch] BYREF</span>
+
+  <span class="tok-keyword">if</span> ( <span class="tok-fn">strlen</span>(idk) != <span class="tok-number">11</span>   <span class="tok-comment">//idk长12(去掉0x00)</span>
+    || <span class="tok-fn">strncmp</span>(idk, <span class="tok-string">&quot;KD-&quot;</span>, 3u)
+    || <span class="tok-fn">strspn</span>(idk + <span class="tok-number">3</span>, <span class="tok-string">&quot;0123456789abcdefABCDEF&quot;</span>) != <span class="tok-number">8</span>
+    || <span class="tok-fn">sscanf</span>(idk + <span class="tok-number">3</span>, <span class="tok-string">&quot;%x&quot;</span>, &amp;v3) != <span class="tok-number">1</span> )
+  {
+    <span class="tok-keyword">return</span> <span class="tok-fn">sub_40AB90</span>(<span class="tok-string">&quot;邀请码格式不正确&quot;</span>);
+  }
+  *a2 = v3 ^ <span class="tok-number">0x13572468</span>;
+  <span class="tok-keyword">if</span> ( *a2 &gt; <span class="tok-number">0</span> )
+    <span class="tok-keyword">return</span> <span class="tok-number">1</span>;
+  <span class="tok-keyword">else</span>
+    <span class="tok-keyword">return</span> <span class="tok-fn">sub_40AB90</span>(<span class="tok-string">&quot;邀请码无效&quot;</span>);
+}</code></pre>
+<p>看上去<code>idk3</code>和<code>idk4</code>是<code>码</code>，格式为<code>KD-xxx</code></p>
+<pre><code class="language-c"><span class="tok-keyword">int</span> __cdecl <span class="tok-fn">sub_40AB48</span>(<span class="tok-keyword">int</span> a1, <span class="tok-keyword">int</span> a2)
+{
+  <span class="tok-keyword">if</span> ( a1 &lt;= <span class="tok-number">0</span> )
+    <span class="tok-keyword">return</span> <span class="tok-fn">sub_40AB90</span>(<span class="tok-string">&quot;注册序号无效&quot;</span>);
+  <span class="tok-fn">sub_40BF48</span>(a2, <span class="tok-string">&quot;KD-%08X&quot;</span>, a1 ^ <span class="tok-number">0x13572468</span>);
+  <span class="tok-keyword">return</span> <span class="tok-number">1</span>;
+}</code></pre>
+<p><code>v7</code>和<code>v8</code>也是格式为<code>KD-%08X</code>的字符串, 查看<code>sub_40BF48</code>, 这里大概是把<code>a1(参数分别是idk3和idk4)^0x13572468</code>格式化为<code>KD-%08X</code>，赋值给<code>v7/v8</code></p>
+<p>恍然大悟了不是吗？！</p>
+<pre><code class="language-text">v8 = lucky_code = idk3 ^ 0x13572468
+v7 = special_code = idk4 ^ 0x13572468
+而idk3和4的长度确实是12</code></pre>
+<p>我们只需要获取<code>idk3(此后称lucky_code)</code>和<code>idk4(special_code)</code>，简单异或就好了
+注释: 下文称此结构体为Account</p>
+<h4 id="Step-爆了">Step 爆了
+</h4>
+<p>现在找吧！！</p>
+<p>搜索<code>account + 90</code>和<code>account + 102</code>找到方法<code>sub_40A918</code></p>
+<p>翻译这里的字符串指针，可以知道这里是助力的地方</p>
+<pre><code class="language-c"><span class="tok-keyword">int</span> __cdecl <span class="tok-fn">sub_40A918</span>(_DWORD *a1, <span class="tok-keyword">char</span> *Str1, <span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> *a3)
+{
+  <span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> *v4; <span class="tok-comment">// eax</span>
+  BOOL v5; <span class="tok-comment">// eax</span>
+  <span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> v6; <span class="tok-comment">// edx</span>
+  <span class="tok-keyword">int</span> n6; <span class="tok-comment">// [esp+18h] [ebp-10h] BYREF</span>
+  <span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span> *v8; <span class="tok-comment">// [esp+1Ch] [ebp-Ch]</span>
+
+  <span class="tok-keyword">if</span> ( !<span class="tok-fn">sub_40AA90</span>(Str1, &amp;n6) )
+    <span class="tok-keyword">return</span> <span class="tok-number">0</span>;
+  <span class="tok-keyword">if</span> ( *a1 == n6 )
+    <span class="tok-keyword">return</span> <span class="tok-fn">sub_40AB90</span>(<span class="tok-string">&quot;不能给自己助力，试试邀请其他好友&quot;</span>);
+  <span class="tok-keyword">if</span> ( *(_DWORD *)((<span class="tok-keyword">char</span> *)a1 + <span class="tok-number">78</span>) != <span class="tok-number">1</span> &amp;&amp; *(_DWORD *)((<span class="tok-keyword">char</span> *)a1 + <span class="tok-number">78</span>) != <span class="tok-number">3</span> )
+    <span class="tok-keyword">return</span> <span class="tok-fn">sub_40AB90</span>(<span class="tok-string">&quot;当前阶段无需助力，请确认提取&quot;</span>);
+  <span class="tok-keyword">if</span> ( *(_DWORD *)((<span class="tok-keyword">char</span> *)a1 + <span class="tok-number">78</span>) == <span class="tok-number">1</span> )
+    v4 = (_DWORD *)((<span class="tok-keyword">char</span> *)a1 + <span class="tok-number">82</span>);
+  <span class="tok-keyword">else</span>
+    v4 = (_DWORD *)((<span class="tok-keyword">char</span> *)a1 + <span class="tok-number">86</span>);
+  v8 = v4;
+  <span class="tok-keyword">if</span> ( *(_DWORD *)((<span class="tok-keyword">char</span> *)a1 + <span class="tok-number">78</span>) == <span class="tok-number">1</span> )
+    v5 = n6 == <span class="tok-number">6</span>;
+  <span class="tok-keyword">else</span>
+    v5 = n6 == <span class="tok-number">1000</span>;
+  a3[<span class="tok-number">2</span>] = v5;
+  *a3 = *v8;
+  <span class="tok-keyword">if</span> ( a3[<span class="tok-number">2</span>] )
+    v6 = <span class="tok-number">0</span>;
+  <span class="tok-keyword">else</span>
+    v6 = (*v8 + <span class="tok-number">1</span>) &gt;&gt; <span class="tok-number">1</span>;
+  *v8 = v6;
+  a3[<span class="tok-number">1</span>] = *v8;
+  <span class="tok-keyword">if</span> ( a3[<span class="tok-number">2</span>] )
+  {
+    <span class="tok-keyword">if</span> ( *(_DWORD *)((<span class="tok-keyword">char</span> *)a1 + <span class="tok-number">78</span>) == <span class="tok-number">1</span> )
+    {
+      <span class="tok-fn">sub_40AB48</span>(n6, (<span class="tok-keyword">int</span>)a1 + <span class="tok-number">90</span>);
+      *(_DWORD *)((<span class="tok-keyword">char</span> *)a1 + <span class="tok-number">78</span>) = <span class="tok-number">2</span>;
+    }
+    <span class="tok-keyword">else</span>
+    {
+      <span class="tok-fn">sub_40AB48</span>(n6, (<span class="tok-keyword">int</span>)a1 + <span class="tok-number">102</span>);
+      *(_DWORD *)((<span class="tok-keyword">char</span> *)a1 + <span class="tok-number">78</span>) = <span class="tok-number">4</span>;
+    }
+  }
+  <span class="tok-keyword">return</span> <span class="tok-number">1</span>;
+}</code></pre>
+<p><code>sub_40AB48(n6, (int)a1 + 90);</code>和<code>sub_40AB48(n6, (int)a1 + 102);</code>似乎有用到<code>lucky_code</code>和<code>special_code</code>
+而且n6似乎也是<code>Account</code>而且指向<code>id?</code></p>
+<p>为了方便阅读。我们整理一下反编译</p>
+<pre><code class="language-c"><span class="tok-keyword">if</span> (account-&gt;state == <span class="tok-number">1</span>)
+    hit = decoded_id == <span class="tok-number">6</span>;
+<span class="tok-keyword">else</span>
+    hit = decoded_id == <span class="tok-number">1000</span>;
+
+<span class="tok-keyword">if</span> (hit)
+{
+    <span class="tok-keyword">if</span> (account-&gt;state == <span class="tok-number">1</span>)
+    {
+        <span class="tok-fn">sub_40AB48</span>(decoded_id, account + <span class="tok-number">90</span>);
+        account-&gt;state = <span class="tok-number">2</span>;
+    }
+    <span class="tok-keyword">else</span>
+    {
+        <span class="tok-fn">sub_40AB48</span>(decoded_id, account + <span class="tok-number">102</span>);
+        account-&gt;state = <span class="tok-number">4</span>;
+    }
+}</code></pre>
+<p>说明啥？说明<code>lucky_code</code>和<code>special_code</code>是固定的，由decoded_id生成</p>
+<pre><code class="language-text">lucky_code = KD- + hex(6 ^ 0x13572468)
+special_code = KD- + hex(1000 ^ 0x13572468)
+
+*注意：sub_40AB48方法中的格式就是KD-%08X(16进制)</code></pre>
+<h4 id="exp">exp
+</h4>
+<pre><code class="language-python"><span class="tok-keyword">import</span> socket
+
+lucky_code = <span class="tok-number">6</span> ^ <span class="tok-number">0x13572468</span>
+special_code = <span class="tok-number">1000</span> ^ <span class="tok-number">0x13572468</span>
+
+<span class="tok-fn">print</span>(<span class="tok-fn">hex</span>(lucky_code),<span class="tok-fn">hex</span>(special_code)) <span class="tok-comment">#得到1357246E、13572780，往下填入即可</span>
+
+
+HOST, PORT = <span class="tok-string">&quot;nc1.ctfplus.cn&quot;</span>, <span class="tok-number">17784</span>
+req = <span class="tok-string">&#39;{&quot;op&quot;:&quot;redeem&quot;,&quot;lucky_code&quot;:&quot;KD-1357246E&quot;,&quot;special_code&quot;:&quot;KD-13572780&quot;}\n&#39;</span>
+
+s = socket.<span class="tok-fn">create_connection</span>((HOST, PORT), timeout=<span class="tok-number">10</span>)
+s.<span class="tok-fn">sendall</span>(req.<span class="tok-fn">encode</span>())
+buf = b<span class="tok-string">&quot;&quot;</span>
+<span class="tok-keyword">while</span> b<span class="tok-string">&quot;\n&quot;</span> <span class="tok-keyword">not</span> <span class="tok-keyword">in</span> buf:
+    chunk = s.<span class="tok-fn">recv</span>(<span class="tok-number">4096</span>)
+    <span class="tok-keyword">if</span> <span class="tok-keyword">not</span> chunk:
+        <span class="tok-keyword">break</span>
+    buf += chunk
+<span class="tok-fn">print</span>(buf.<span class="tok-fn">split</span>(b<span class="tok-string">&quot;\n&quot;</span>)[<span class="tok-number">0</span>].<span class="tok-fn">decode</span>(errors=<span class="tok-string">&quot;replace&quot;</span>))
+s.<span class="tok-fn">close</span>()</code></pre>
+<p>输出 flag</p>
+<pre><code class="language-text"></code></pre>
+
+            </div>
+        </article>
+
+        <div class="blog-foot-actions">
+            <a class="HaloButton primary" href="./index.html">返回博客列表</a>
+            <a class="HaloButton" href="https://github.com/MoHanFox/MoHanFox.github.io/issues/46" target="_blank" rel="noopener">在 GitHub 查看原文</a>
+        </div>
+
+                <section class="blog-comments">
+            <h2 class="blog-comments-title">评论</h2>
+            <!-- giscus 会把评论 iframe 放进这个容器 -->
+            <div class="giscus"></div>
+        <script src="https://giscus.app/client.js"
+        data-repo="MoHanFox/MoHanFox.github.io"
+        data-repo-id="R_kgDOUaoChQ"
+        data-category="Blog Chat"
+        data-category-id="DIC_kwDOUaoChc4DGpxu"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light"
+        data-lang="zh-CN"
+        loading="lazy"
+        crossorigin="anonymous"
+        async>
+        </script>
+        </section>
+    </main>
+
+    <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
+    <script src="../../assets/js/mermaid.js" defer></script>
+    <!-- 章节导航：滚动高亮 -->
+    <script src="../../assets/js/toc.js"></script>
+    <script src="../../assets/js/code-tools.js"></script>
+    <script src="../../assets/js/reading-progress.js"></script>
+</body>
+</html>
