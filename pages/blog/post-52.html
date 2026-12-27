@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星灯尽头的第二十五站 · 漠寒 MOHAN</title>
+    <meta name="description" content="星灯尽头的第二十五站 拖入 IDA 并且调试程序，发现这应该是一个相互连通的路径图，如果这个路径，没有前进的路，就是思路，而且不限制次数探索。 死路以及成功或者其他提示都对应了一种状态，这样的话就可以采取一种纯力气大的方法去解题 所以，对它使用寻路吧 python import subprocess, re, sys…">
+
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <!-- 与列表页共用同一份博客样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
+    <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/mermaid.css">
+
+    <!-- 评论区样式（与博客样式分开，未启用评论时不加载） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/giscus.css">
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
+</head>
+<body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">post-52.md</span>
+    </div>
+
+    
+
+    <main class="blog-wrap">
+        <article>
+            <header class="blog-article-head">
+                <span class="blog-badge">GitHub Issue #52</span>
+                <h1 class="blog-article-title">星灯尽头的第二十五站</h1>
+                <p class="blog-article-meta">
+                    <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-27">2026-12-27</time></span>
+                    
+                </p>
+                                <div class="blog-tags"><span class="blog-tag">二进制/CTF/极客大挑战2026-Reverse/Week2</span></div>
+            </header>
+
+            <!-- 正文由 Markdown 在构建时渲染为 HTML -->
+            <div class="blog-article">
+<h4 id="星灯尽头的第二十五站">星灯尽头的第二十五站
+</h4>
+<p>拖入 IDA 并且调试程序，发现这应该是一个相互连通的路径图，如果这个路径，没有前进的路，就是思路，而且不限制次数探索。</p>
+<p>死路以及成功或者其他提示都对应了一种状态，这样的话就可以采取一种纯力气大的方法去解题</p>
+<p>所以，对它使用寻路吧</p>
+<pre><code class="language-python"><span class="tok-keyword">import</span> subprocess, re, sys, os, time
+<span class="tok-keyword">from</span> collections <span class="tok-keyword">import</span> deque
+
+BINARY    = sys.argv[<span class="tok-number">1</span>] <span class="tok-keyword">if</span> <span class="tok-fn">len</span>(sys.argv) &gt; <span class="tok-number">1</span> <span class="tok-keyword">else</span> <span class="tok-string">&#39;./challenge&#39;</span>
+MAX_DEPTH = <span class="tok-number">30</span>
+TIMEOUT   = <span class="tok-number">2.0</span>
+OUT_FILE  = <span class="tok-string">&#39;all_paths.txt&#39;</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">run</span>(path):
+    inp = <span class="tok-string">&#39;&#39;</span>.<span class="tok-fn">join</span>(f<span class="tok-string">&#39;{n}\n&#39;</span> <span class="tok-keyword">for</span> n <span class="tok-keyword">in</span> path).<span class="tok-fn">encode</span>()
+    <span class="tok-keyword">try</span>:
+        r = subprocess.<span class="tok-fn">run</span>([BINARY], input=inp, capture_output=True,
+                           timeout=TIMEOUT,
+                           cwd=os.path.<span class="tok-fn">dirname</span>(os.path.<span class="tok-fn">abspath</span>(BINARY)) <span class="tok-keyword">or</span> <span class="tok-string">&#39;.&#39;</span>)
+        <span class="tok-keyword">return</span> (r.stdout <span class="tok-keyword">or</span> b<span class="tok-string">&#39;&#39;</span>).<span class="tok-fn">decode</span>(<span class="tok-string">&#39;latin-1&#39;</span>, <span class="tok-string">&#39;replace&#39;</span>), \
+               (r.stderr <span class="tok-keyword">or</span> b<span class="tok-string">&#39;&#39;</span>).<span class="tok-fn">decode</span>(<span class="tok-string">&#39;latin-1&#39;</span>, <span class="tok-string">&#39;replace&#39;</span>), r.returncode
+    <span class="tok-keyword">except</span> subprocess.TimeoutExpired <span class="tok-keyword">as</span> e:
+        <span class="tok-keyword">return</span> (e.stdout <span class="tok-keyword">or</span> b<span class="tok-string">&#39;&#39;</span>).<span class="tok-fn">decode</span>(<span class="tok-string">&#39;latin-1&#39;</span>, <span class="tok-string">&#39;replace&#39;</span>), <span class="tok-string">&#39;&#39;</span>, -<span class="tok-number">1</span>
+
+STATE_RE = re.<span class="tok-fn">compile</span>(r<span class="tok-string">&#39;current node:\s*(\d+)\s*\nexits:([^\n]*)\nnext&gt;&#39;</span>)
+
+<span class="tok-keyword">def</span> <span class="tok-fn">parse_states</span>(out):
+    states = []
+    <span class="tok-keyword">for</span> m <span class="tok-keyword">in</span> STATE_RE.<span class="tok-fn">finditer</span>(out):
+        cur = <span class="tok-type">int</span>(m.<span class="tok-fn">group</span>(<span class="tok-number">1</span>))
+        exits = [<span class="tok-type">int</span>(x) <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> m.<span class="tok-fn">group</span>(<span class="tok-number">2</span>).<span class="tok-fn">split</span>() <span class="tok-keyword">if</span> x.<span class="tok-fn">strip</span>().<span class="tok-fn">isdigit</span>()]
+        states.<span class="tok-fn">append</span>((cur, exits))
+    <span class="tok-keyword">return</span> states
+
+<span class="tok-keyword">def</span> <span class="tok-fn">classify</span>(out):
+    <span class="tok-keyword">if</span> <span class="tok-string">&#39;failed to initialize&#39;</span> <span class="tok-keyword">in</span> out:      <span class="tok-keyword">return</span> <span class="tok-string">&#39;init_fail&#39;</span>
+    <span class="tok-keyword">if</span> <span class="tok-string">&#39;The route is too heavy&#39;</span> <span class="tok-keyword">in</span> out:    <span class="tok-keyword">return</span> <span class="tok-string">&#39;too_heavy&#39;</span>
+    <span class="tok-keyword">if</span> <span class="tok-string">&#39;There is no way forward&#39;</span> <span class="tok-keyword">in</span> out:   <span class="tok-keyword">return</span> <span class="tok-string">&#39;dead&#39;</span>
+    <span class="tok-keyword">if</span> <span class="tok-string">&#39;invalid transition&#39;</span> <span class="tok-keyword">in</span> out:        <span class="tok-keyword">return</span> <span class="tok-string">&#39;invalid&#39;</span>
+    <span class="tok-keyword">if</span> <span class="tok-string">&#39;invalid input&#39;</span> <span class="tok-keyword">in</span> out:             <span class="tok-keyword">return</span> <span class="tok-string">&#39;invalid_input&#39;</span>
+    <span class="tok-keyword">if</span> <span class="tok-string">&#39;fdijkstra&#39;</span> <span class="tok-keyword">in</span> out <span class="tok-keyword">and</span> <span class="tok-string">&#39;current node&#39;</span> <span class="tok-keyword">in</span> out:
+        <span class="tok-keyword">return</span> <span class="tok-string">&#39;SUCCESS&#39;</span>
+    <span class="tok-keyword">return</span> <span class="tok-string">&#39;unknown&#39;</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">main</span>():
+    t0 = time.<span class="tok-fn">time</span>()
+    results = {}            <span class="tok-comment"># path tuple -&gt; (status, raw_out, cur, exits)</span>
+
+    queue = <span class="tok-fn">deque</span>([()])     <span class="tok-comment"># 起点：空路径</span>
+    n = <span class="tok-number">0</span>
+
+    <span class="tok-keyword">while</span> queue:
+        path = queue.<span class="tok-fn">popleft</span>()
+        <span class="tok-keyword">if</span> <span class="tok-fn">len</span>(path) &gt; MAX_DEPTH:
+            <span class="tok-keyword">continue</span>
+
+        n += <span class="tok-number">1</span>
+        out, err, rc = <span class="tok-fn">run</span>(<span class="tok-type">list</span>(path))
+        status = <span class="tok-fn">classify</span>(out)
+        states = <span class="tok-fn">parse_states</span>(out)
+        cur, exits = states[-<span class="tok-number">1</span>] <span class="tok-keyword">if</span> states <span class="tok-keyword">else</span> (None, [])
+        results[path] = (status, out, cur, exits)
+
+        <span class="tok-fn">print</span>(f<span class="tok-string">&quot;[{n:5d}] len={len(path):2d} path={list(path)} &quot;</span>
+              f<span class="tok-string">&quot;cur={cur} exits={exits} -&gt; {status}&quot;</span>)
+
+        <span class="tok-comment"># 只有“未终止”且有出口，才继续扩展（简单路径：不重复节点）</span>
+        <span class="tok-keyword">if</span> status == <span class="tok-string">&#39;invalid_input&#39;</span> <span class="tok-keyword">and</span> exits:
+            <span class="tok-keyword">for</span> e <span class="tok-keyword">in</span> exits:
+                <span class="tok-keyword">if</span> e <span class="tok-keyword">in</span> path:
+                    <span class="tok-keyword">continue</span>
+                queue.<span class="tok-fn">append</span>(path + (e,))
+
+    dt = time.<span class="tok-fn">time</span>() - t0
+    <span class="tok-fn">print</span>()
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;=&quot;</span> * <span class="tok-number">72</span>)
+    <span class="tok-fn">print</span>(f<span class="tok-string">&quot;总共跑了 {n} 条路径，用时 {dt:.2f}s&quot;</span>)
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;=&quot;</span> * <span class="tok-number">72</span>)
+
+    <span class="tok-comment"># 按状态分组汇总</span>
+    groups = {}
+    <span class="tok-keyword">for</span> path, (status, out, cur, exits) <span class="tok-keyword">in</span> results.<span class="tok-fn">items</span>():
+        groups.<span class="tok-fn">setdefault</span>(status, []).<span class="tok-fn">append</span>(path)
+
+    <span class="tok-fn">print</span>(<span class="tok-string">&quot;\n【状态汇总】&quot;</span>)
+    <span class="tok-keyword">for</span> status <span class="tok-keyword">in</span> <span class="tok-fn">sorted</span>(groups, key=<span class="tok-keyword">lambda</span> s: (s != <span class="tok-string">&#39;SUCCESS&#39;</span>, s)):
+        paths = groups[status]
+        <span class="tok-fn">print</span>(f<span class="tok-string">&quot;  {status:14s} : {len(paths):4d} 条&quot;</span>)
+        <span class="tok-keyword">if</span> status == <span class="tok-string">&#39;SUCCESS&#39;</span>:
+            <span class="tok-keyword">for</span> p <span class="tok-keyword">in</span> paths:
+                <span class="tok-fn">print</span>(f<span class="tok-string">&quot;    *** SUCCESS path = {list(p)} ***&quot;</span>)
+
+    <span class="tok-comment"># 打印所有 SUCCESS 的完整输出（含 flag）</span>
+    <span class="tok-keyword">for</span> path, (status, out, cur, exits) <span class="tok-keyword">in</span> results.<span class="tok-fn">items</span>():
+        <span class="tok-keyword">if</span> status == <span class="tok-string">&#39;SUCCESS&#39;</span>:
+            <span class="tok-fn">print</span>(<span class="tok-string">&quot;\n&quot;</span> + <span class="tok-string">&quot;=&quot;</span> * <span class="tok-number">72</span>)
+            <span class="tok-fn">print</span>(f<span class="tok-string">&quot;SUCCESS: path = {list(path)}&quot;</span>)
+            <span class="tok-fn">print</span>(<span class="tok-string">&quot;=&quot;</span> * <span class="tok-number">72</span>)
+            <span class="tok-fn">print</span>(out)
+
+    <span class="tok-comment"># 写文件</span>
+    <span class="tok-keyword">with</span> <span class="tok-fn">open</span>(OUT_FILE, <span class="tok-string">&#39;w&#39;</span>) <span class="tok-keyword">as</span> f:
+        <span class="tok-keyword">for</span> path <span class="tok-keyword">in</span> <span class="tok-fn">sorted</span>(results, key=<span class="tok-keyword">lambda</span> x: (<span class="tok-fn">len</span>(x), x)):
+            status, out, cur, exits = results[path]
+            f.<span class="tok-fn">write</span>(f<span class="tok-string">&quot;path={list(path)} len={len(path)} cur={cur} &quot;</span>
+                    f<span class="tok-string">&quot;exits={exits} status={status}\n&quot;</span>)
+            <span class="tok-keyword">if</span> status == <span class="tok-string">&#39;SUCCESS&#39;</span>:
+                f.<span class="tok-fn">write</span>(<span class="tok-string">&quot;---- raw output ----\n&quot;</span>)
+                f.<span class="tok-fn">write</span>(out)
+                f.<span class="tok-fn">write</span>(<span class="tok-string">&quot;---- end ----\n&quot;</span>)
+    <span class="tok-fn">print</span>(f<span class="tok-string">&quot;\n[+] 所有路径结果已写入 {OUT_FILE}&quot;</span>)
+
+<span class="tok-keyword">if</span> __name__ == <span class="tok-string">&#39;__main__&#39;</span>:
+    <span class="tok-fn">main</span>()</code></pre>
+<p>因为这是暴力穷举，日志太长，就不放全部了。</p>
+<pre><code class="language-text">....
+[  494] len=13 path=[21, 13, 20, 18, 9, 2, 8, 4, 1, 6, 7, 17, 10] cur=17 exits=[1, 6, 10, 22] -&gt; dead
+[  495] len=13 path=[21, 13, 20, 18, 9, 2, 8, 4, 1, 6, 7, 17, 22] cur=17 exits=[1, 6, 10, 22] -&gt; dead
+[  496] len=14 path=[21, 0, 13, 20, 17, 1, 6, 18, 9, 2, 8, 4, 23, 25] cur=23 exits=[4, 25] -&gt; too_heavy
+[  497] len=14 path=[21, 0, 13, 20, 18, 9, 2, 8, 4, 1, 6, 7, 17, 10] cur=17 exits=[1, 6, 10, 22] -&gt; dead
+[  498] len=14 path=[21, 0, 13, 20, 18, 9, 2, 8, 4, 1, 6, 7, 17, 22] cur=17 exits=[1, 6, 10, 22] -&gt; dead
+
+========================================================================
+总共跑了 498 条路径，用时 0.48s
+========================================================================
+
+【状态汇总】
+  SUCCESS        :    1 条
+    *** SUCCESS path = [13, 20, 17, 6, 9, 2, 8, 4, 25] ***
+  dead           :  171 条
+  invalid_input  :  291 条
+  too_heavy      :   35 条
+
+========================================================================
+SUCCESS: path = [13, 20, 17, 6, 9, 2, 8, 4, 25]
+========================================================================
+fdijkstra
+....
+SYC{3fd_5h0r7357_p47h_k3y}</code></pre>
+
+            </div>
+        </article>
+
+        <div class="blog-foot-actions">
+            <a class="HaloButton primary" href="./index.html">返回博客列表</a>
+            <a class="HaloButton" href="https://github.com/MoHanFox/MoHanFox.github.io/issues/52" target="_blank" rel="noopener">在 GitHub 查看原文</a>
+        </div>
+
+                <section class="blog-comments">
+            <h2 class="blog-comments-title">评论</h2>
+            <!-- giscus 会把评论 iframe 放进这个容器 -->
+            <div class="giscus"></div>
+        <script src="https://giscus.app/client.js"
+        data-repo="MoHanFox/MoHanFox.github.io"
+        data-repo-id="R_kgDOUaoChQ"
+        data-category="Blog Chat"
+        data-category-id="DIC_kwDOUaoChc4DGpxu"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light"
+        data-lang="zh-CN"
+        loading="lazy"
+        crossorigin="anonymous"
+        async>
+        </script>
+        </section>
+    </main>
+
+    <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
+    <script src="../../assets/js/mermaid.js" defer></script>
+
+    <script src="../../assets/js/code-tools.js"></script>
+    <script src="../../assets/js/reading-progress.js"></script>
+</body>
+</html>
