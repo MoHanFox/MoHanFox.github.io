@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>终末少女 · 漠寒 MOHAN</title>
+    <meta name="description" content="终末少女 先分析编写的脚本，发现 Choose 有 一行可疑 c if (!string.IsNullOrEm">
+
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <!-- 与列表页共用同一份博客样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
+    <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/mermaid.css">
+
+    <!-- 评论区样式（与博客样式分开，未启用评论时不加载） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/giscus.css">
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
+</head>
+<body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">post-63.md</span>
+    </div>
+
+    
+
+    <main class="blog-wrap">
+        <article>
+            <header class="blog-article-head">
+                <span class="blog-badge">GitHub Issue #63</span>
+                <h1 class="blog-article-title">终末少女</h1>
+                <p class="blog-article-meta">
+                    <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-27">2026-12-27</time></span>
+                    
+                </p>
+                                <div class="blog-tags"><span class="blog-tag">二进制/CTF/极客大挑战2026-Reverse/Week4</span></div>
+            </header>
+
+            <!-- 正文由 Markdown 在构建时渲染为 HTML -->
+            <div class="blog-article">
+<h3 id="终末少女">终末少女</h3>
+&lt;img width=&quot;2568&quot; height=&quot;1400&quot; alt=&quot;img_20&quot; src=&quot;https://github.com/user-attachments/assets/841373c2-7b27-45a8-82a1-3a874ab5375a&quot; /&gt;
+<p>先分析编写的脚本，发现 Choose 有 一行可疑</p>
+<pre><code class="language-c">	<span class="tok-keyword">if</span> (!string.<span class="tok-fn">IsNullOrEmpty</span>(storyChoiceData.Flag) &amp;&amp; !storyChoiceData.Flag.<span class="tok-fn">StartsWith</span>(<span class="tok-string">&quot;condition:&quot;</span>))
+	{
+		this._flags.<span class="tok-fn">Add</span>(storyChoiceData.Flag);
+		<span class="tok-keyword">if</span> (storyChoiceData.Flag.<span class="tok-fn">StartsWith</span>(<span class="tok-string">&quot;fragment:&quot;</span>, StringComparison.Ordinal))
+		{
+			string text = storyChoiceData.Flag.<span class="tok-fn">Substring</span>(<span class="tok-string">&quot;fragment:&quot;</span>.Length);
+			<span class="tok-keyword">if</span> (!this._cipherFragments.<span class="tok-fn">ContainsKey</span>(text))
+			{
+				this._cipherFragments[text] = FsxGame.NativeFlagCipher.<span class="tok-fn">Generate</span>(text);
+			}
+		}
+	}</code></pre>
+<p>这里生成密文</p>
+<pre><code class="language-c">private <span class="tok-keyword">static</span> class NativeFlagCipher
+	{
+		<span class="tok-comment">// Token: 0x0600008B RID: 139</span>
+		[<span class="tok-fn">DllImport</span>(<span class="tok-string">&quot;HarmonyAudio&quot;</span>, CallingConvention = CallingConvention.Cdecl, EntryPoint = <span class="tok-string">&quot;qx_d1&quot;</span>)]
+		private <span class="tok-keyword">static</span> <span class="tok-keyword">extern</span> IntPtr <span class="tok-fn">CipherA</span>();
+
+		<span class="tok-comment">// Token: 0x0600008C RID: 140</span>
+		[<span class="tok-fn">DllImport</span>(<span class="tok-string">&quot;HarmonyAudio&quot;</span>, CallingConvention = CallingConvention.Cdecl, EntryPoint = <span class="tok-string">&quot;qx_d2&quot;</span>)]
+		private <span class="tok-keyword">static</span> <span class="tok-keyword">extern</span> IntPtr <span class="tok-fn">CipherB</span>();
+
+		<span class="tok-comment">// Token: 0x0600008D RID: 141</span>
+		[<span class="tok-fn">DllImport</span>(<span class="tok-string">&quot;HarmonyAudio&quot;</span>, CallingConvention = CallingConvention.Cdecl, EntryPoint = <span class="tok-string">&quot;qx_d3&quot;</span>)]
+		private <span class="tok-keyword">static</span> <span class="tok-keyword">extern</span> IntPtr <span class="tok-fn">CipherC</span>();
+
+		<span class="tok-comment">// Token: 0x0600008E RID: 142</span>
+		[<span class="tok-fn">DllImport</span>(<span class="tok-string">&quot;HarmonyAudio&quot;</span>, CallingConvention = CallingConvention.Cdecl, EntryPoint = <span class="tok-string">&quot;qx_f0&quot;</span>)]
+		private <span class="tok-keyword">static</span> <span class="tok-keyword">extern</span> <span class="tok-keyword">int</span> <span class="tok-fn">InitializeCipherContext</span>();
+
+		<span class="tok-comment">// Token: 0x0600008F RID: 143 RVA: 0x0000BD58 File Offset: 0x00009F58</span>
+		public <span class="tok-keyword">static</span> string <span class="tok-fn">Generate</span>(string id)
+		{
+			IntPtr intPtr;
+			<span class="tok-keyword">if</span> (!(id == <span class="tok-string">&quot;A&quot;</span>))
+			{
+				<span class="tok-keyword">if</span> (!(id == <span class="tok-string">&quot;B&quot;</span>))
+				{
+					<span class="tok-keyword">if</span> (!(id == <span class="tok-string">&quot;C&quot;</span>))
+					{
+						<span class="tok-keyword">return</span> null;
+					}
+					<span class="tok-keyword">if</span> (FsxGame.NativeFlagCipher.<span class="tok-fn">InitializeCipherContext</span>() == <span class="tok-number">0</span>)
+					{
+						<span class="tok-keyword">return</span> null;
+					}
+					intPtr = FsxGame.NativeFlagCipher.<span class="tok-fn">CipherC</span>();
+				}
+				<span class="tok-keyword">else</span>
+				{
+					intPtr = FsxGame.NativeFlagCipher.<span class="tok-fn">CipherB</span>();
+				}
+			}
+			<span class="tok-keyword">else</span>
+			{
+				intPtr = FsxGame.NativeFlagCipher.<span class="tok-fn">CipherA</span>();
+			}
+			<span class="tok-keyword">return</span> Marshal.<span class="tok-fn">PtrToStringAnsi</span>(intPtr);
+		}
+	}</code></pre>
+<p>通过调用关系，发现 id 为 C 的方法会 InitializeCipherContext，其余的都会 CipherX</p>
+&lt;img width=&quot;594&quot; height=&quot;150&quot; alt=&quot;img_21&quot; src=&quot;https://github.com/user-attachments/assets/ddf45f42-7358-4d97-a6c4-13a7cf4004d8&quot; /&gt;
+<p>存储的值没有特别的处理，只是写在了 config 里</p>
+<p>也就是说一开始需要 InitializeCipherContext()，才可能有下面的事情。而且 CipherX() 应该是有顺序的。</p>
+<p>继续分析 storyChoiceData.Flag 的流动，一路追踪到 StoryCatalog 这里是完整的剧情构造（直接这样构造嘛？？？好暴力的构造方式）。</p>
+<p>不过，我没有找到有 fragment 字样的东西，但是有一个方法 FullScriptImporter.AppendTo(dictionary);</p>
+<p>前往这个类发现一串代码</p>
+<pre><code class="language-c">		<span class="tok-keyword">if</span> (text.<span class="tok-fn">Contains</span>(<span class="tok-string">&quot;Unlocked_SpecialFlag&quot;</span>) &amp;&amp; text.<span class="tok-fn">Contains</span>(<span class="tok-string">&quot;True&quot;</span>))
+		{
+			choiceDraft.Flag = <span class="tok-string">&quot;世界边界残页&quot;</span>;
+		}
+		<span class="tok-keyword">if</span> (text.<span class="tok-fn">Contains</span>(<span class="tok-string">&quot;END 01&quot;</span>))
+		{
+			choiceDraft.Flag = <span class="tok-string">&quot;condition:end01&quot;</span>;
+		}
+		<span class="tok-keyword">if</span> (text.<span class="tok-fn">Contains</span>(<span class="tok-string">&quot;END 07&quot;</span>))
+		{
+			choiceDraft.Flag = <span class="tok-string">&quot;condition:end07&quot;</span>;
+		}
+		<span class="tok-keyword">if</span> (menu.Group == <span class="tok-string">&quot;5_Betrayal&quot;</span> &amp;&amp; text.<span class="tok-fn">Contains</span>(<span class="tok-string">&quot;END 06&quot;</span>))
+		{
+			choiceDraft.Flag = <span class="tok-string">&quot;ending:END 06&quot;</span>;
+		}
+		<span class="tok-keyword">if</span> (menu.Group == <span class="tok-string">&quot;0_1&quot;</span> &amp;&amp; text2 == <span class="tok-string">&quot;A&quot;</span>)
+		{
+			choiceDraft.Flag = <span class="tok-string">&quot;fragment:A&quot;</span>;
+		}
+		<span class="tok-keyword">if</span> (menu.Group == <span class="tok-string">&quot;Interlude_1&quot;</span> &amp;&amp; text2 == <span class="tok-string">&quot;B&quot;</span>)
+		{
+			choiceDraft.Flag = <span class="tok-string">&quot;fragment:B&quot;</span>;
+		}
+		<span class="tok-keyword">if</span> (menu.Group == <span class="tok-string">&quot;Interlude_2&quot;</span> &amp;&amp; text2 == <span class="tok-string">&quot;B&quot;</span>)
+		{
+			choiceDraft.Flag = <span class="tok-string">&quot;fragment:C&quot;</span>;
+		}</code></pre>
+<p>让 Agent 阅读代码给出分析得出</p>
+<ul>
+<li>普通剧情节点可以有自己的 Flag。</li>
+<li>玩家选择可以另外携带 Flag。</li>
+<li>Native Cipher 的触发属于选择行为，而不是剧情节点自动推进。</li>
+</ul>
+<p><code>FullScript</code> 是完成的演出脚本，通过阅读应该可以找出触发方式。翻了一下文件没有 AssetsStreaming 应该是放在 Resources 了。需要 dump 一下。</p>
+<p>使用 AssetsStudio 翻阅 .Assets</p>
+<p>分析 FullScript 最终发现三个 Flag 的触发位置是</p>
+&lt;img width=&quot;1079&quot; height=&quot;593&quot; alt=&quot;img_22&quot; src=&quot;https://github.com/user-attachments/assets/290e181f-14f3-4f84-a0a3-b47eb87de187&quot; /&gt;
+<p>在 IDA 查看 qx_f0() 的代码，发现其实其返回 1 的概率其实蛮大的。</p>
+<p>从剧情上看，qx_dx 的执行顺序是 qx_d1 - 2 - 3，大概率执行完这个顺序，就可以输出 flag 了。</p>
+<p>选择路线</p>
+<p>选择 A 「顺着她的意思，随便念一个词。」</p>
+<p>选择 B 「把整条毛毯裹在自己身上：对，你就是个累赘。有本事今晚别盖，自己抗过去。」</p>
+<p>选择 B 「问她愿不愿意一起入镜，再对着旁边的落地镜按下一次空快门。」</p>
+<p>其实去注册表里面只能找到密文</p>
+<pre><code class="language-text">{
+  &quot;A&quot;: &quot;4f0155cf4c56a3&quot;,
+  &quot;B&quot;: &quot;2d9ca018b4c8e418ca3c1352d86dd5&quot;,
+  &quot;C&quot;: &quot;62d3c16e9405.8e2ae86c5b65.252023b4cd89.d00464acec16&quot;
+}</code></pre>
+<p>本质密文生成器，那就找明文了</p>
+<p>分析到这的时候，偷看了一眼官方的wp，感觉这个程序是边运行边解密，然后向存档返回加密的flag</p>
+<p>不过已经找到了</p>
+<pre><code class="language-c"><span class="tok-keyword">void</span> *<span class="tok-fn">sub_180007440</span>()
+{
+  __int64 v0; <span class="tok-comment">// rbx</span>
+  _BYTE v2[<span class="tok-number">32</span>]; <span class="tok-comment">// [rsp+20h] [rbp-88h] BYREF</span>
+  _BYTE v3[<span class="tok-number">32</span>]; <span class="tok-comment">// [rsp+40h] [rbp-68h] BYREF</span>
+  _BYTE v4[<span class="tok-number">32</span>]; <span class="tok-comment">// [rsp+60h] [rbp-48h] BYREF</span>
+  _BYTE v5[<span class="tok-number">40</span>]; <span class="tok-comment">// [rsp+80h] [rbp-28h] BYREF</span>
+
+  <span class="tok-keyword">if</span> ( byte_180028C84 == <span class="tok-number">0</span> )
+  {
+    v0 = <span class="tok-fn">sub_18000A730</span>(a1: v2);
+    <span class="tok-fn">sub_1800020A0</span>(a1: &amp;unk_180028000, a2: v0);
+    <span class="tok-fn">sub_1800020A0</span>(a1: &amp;unk_180028020, a2: v0 + <span class="tok-number">32</span>);
+    <span class="tok-fn">sub_1800020A0</span>(a1: &amp;unk_180028040, a2: v0 + <span class="tok-number">64</span>);
+    <span class="tok-fn">sub_1800020A0</span>(a1: &amp;unk_180028060, a2: v0 + <span class="tok-number">96</span>);
+    <span class="tok-fn">sub_18000BBC0</span>(a1: v5);
+    <span class="tok-fn">sub_18000BBC0</span>(a1: v4);
+    <span class="tok-fn">sub_18000BBC0</span>(a1: v3);
+    <span class="tok-fn">sub_18000BBC0</span>(a1: v2);
+    byte_180028C84 = <span class="tok-number">1</span>;
+  }
+  <span class="tok-keyword">return</span> &amp;unk_180028000;
+}</code></pre>
+<p>上面的代码有很明显的初始化味</p>
+<p>还有执行循序，接下来就可以写脚本了。</p>
+<p>先载入 dll</p>
+<pre><code class="language-python"><span class="tok-keyword">import</span> ctypes
+<span class="tok-keyword">import</span> struct
+<span class="tok-keyword">from</span> pathlib <span class="tok-keyword">import</span> Path
+
+dll = ctypes.<span class="tok-fn">CDLL</span>(<span class="tok-type">str</span>(<span class="tok-fn">Path</span>(<span class="tok-string">&quot;HarmonyAudio.dll&quot;</span>).<span class="tok-fn">resolve</span>()))
+
+<span class="tok-keyword">def</span> <span class="tok-fn">exported</span>(name):
+    function = <span class="tok-fn">getattr</span>(dll, name)
+    function.restype = ctypes.c_char_p
+    <span class="tok-keyword">return</span> <span class="tok-fn">function</span>()</code></pre>
+<p>全部运行</p>
+<pre><code class="language-python"><span class="tok-fn">exported</span>(<span class="tok-string">&quot;qx_d1&quot;</span>)
+<span class="tok-fn">exported</span>(<span class="tok-string">&quot;qx_d2&quot;</span>)
+<span class="tok-fn">exported</span>(<span class="tok-string">&quot;qx_d3&quot;</span>)</code></pre>
+<p>组装内存读取工具</p>
+<pre><code class="language-python"><span class="tok-keyword">def</span> <span class="tok-fn">read_string</span>(rva):
+    address = dll._handle + rva
+    raw = ctypes.<span class="tok-fn">string_at</span>(address, <span class="tok-number">32</span>)
+    pointer, length, capacity = struct.<span class="tok-fn">unpack</span>(<span class="tok-string">&quot;&lt;Q8xQQ&quot;</span>, raw)
+    <span class="tok-keyword">if</span> <span class="tok-keyword">not</span> (length &lt;= capacity <span class="tok-keyword">and</span> length &lt; <span class="tok-number">256</span>):
+        <span class="tok-keyword">raise</span> <span class="tok-fn">ValueError</span>(<span class="tok-string">&quot;Unexpected std::string layout&quot;</span>)
+    <span class="tok-keyword">return</span> ctypes.<span class="tok-fn">string_at</span>(pointer <span class="tok-keyword">if</span> capacity &gt; <span class="tok-number">15</span> <span class="tok-keyword">else</span> address, length)</code></pre>
+<p>读取内存</p>
+<pre><code class="language-python">fragments = [<span class="tok-fn">read_string</span>(rva) <span class="tok-keyword">for</span> rva <span class="tok-keyword">in</span> (<span class="tok-number">0x28000</span>,<span class="tok-number">0x28020</span>, <span class="tok-number">0x28040</span>, <span class="tok-number">0x28060</span>)]</code></pre>
+<p>输出</p>
+<pre><code class="language-python"><span class="tok-fn">print</span>(b<span class="tok-string">&quot;&quot;</span>.<span class="tok-fn">join</span>(fragments).<span class="tok-fn">decode</span>(<span class="tok-string">&quot;ascii&quot;</span>))</code></pre>
+<p>得到</p>
+<pre><code class="language-text">4alt{surface_thread_archive}SYC{w3_need_1_time_to_sle3p}
+
+抛去假flag：SYC{w3_need_1_time_to_sle3p}</code></pre>
+<p>当然，写到这其实可以请出动态调试大人了。因为在 qx_d3 就以及完成了所有文本的加密，那么明文也许就已经暴露在内存里了。所以，对它使用动调吧！</p>
+&lt;img width=&quot;2560&quot; height=&quot;1392&quot; alt=&quot;img_23&quot; src=&quot;https://github.com/user-attachments/assets/ac3eb99c-2f9e-431e-b518-6731347e8b2b&quot; /&gt;
+<p>做完之后也是被 fsx 在 电脑的注册表里留下印记了</p>
+
+            </div>
+        </article>
+
+        <div class="blog-foot-actions">
+            <a class="HaloButton primary" href="./index.html">返回博客列表</a>
+            <a class="HaloButton" href="https://github.com/MoHanFox/MoHanFox.github.io/issues/63" target="_blank" rel="noopener">在 GitHub 查看原文</a>
+        </div>
+
+                <section class="blog-comments">
+            <h2 class="blog-comments-title">评论</h2>
+            <!-- giscus 会把评论 iframe 放进这个容器 -->
+            <div class="giscus"></div>
+        <script src="https://giscus.app/client.js"
+        data-repo="MoHanFox/MoHanFox.github.io"
+        data-repo-id="R_kgDOUaoChQ"
+        data-category="Blog Chat"
+        data-category-id="DIC_kwDOUaoChc4DGpxu"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light"
+        data-lang="zh-CN"
+        loading="lazy"
+        crossorigin="anonymous"
+        async>
+        </script>
+        </section>
+    </main>
+
+    <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
+    <script src="../../assets/js/mermaid.js" defer></script>
+
+    <script src="../../assets/js/code-tools.js"></script>
+    <script src="../../assets/js/reading-progress.js"></script>
+</body>
+</html>
