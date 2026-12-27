@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>秘笈叁·太玄经 · 漠寒 MOHAN</title>
+    <meta name="description" content="秘笈叁·太玄经 拖入 IDA 很用以发现这个 flag 是被 SYC{} 包裹，总长 37 字节，在位置 1400018C0 在这里我先预留一个 SYC{.ScriptureoftheGreatMystery.} sub1400013AC() 的文本对应着 flag 错误了，那真正的校验函数藏在 sub1400010…">
+
+    <link rel="stylesheet" href="../../assets/css/base.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <!-- 与列表页共用同一份博客样式 -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/blog.css">
+    <!-- 正文里的 Mermaid 图块（```mermaid 围栏） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/mermaid.css">
+
+    <!-- 评论区样式（与博客样式分开，未启用评论时不加载） -->
+    <link rel="stylesheet" href="../../assets/css/pages/blog/giscus.css">
+    <link rel="stylesheet" href="../../assets/css/pages/blog/ide.css">
+</head>
+<body class="page-blog">
+    <div class="ide-tabs">
+        <a href="../../index.html" class="ide-project"><img src="../../assets/img/halo.svg" alt="">MOHAN</a>
+        <a href="./index.html" class="ide-root">blog</a>
+        <span class="ide-file">post-57.md</span>
+    </div>
+
+    
+
+    <main class="blog-wrap">
+        <article>
+            <header class="blog-article-head">
+                <span class="blog-badge">GitHub Issue #57</span>
+                <h1 class="blog-article-title">秘笈叁·太玄经</h1>
+                <p class="blog-article-meta">
+                    <a class="blog-byline-author" href="https://github.com/MoHanFox" target="_blank" rel="noopener noreferrer">MoHanFox</a><span class="blog-byline-sep" aria-hidden="true">-</span><span class="blog-byline-times"><span class="blog-byline-label">创建于:</span> <time class="blog-byline-date" datetime="2026-12-27">2026-12-27</time></span>
+                    
+                </p>
+                                <div class="blog-tags"><span class="blog-tag">二进制/CTF/极客大挑战2026-Reverse/Week3</span></div>
+            </header>
+
+            <!-- 正文由 Markdown 在构建时渲染为 HTML -->
+            <div class="blog-article">
+<h3 id="秘笈叁太玄经">秘笈叁·太玄经</h3>
+<p>拖入 IDA 很用以发现这个 flag 是被 SYC{} 包裹，总长 37 字节，在位置 <code>1400018C0</code></p>
+<p>在这里我先预留一个 SYC{.Scripture_of_the_Great_Mystery.}</p>
+<p>sub_1400013AC() 的文本对应着 flag 错误了，那真正的校验函数藏在 sub_1400010DC 里</p>
+<p>从这个代码看</p>
+<pre><code class="language-c">  <span class="tok-keyword">if</span> ( (<span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span>)<span class="tok-fn">yumi</span>(a1) == <span class="tok-number">0</span> || (<span class="tok-keyword">unsigned</span> <span class="tok-keyword">int</span>)<span class="tok-fn">sub_140001360</span>(a1) == <span class="tok-number">0</span> )
+    <span class="tok-keyword">return</span> <span class="tok-fn">sub_1400013AC</span>();</code></pre>
+<p>说明 yumi 和 sub_140001360 的校验通过后才会掠过这里往下输出成功的文本</p>
+<p>先看这个代码</p>
+&lt;img width=&quot;588&quot; height=&quot;412&quot; alt=&quot;img_7&quot; src=&quot;https://github.com/user-attachments/assets/69a5e498-691b-4c0f-a227-7fe0937d0978&quot; /&gt;
+<p>将输入的前 8 个 32 位整数与两个全局常量表中的值交错比较，全部相等返回 true，否则返回 false。那就不管这里喽，反正不是加密。</p>
+<p>缝隙 yumi xiexie 函数，发现出现了 <code>VirtualAlloc</code>、<code>VirtualProtect</code>、<code>FlushInstructionCache</code>，基本宣告一眼顶真是非常困难的</p>
+<p>使用 AI 缝隙 yumi 函数的行为</p>
+<p>一个带混淆的多阶段自解密/自修改代码加载器：先解密出 &quot;XIE1&quot; 载荷并执行，再用 &quot;YUMI&quot; 格式的加密补丁块依次修改代码，分阶段调用载荷入口，最后擦除并释放可执行内存。</p>
+<p>从这套代码看，主要的“加密/解密阶段”是 3 次。</p>
+&lt;img width=&quot;1124&quot; height=&quot;619&quot; alt=&quot;img_8&quot; src=&quot;https://github.com/user-attachments/assets/436e1228-5c37-4c46-bee1-af0cf8d33525&quot; /&gt;
+<p>check0 中：初始载荷解密 1 次</p>
+<p>yumi 中第一个 jiami_2：补丁块解密并应用 1 次</p>
+<p>yumi 中第二个 jiami_2：补丁块解密并应用 1 次</p>
+<p>恰好啊，每次运行 jiami2 和 check0 都会运行一次 xiexie，这是出题人留下的天然的断点</p>
+<p>在 xiexie 方法上下断点，当然也可以不用这么麻烦，直接在 check0 和 jimi2 的 </p>
+<pre><code class="language-asm">.text:00007FF62C461D61                 mov     rdx, [r13+38h]  ; dwSize
+.text:00007FF62C461D65                 lea     r9, [rbp+4Fh+arg_20] ; lpflOldProtect
+.text:00007FF62C461D69                 mov     rcx, [r13+30h]  ; lpAddress
+.text:00007FF62C461D6D                 mov     r8d, eax        ; flNewProtect   &lt;- 断点
+.text:00007FF62C461D70                 call    cs:VirtualProtect ; KERNEL32</code></pre>
+<p>就可以得到 XIE1 XIE2 XIE3 的代码补丁</p>
+<p>1</p>
+<pre><code class="language-cpp"><span class="tok-keyword">void</span> <span class="tok-fn">xie1_transform</span>(uint32_t state[<span class="tok-number">8</span>], <span class="tok-keyword">const</span> uint32_t key[<span class="tok-number">4</span>])
+{
+    <span class="tok-keyword">const</span> uint32_t delta = 0x9E3779B9u;
+    uint32_t sum = <span class="tok-number">0</span>;
+    uint32_t r8 = state[<span class="tok-number">7</span>];
+
+    <span class="tok-keyword">for</span> (<span class="tok-keyword">int</span> round = <span class="tok-number">0</span>; round &lt; <span class="tok-number">12</span>; ++round)
+    {
+        sum += delta;
+        uint32_t ksel = (sum &gt;&gt; <span class="tok-number">2</span>) &amp; 3u;
+
+        <span class="tok-keyword">for</span> (<span class="tok-keyword">int</span> i = <span class="tok-number">0</span>; i &lt; <span class="tok-number">8</span>; ++i)
+        {
+            uint32_t next = state[(i + <span class="tok-number">1</span>) &amp; <span class="tok-number">7</span>];
+
+            uint32_t a = (r8 &gt;&gt; <span class="tok-number">5</span>) ^ (next &lt;&lt; <span class="tok-number">2</span>);
+            uint32_t b = (next &gt;&gt; <span class="tok-number">3</span>) ^ (r8 &lt;&lt; <span class="tok-number">4</span>);
+            uint32_t mix = a + b;
+
+            uint32_t kidx = ((uint32_t)i &amp; 3u) ^ ksel;
+            kidx &amp;= 3u;
+
+            uint32_t t = (sum ^ next) + (key[kidx] ^ r8);
+            mix ^= t;
+
+            state[i] += mix;
+            r8 = state[i];
+        }
+    }
+}</code></pre>
+<p>2</p>
+<pre><code class="language-cpp"><span class="tok-keyword">void</span> <span class="tok-fn">xie2_transform</span>(uint32_t state[<span class="tok-number">8</span>], <span class="tok-keyword">const</span> uint32_t key[<span class="tok-number">4</span>])
+{
+    <span class="tok-keyword">const</span> uint32_t delta = 0x7F4A7C15u;
+    uint32_t sum = <span class="tok-number">0</span>;
+    uint32_t r8 = state[<span class="tok-number">7</span>];
+
+    <span class="tok-keyword">for</span> (<span class="tok-keyword">int</span> round = <span class="tok-number">0</span>; round &lt; <span class="tok-number">10</span>; ++round)
+    {
+        sum += delta;
+        uint32_t ksel = (sum &gt;&gt; <span class="tok-number">3</span>) &amp; 3u;
+
+        <span class="tok-keyword">for</span> (<span class="tok-keyword">int</span> i = <span class="tok-number">0</span>; i &lt; <span class="tok-number">8</span>; ++i)
+        {
+            uint32_t next = state[(i + <span class="tok-number">1</span>) &amp; <span class="tok-number">7</span>];
+
+            uint32_t a = (r8 &gt;&gt; <span class="tok-number">4</span>) ^ (next &lt;&lt; <span class="tok-number">3</span>);
+            uint32_t b = (next &gt;&gt; <span class="tok-number">2</span>) ^ (r8 &lt;&lt; <span class="tok-number">5</span>);
+            uint32_t mix = a + b;
+
+            uint32_t kidx = ((uint32_t)i &amp; 3u) ^ ksel;
+            kidx &amp;= 3u;
+
+            uint32_t t = (sum ^ next) + (key[kidx] ^ r8);
+            mix ^= t;
+
+            state[i] ^= mix;
+            r8 = state[i];
+        }
+    }
+}</code></pre>
+<p>3</p>
+<pre><code class="language-cpp"><span class="tok-keyword">void</span> <span class="tok-fn">xie3_transform</span>(uint32_t state[<span class="tok-number">8</span>], <span class="tok-keyword">const</span> uint32_t key[<span class="tok-number">4</span>])
+{
+    <span class="tok-keyword">const</span> uint32_t delta = 0x6A09E667u;
+    uint32_t sum = <span class="tok-number">0</span>;
+    uint32_t r8 = state[<span class="tok-number">7</span>];
+
+    <span class="tok-keyword">for</span> (<span class="tok-keyword">int</span> round = <span class="tok-number">0</span>; round &lt; <span class="tok-number">8</span>; ++round)
+    {
+        sum += delta;
+        uint32_t ksel = (sum &gt;&gt; <span class="tok-number">5</span>) &amp; 3u;
+
+        <span class="tok-keyword">for</span> (<span class="tok-keyword">int</span> i = <span class="tok-number">0</span>; i &lt; <span class="tok-number">8</span>; ++i)
+        {
+            uint32_t next = state[(i + <span class="tok-number">1</span>) &amp; <span class="tok-number">7</span>];
+
+            uint32_t a = <span class="tok-fn">ror32</span>(r8, <span class="tok-number">4</span>) ^ <span class="tok-fn">rol32</span>(next, <span class="tok-number">3</span>);
+            uint32_t b = <span class="tok-fn">ror32</span>(next, <span class="tok-number">2</span>) ^ <span class="tok-fn">rol32</span>(r8, <span class="tok-number">5</span>);
+            uint32_t mix = a + b;
+
+            uint32_t kidx = ((uint32_t)i &amp; 3u) + ksel;
+            kidx &amp;= 3u;
+
+            uint32_t t = (sum ^ next) + (key[kidx] ^ r8);
+            mix ^= t;
+
+            state[i] -= mix;
+            r8 = state[i];
+        }
+    }
+}</code></pre>
+<p>这样结合以下流程可得出解</p>
+<pre><code class="language-text">yumi(ctx)
+│
+├─ check0(ctx)
+│   ├─ 用 ctx 种子生成/解密可执行缓冲区
+│   ├─ 写入 &quot;XIE1&quot; 头
+│   ├─ 校验：
+│   │   magic == &quot;XIE1&quot;
+│   │   header_size == 16
+│   │   payload_size != 0
+│   │   total_size == payload_size + 16
+│   │   payload_hash == 计算值
+│   ├─ 计算入口地址混淆字段 ctx+72 / ctx+80
+│   ├─ VirtualProtect 可执行
+│   └─ FlushInstructionCache
+│
+├─ xiexie(ctx)
+│   └─ 恢复入口 = ctx+88 ^ ctx+72 ^ ctx+80
+│      调用 XIE1_transform(state, key)
+│
+├─ 阶段校验 1
+│   └─ jiami_1(ctx[22] ^ 0x13572468, ctx[16])
+│
+├─ jiami_2(ctx, patch1, 0x2A, 0xC0DEC002, 0x32454958)
+│   ├─ 解密 &quot;YUMI&quot; 补丁块
+│   ├─ 校验 FNV-1a
+│   ├─ 应用 11 个 3 字节补丁项
+│   └─ 将代码魔数改为 &quot;XIE2&quot;
+│
+├─ xiexie(ctx)
+│   └─ 调用 XIE2_transform(state, key)
+│
+├─ 阶段校验 2
+│   └─ jiami_3((seed64 &gt;&gt; 17) ^ 0x24681357, ctx[17])
+│
+├─ jiami_2(ctx, patch2, 0x24, 0xC0DEC003, 0x33454958)
+│   ├─ 解密第二个 &quot;YUMI&quot; 补丁块
+│   ├─ 校验 FNV-1a
+│   ├─ 应用 9 个 3 字节补丁项
+│   └─ 将代码魔数改为 &quot;XIE3&quot;
+│
+├─ xiexie(ctx)
+│   └─ 调用 XIE3_transform(state, key)
+│
+├─ 阶段校验 3
+│   └─ jiami4(ctx[18] ^ 0xC001D00D, ctx[20])
+│
+├─ jiami5(ctx)
+│   ├─ VirtualProtect 可读可写
+│   ├─ memset 清零缓冲区
+│   ├─ VirtualFree 释放
+│   └─ 清空 ctx+48 / ctx+72 / ctx+80
+│
+└─ 返回 1</code></pre>
+<p>正常的加密流程是 XIE1 -&gt; XIE2 -&gt; XIE3</p>
+<p>反过来就简单了</p>
+<p>不过在这之前先搞懂参数如何传输，在经过我的动态调试后发现 state 是前后继承的，而 key 则是固定的 xxT34，最后再和密文作校验，就这样可以完成求解了</p>
+<pre><code class="language-python"><span class="tok-keyword">import</span> struct
+
+M = <span class="tok-number">0xFFFFFFFF</span>
+
+<span class="tok-keyword">def</span> <span class="tok-fn">rol32</span>(x, n):
+    n &amp;= <span class="tok-number">31</span>
+    <span class="tok-keyword">if</span> n == <span class="tok-number">0</span>:
+        <span class="tok-keyword">return</span> x &amp; M
+    <span class="tok-keyword">return</span> ((x &lt;&lt; n) | (x &gt;&gt; (<span class="tok-number">32</span> - n))) &amp; M
+
+<span class="tok-keyword">def</span> <span class="tok-fn">ror32</span>(x, n):
+    n &amp;= <span class="tok-number">31</span>
+    <span class="tok-keyword">if</span> n == <span class="tok-number">0</span>:
+        <span class="tok-keyword">return</span> x &amp; M
+    <span class="tok-keyword">return</span> ((x &gt;&gt; n) | (x &lt;&lt; (<span class="tok-number">32</span> - n))) &amp; M
+
+<span class="tok-keyword">def</span> <span class="tok-fn">xie1_inv</span>(state, key):
+    delta = <span class="tok-number">0x9E3779B9</span>
+    rounds = <span class="tok-number">12</span>
+
+    <span class="tok-keyword">for</span> r <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(rounds - <span class="tok-number">1</span>, -<span class="tok-number">1</span>, -<span class="tok-number">1</span>):
+        sumv = (delta * (r + <span class="tok-number">1</span>)) &amp; M
+        ksel = (sumv &gt;&gt; <span class="tok-number">2</span>) &amp; <span class="tok-number">3</span>
+
+        <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">7</span>, -<span class="tok-number">1</span>, -<span class="tok-number">1</span>):
+            r8 = state[<span class="tok-number">7</span>] <span class="tok-keyword">if</span> i == <span class="tok-number">0</span> <span class="tok-keyword">else</span> state[i - <span class="tok-number">1</span>]
+            nxt = state[(i + <span class="tok-number">1</span>) &amp; <span class="tok-number">7</span>]
+
+            a = ((r8 &gt;&gt; <span class="tok-number">5</span>) ^ ((nxt &lt;&lt; <span class="tok-number">2</span>) &amp; M)) &amp; M
+            b = ((nxt &gt;&gt; <span class="tok-number">3</span>) ^ ((r8 &lt;&lt; <span class="tok-number">4</span>) &amp; M)) &amp; M
+            mix = (a + b) &amp; M
+
+            kidx = ((i &amp; <span class="tok-number">3</span>) ^ ksel) &amp; <span class="tok-number">3</span>
+            t = (((sumv ^ nxt) &amp; M) + ((key[kidx] ^ r8) &amp; M)) &amp; M
+            mix = (mix ^ t) &amp; M
+
+            <span class="tok-comment"># 正向: state[i] += mix</span>
+            state[i] = (state[i] - mix) &amp; M
+
+<span class="tok-keyword">def</span> <span class="tok-fn">xie2_inv</span>(state, key):
+    delta = <span class="tok-number">0x7F4A7C15</span>
+    rounds = <span class="tok-number">10</span>
+
+    <span class="tok-keyword">for</span> r <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(rounds - <span class="tok-number">1</span>, -<span class="tok-number">1</span>, -<span class="tok-number">1</span>):
+        sumv = (delta * (r + <span class="tok-number">1</span>)) &amp; M
+        ksel = (sumv &gt;&gt; <span class="tok-number">3</span>) &amp; <span class="tok-number">3</span>
+
+        <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">7</span>, -<span class="tok-number">1</span>, -<span class="tok-number">1</span>):
+            r8 = state[<span class="tok-number">7</span>] <span class="tok-keyword">if</span> i == <span class="tok-number">0</span> <span class="tok-keyword">else</span> state[i - <span class="tok-number">1</span>]
+            nxt = state[(i + <span class="tok-number">1</span>) &amp; <span class="tok-number">7</span>]
+
+            a = ((r8 &gt;&gt; <span class="tok-number">4</span>) ^ ((nxt &lt;&lt; <span class="tok-number">3</span>) &amp; M)) &amp; M
+            b = ((nxt &gt;&gt; <span class="tok-number">2</span>) ^ ((r8 &lt;&lt; <span class="tok-number">5</span>) &amp; M)) &amp; M
+            mix = (a + b) &amp; M
+
+            kidx = ((i &amp; <span class="tok-number">3</span>) ^ ksel) &amp; <span class="tok-number">3</span>
+            t = (((sumv ^ nxt) &amp; M) + ((key[kidx] ^ r8) &amp; M)) &amp; M
+            mix = (mix ^ t) &amp; M
+
+            <span class="tok-comment"># 正向: state[i] ^= mix</span>
+            state[i] = (state[i] ^ mix) &amp; M
+
+<span class="tok-keyword">def</span> <span class="tok-fn">xie3_inv</span>(state, key):
+    delta = <span class="tok-number">0x6A09E667</span>
+    rounds = <span class="tok-number">8</span>
+
+    <span class="tok-keyword">for</span> r <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(rounds - <span class="tok-number">1</span>, -<span class="tok-number">1</span>, -<span class="tok-number">1</span>):
+        sumv = (delta * (r + <span class="tok-number">1</span>)) &amp; M
+        ksel = (sumv &gt;&gt; <span class="tok-number">5</span>) &amp; <span class="tok-number">3</span>
+
+        <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> <span class="tok-fn">range</span>(<span class="tok-number">7</span>, -<span class="tok-number">1</span>, -<span class="tok-number">1</span>):
+            r8 = state[<span class="tok-number">7</span>] <span class="tok-keyword">if</span> i == <span class="tok-number">0</span> <span class="tok-keyword">else</span> state[i - <span class="tok-number">1</span>]
+            nxt = state[(i + <span class="tok-number">1</span>) &amp; <span class="tok-number">7</span>]
+
+            a = (<span class="tok-fn">ror32</span>(r8, <span class="tok-number">4</span>) ^ <span class="tok-fn">rol32</span>(nxt, <span class="tok-number">3</span>)) &amp; M
+            b = (<span class="tok-fn">ror32</span>(nxt, <span class="tok-number">2</span>) ^ <span class="tok-fn">rol32</span>(r8, <span class="tok-number">5</span>)) &amp; M
+            mix = (a + b) &amp; M
+
+            kidx = (((i &amp; <span class="tok-number">3</span>) + ksel) &amp; <span class="tok-number">3</span>)
+            t = (((sumv ^ nxt) &amp; M) + ((key[kidx] ^ r8) &amp; M)) &amp; M
+            mix = (mix ^ t) &amp; M
+
+            <span class="tok-comment"># 正向: state[i] -= mix</span>
+            state[i] = (state[i] + mix) &amp; M
+
+target = [
+    <span class="tok-number">0xD8825F08</span>,
+    <span class="tok-number">0x0C4ABFA3</span>,
+    <span class="tok-number">0x0895A93E</span>,
+    <span class="tok-number">0x1AA0F0D9</span>,
+    <span class="tok-number">0x029E5C28</span>,
+    <span class="tok-number">0x77AD0D59</span>,
+    <span class="tok-number">0x0C3302DE</span>,
+    <span class="tok-number">0xA8ACBD60</span>,
+]
+
+<span class="tok-keyword">def</span> <span class="tok-fn">solve</span>(key_bytes):
+    <span class="tok-keyword">assert</span> <span class="tok-fn">len</span>(key_bytes) == <span class="tok-number">16</span>
+    key = <span class="tok-type">list</span>(struct.<span class="tok-fn">unpack</span>(<span class="tok-string">&quot;&lt;4I&quot;</span>, key_bytes))
+
+    state = target[:]
+    <span class="tok-fn">xie3_inv</span>(state, key)
+    <span class="tok-fn">xie2_inv</span>(state, key)
+    <span class="tok-fn">xie1_inv</span>(state, key)
+
+    raw = b<span class="tok-string">&quot;&quot;</span>.<span class="tok-fn">join</span>(struct.<span class="tok-fn">pack</span>(<span class="tok-string">&quot;&lt;I&quot;</span>, x) <span class="tok-keyword">for</span> x <span class="tok-keyword">in</span> state)
+    <span class="tok-keyword">return</span> raw
+
+<span class="tok-comment"># 情况1：char key[16] = &quot;xxT34&quot;; 后面补0</span>
+key_zero = b<span class="tok-string">&quot;xxT34&quot;</span> + b<span class="tok-string">&quot;\x00&quot;</span> * <span class="tok-number">11</span>
+raw = <span class="tok-fn">solve</span>(key_zero)
+<span class="tok-fn">print</span>(<span class="tok-string">&quot;zero-pad key:&quot;</span>)
+<span class="tok-fn">print</span>(<span class="tok-string">&quot;raw hex =&quot;</span>, raw.<span class="tok-fn">hex</span>())
+<span class="tok-fn">print</span>(<span class="tok-string">&quot;raw     =&quot;</span>, raw)
+<span class="tok-fn">print</span>(<span class="tok-string">&quot;flag    =&quot;</span>, b<span class="tok-string">&quot;flag{&quot;</span> + raw + b<span class="tok-string">&quot;}&quot;</span>)
+
+<span class="tok-comment"># 情况2：如果 key 是 &quot;xxT34&quot; 循环填满16字节，可以再试：</span>
+key_repeat = (b<span class="tok-string">&quot;xxT34&quot;</span> * <span class="tok-number">4</span>)[:<span class="tok-number">16</span>]
+raw2 = <span class="tok-fn">solve</span>(key_repeat)
+<span class="tok-fn">print</span>(<span class="tok-string">&quot;\nrepeat key:&quot;</span>)
+<span class="tok-fn">print</span>(<span class="tok-string">&quot;raw hex =&quot;</span>, raw2.<span class="tok-fn">hex</span>())
+<span class="tok-fn">print</span>(<span class="tok-string">&quot;raw     =&quot;</span>, raw2)
+<span class="tok-fn">print</span>(<span class="tok-string">&quot;flag    =&quot;</span>, b<span class="tok-string">&quot;flag{&quot;</span> + raw2 + b<span class="tok-string">&quot;}&quot;</span>)</code></pre>
+<p>运行输出</p>
+<pre><code class="language-text">zero-pad key:
+raw hex = 215363726970747572655f6f665f7468655f47726561745f4d79737465727921
+raw     = b&#39;!Scripture_of_the_Great_Mystery!&#39;
+flag    = b&#39;flag{!Scripture_of_the_Great_Mystery!}&#39;
+
+repeat key:
+raw hex = 482e7f4518fbb357e221f258b23de6a367f4ce3d462838f0078515af00e34643
+raw     = b&#39;H.\x7fE\x18\xfb\xb3W\xe2!\xf2X\xb2=\xe6\xa3g\xf4\xce=F(8\xf0\x07\x85\x15\xaf\x00\xe3FC&#39;
+flag    = b&#39;flag{H.\x7fE\x18\xfb\xb3W\xe2!\xf2X\xb2=\xe6\xa3g\xf4\xce=F(8\xf0\x07\x85\x15\xaf\x00\xe3FC}&#39;</code></pre>
+
+            </div>
+        </article>
+
+        <div class="blog-foot-actions">
+            <a class="HaloButton primary" href="./index.html">返回博客列表</a>
+            <a class="HaloButton" href="https://github.com/MoHanFox/MoHanFox.github.io/issues/57" target="_blank" rel="noopener">在 GitHub 查看原文</a>
+        </div>
+
+                <section class="blog-comments">
+            <h2 class="blog-comments-title">评论</h2>
+            <!-- giscus 会把评论 iframe 放进这个容器 -->
+            <div class="giscus"></div>
+        <script src="https://giscus.app/client.js"
+        data-repo="MoHanFox/MoHanFox.github.io"
+        data-repo-id="R_kgDOUaoChQ"
+        data-category="Blog Chat"
+        data-category-id="DIC_kwDOUaoChc4DGpxu"
+        data-mapping="pathname"
+        data-strict="0"
+        data-reactions-enabled="1"
+        data-emit-metadata="0"
+        data-input-position="bottom"
+        data-theme="light"
+        data-lang="zh-CN"
+        loading="lazy"
+        crossorigin="anonymous"
+        async>
+        </script>
+        </section>
+    </main>
+
+    <!-- Mermaid：页面里没有图块时脚本自己直接退出，不会去下载运行库 -->
+    <script src="../../assets/js/mermaid.js" defer></script>
+
+    <script src="../../assets/js/code-tools.js"></script>
+    <script src="../../assets/js/reading-progress.js"></script>
+</body>
+</html>
